@@ -547,7 +547,7 @@ function tColC(S,c,still){
   var lg=S.display.lang==='both'?'he':tvLg(S),d=S.donate,tz=!still&&S.display.showDonate?A.safeUrl(d.tzLink):'',give='';
   if(tz)give='<div class="ttz"><div><b>'+TPs(S,d,'tzTitle')+'</b>'+(A.pick(d,'tzText',lg)?'<small>'+TPs(S,d,'tzText')+'</small>':'')+'</div><div class="qr">'+A.qrSvg(tz)+'</div></div>';
   var groups=commData(S,c,lg).filter(function(g){return g[0]!=='yahrzeit'&&g[1].length;});
-  var comm='<div class="tcomm"><h2>'+TLs(S,'v3_comm')+'</h2><div class="tscv" id="tscv"><div>'+(groups.length?groups.map(function(g){return '<div class="tcg"><h3>'+TLs(S,'v3_c_'+g[0])+'</h3>'+(g[0]==='refuah'?'<p>'+g[1].join(', ')+'</p>':g[1].map(function(h){return '<p dir="auto">'+h+'</p>';}).join(''))+'</div>';}).join(''):'<p class="muted">'+TLs(S,'v3_c_none')+'</p>')+'</div></div></div>';
+  var comm='<div class="tcomm"><h2>'+TLs(S,'v3_comm')+'</h2><div class="tscv" id="tscv"><div>'+(groups.length?groups.map(function(g){return '<div class="tcg"><h3>'+TLs(S,'v3_c_'+g[0])+'</h3>'+(g[0]==='refuah'?'<p>'+g[1].join(', ')+'</p>':g[1].map(function(h){return '<p dir="auto" class="ci">'+h+'</p>';}).join(''))+'</div>';}).join(''):'<p class="muted">'+TLs(S,'v3_c_none')+'</p>')+'</div></div></div>';
   return comm+give;
 }
 function tFoot(S,still){
