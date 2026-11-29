@@ -384,7 +384,7 @@ function loadImage(fid){
 }
 function imgUrl(img){var s=imgSrc(img);if(s)return Promise.resolve(s);if(img&&img.fid)return loadImage(img.fid);return Promise.resolve('');}
 function imgAttr(img){if(!img)return '';var s=imgSrc(img);if(s)return 'src="'+esc(s)+'"';if(img.fid){loadImage(img.fid);return 'src="'+BLANK+'" data-fid="'+esc(img.fid)+'"';}return '';}
-function screenUrl(S){var u=siteUrl(S);if(!u)return '';u=u.replace(/[?#].*$/,'').replace(/index\.html$/,'').replace(/\/?$/,'/');return u.replace(/v3\/$/,'')+'#display';}
+function screenUrl(S){try{return new URL(BASE+'#display',location.href).href;}catch(e){return '';}}  /* the TV address comes from the page the admin is on, never from an editable field */
 function siteUrl(S){return safeUrl(S.shul.siteUrl)||(/^https?:/.test(location.protocol)?location.origin+location.pathname:'');}
 var QRC={};
 function qrSvg(text){
