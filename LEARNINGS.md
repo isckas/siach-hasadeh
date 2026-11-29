@@ -11,6 +11,9 @@ Every piece of feedback from the owner, newest first, with what changed because 
 - Anything security-related is done right away; features and fixes go out in one tested release.
 
 ## 2026-11-29
+- **v4.0 built and released the same day** (Yossi going to shul at 13:30). Decisions taken that day: the Shabbat board starts at candle lighting (the rav), so the engine's "Shabbat now" begins at candle lighting rather than sunset; with the board at the root, "Back to editing" after a preview must go straight to /admin/ (a hash change on the same page dropped the preview copy, which the preview test caught).
+- **Yahrzeit donation line:** "לעילוי נשמת" needs a name after it, so the thank-you step uses the name the member typed ("לעילוי נשמת {name}"), or "לעילוי הנשמה" without one.
+- **Hebrew-only names in English screens** are wrapped in <bdi> so a Hebrew name doesn't swallow the English date next to it.
 - **v4 decisions.** Membership dues and PayBox are left for a later version, after v4 is stable. A Kiddush is usually only on Shabbat Mevarchim, so the Kiddush invitation follows that, with admin overrides. All admins get the new-submission emails. Facebook and Twitter links are built as admin fields, shown once filled. The donation invitation is approved. The printable schedule is in Hebrew and English, with no zmanim. Cookieless analytics are approved. The site stays off Google.
 - **The rav on the Shabbat board:** the clock may be shown; other automatic changes continue as on the first Shabbat; announcements may change slowly; the Shabbat board starts at candle lighting.
 

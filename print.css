@@ -1,0 +1,40 @@
+/* The printable weekly schedule (app.js printSheet): one A4 page, Hebrew with English beneath, light on ink.
+   On screen the sheet is never shown; when "Print the schedule" is pressed, only the sheet prints. */
+#print-sheet{display:none}
+@media print{
+  @page{size:A4;margin:12mm 13mm}
+  html.printing,html.printing body{background:#fff!important;color:#000!important;margin:0;padding:0}
+  html.printing body::before,html.printing body::after{display:none!important}
+  html.printing body>*:not(#print-sheet){display:none!important}
+  html.printing #print-sheet{display:block}
+  .pr{font-family:'Assistant',Arial,'Segoe UI',sans-serif;font-size:10.5pt;line-height:1.3;color:#000;font-weight:400}
+  .pr *{color:#000!important;background:none!important;box-shadow:none!important}
+  .pr .pe{display:block;font-size:.82em;color:#333!important;unicode-bidi:isolate}
+  .pr .bi{display:inline-block}
+  .pr h2{margin:0 0 4pt;font-size:11.5pt;font-weight:700;display:flex;gap:6pt;align-items:baseline}
+  .pr h2 .bi{display:flex;gap:8pt;align-items:baseline}.pr h2 .pe{display:inline;font-weight:400}
+  .pr section{margin:0 0 9pt;break-inside:avoid}
+  .pr table{width:100%;border-collapse:collapse}
+  .pr th,.pr td{padding:2.5pt 0;border-bottom:.5pt solid #999;text-align:start;vertical-align:top;font-weight:400}
+  .pr td{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pr tr.cdl td{font-weight:700}
+  .pr-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12pt;padding-bottom:6pt;margin-bottom:9pt;border-bottom:1pt solid #000}
+  .pr-name .ph{font-size:17pt;font-weight:700}.pr-name .pe{font-size:10pt}
+  .pr-t{text-align:end}
+  .pr-title .ph{font-size:13pt;font-weight:700}.pr-title .pe{font-size:10pt}
+  .pr-d{margin:3pt 0 0;display:flex;gap:10pt;justify-content:flex-end;font-size:10pt}
+  .pr-sp{margin:2pt 0 0;font-size:10pt}.pr-sp .pe{display:inline;margin:0 6pt}
+  .pr-shab{display:grid;grid-template-columns:1fr 1fr;gap:16pt}
+  .pr-grid th[scope=col]{text-align:center;font-weight:700;border-bottom:1pt solid #000}
+  .pr-grid th[scope=col] .pe{font-weight:400}
+  .pr-grid th[scope=col] small{display:block;font-size:8pt;font-weight:400}
+  .pr-grid td{text-align:center;font-variant-numeric:tabular-nums}
+  .pr-grid tbody th{width:28%}
+  .pr-shi th small{display:block;font-size:.9em}.pr-shi th small .pe{display:inline;margin:0 4pt}
+  .pr-shi .when{white-space:normal}
+  .pr-shi .when>span{display:block}.pr-shi .when b{font-weight:700;font-variant-numeric:tabular-nums}.pr-shi .when .pe{display:inline;margin:0 8pt}
+  .pr-ev{margin:0;padding:0;list-style:none}
+  .pr-ev li{padding:2.5pt 0;border-bottom:.5pt solid #999}
+  .pr-f{margin-top:10pt;padding-top:5pt;border-top:.5pt solid #999;display:flex;justify-content:space-between;font-size:8.5pt}
+  .pr-f .pe{display:inline;margin:0 6pt}
+}

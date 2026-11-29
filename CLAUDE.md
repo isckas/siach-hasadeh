@@ -3,13 +3,14 @@
 These hold for every session that works on this repository.
 
 ## Design
-- v3 is the only design: the website (/v3/), the TV screen (/v3/#display) and the admin page (/#manage, styled to match v3). Every address and link opens v3.
-- v1 and v2 are retired: / and /v2/ open v3. Don't bring them back, link to them, or test against them.
+- The v3 design is the only design: the website (/), the TV screen (/#display) and the admin page (/admin/#manage, styled to match v3). Every address and link opens these.
+- v1 and v2 are retired; /v3/, /v2/ and /#manage forward to the addresses above with the same # part. Don't bring the old pages back, link to them, or test against them.
 - Use the design skill (frontend-design) for every visual change, however small.
 - The v3 layout is approved. Polish it; don't re-layout it without asking.
 - TV cards must use their space evenly: no narrow stacked columns, nothing that leaves a box, every flyer shown whole.
 - Fewest taps: every action, above all donating, takes as few taps as possible. A QR code or button goes straight to the payment or page it names, never through an in-between page.
-- Two QR codes on the TV always sit in separate places, never next to each other, each with its own label.
+- Two QR codes on the TV always sit in separate places, never next to each other, each with its own label. (Since v4: the donation code in its card in column C, the tzedakah box code at the foot of column A.)
+- The Shabbat board follows the rav's ruling (29 Nov 2026): it starts at candle lighting and ends when Shabbat ends; the clock stays on; the Shabbat times appear once; the centre shows only notices ticked "Show on Shabbat" (plus sponsors and yahrzeits), turning slowly with no animation; no QR codes on Shabbat.
 
 ## Definition of done (every change, before reporting it as done)
 The owner should never have to find a problem first. Before saying something is done:
@@ -25,6 +26,7 @@ The owner should never have to find a problem first. Before saying something is 
 Keep going until it works live; don't stop at "pushed".
 
 ## Addresses
+- The website is at the root, the TV at /#display and the admin page at /admin/. The release number is VERSION in app.js, shown small in the admin menu and tagged in git (v4.0, ...).
 - The main address is https://siachhasadeh.org (DNS at Cloudflare). For now it is served from the isckas GitHub repo; once things are stable it moves to the shul's GitHub account in one switch.
 - The shul's github.io address is a copy, refreshed every hour.
 

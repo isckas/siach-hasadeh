@@ -1,3 +1,5 @@
+/* Light only: stops phones' and TV boxes' automatic dark modes from recolouring the pages (it blanked the QR codes on the shul TVs). */
+:root{color-scheme:only light}
 /* Admin page (#manage) in the v3 look: night-blue sky bar with the horizon line, Jerusalem-stone page, Assistant only.
    Everything is scoped to html.mg-mode (set by app.js on the admin route), so the public pages are untouched.
    The shared component classes (panel, ed, btn, f, pill...) pick up the palette through the tokens below. */
@@ -154,3 +156,24 @@ html.mg-mode .gbtn{min-height:48px;padding:0 20px;background:var(--n1);border-co
 /* Google's reCAPTCHA notice (the badge itself is hidden on this page) */
 .rc-note{font-size:12px;line-height:1.4;color:var(--mute);margin:8px 0 0}
 .rc-note a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+/* release number, small, at the foot of the menu */
+.mg-ver{margin:6px 0 0;font-size:11px;opacity:.6}
+/* Sponsors: the Kiddush invitation, one row per coming Shabbat (Automatic / Show / Don't show). */
+html.mg-mode .panel.kd{margin-bottom:14px}
+html.mg-mode .kd-list{display:grid;margin-top:8px}
+html.mg-mode .kd-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--edge2)}
+html.mg-mode .kd-row:first-child{border-top:0}
+html.mg-mode .kd-d{display:flex;flex-direction:column;min-width:0}
+html.mg-mode .kd-d b{font-weight:700}
+html.mg-mode .kd-d small{color:var(--mute);font-size:13px}
+html.mg-mode .kd-row select{flex:0 0 auto;min-width:12.5em;background:var(--field);border:1px solid rgba(27,37,70,.2);border-radius:10px;min-height:44px;font-size:16px;color:var(--ink);padding:0 10px;font-family:inherit}
+html.mg-mode .kd-row select:focus{border-color:var(--link);outline:2px solid rgba(43,75,169,.25);outline-offset:0}
+@media (max-width:520px){html.mg-mode .kd-row{flex-wrap:wrap;gap:6px}html.mg-mode .kd-row select{width:100%}}
+/* Team: the welcome message for a new admin, ready to send from the owner's own email or WhatsApp */
+html.mg-mode .panel.wl{margin-bottom:14px;border-color:rgba(43,75,169,.35)}
+html.mg-mode .wl-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html.mg-mode .wl-h h3{margin:0;min-width:0;overflow-wrap:anywhere}
+html.mg-mode .wl-msg{margin:10px 0 12px;padding:12px 14px;background:var(--field);border:1px solid var(--edge);border-radius:10px;font-family:inherit;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+html.mg-mode .wl-a{display:flex;flex-wrap:wrap;gap:8px}
+html.mg-mode .urow .s-side{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}

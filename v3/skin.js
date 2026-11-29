@@ -75,6 +75,10 @@ var STR={
   g_pesach:['חג כשר ושמח','Chag Kasher V\'Sameach'], g_lag:['ל״ג בעומר שמח','Happy Lag BaOmer'], g_shavuot:['חג שבועות שמח','Chag Shavuot Sameach'],
   g_atzmaut:['חג עצמאות שמח','Chag Atzmaut Sameach'], g_yerushalayim:['יום ירושלים שמח','Happy Yom Yerushalayim'], g_rc:['חודש טוב','Chodesh Tov'],
   v3_give_scan:['סרקו לתרומה','Scan to donate'],
+  v4_give_simcha:['לכבוד השמחה, רוצים להוסיף תרומה לבית הכנסת?','In honour of the simcha, would you like to add a donation to the shul?'],
+  v4_give_refuah:['לזכות רפואה שלמה, רוצים לתרום לבית הכנסת?','For a refuah shleimah, would you like to donate to the shul?'],
+  v4_give_yz:['לעילוי הנשמה, רוצים לתרום לבית הכנסת?','In their memory, would you like to donate to the shul?'],
+  v4_give_yz_n:['לעילוי נשמת {n}, רוצים לתרום לבית הכנסת?','In memory of {n}, would you like to donate to the shul?'],
   v3_welcome:['ברוכים הבאים לבית הכנסת שיח השדה','Welcome to Siach HaSadeh']
 };
 var WD={he:['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']};
@@ -151,6 +155,8 @@ function holLine(c,lg){
 }
 /* Tefillah notes, with the shul's customs on Yom HaAtzmaut and Yom Yerushalayim (Hallel with a bracha, no Tachanun). */
 function chipsFor(c){
+  /* After sunset the next prayer is that evening's Arvit, which belongs to the coming day: Friday night has Shabbat's Amida (no ותן טל ומטר), Motzei Shabbat a weekday Amida (with it). Only the Amida's additions apply at night; Hallel, Tachanun and fast-day notes are daytime. */
+  if(c.eve&&c.edi)return A.seasonal(c.edi,(c.P.dow+1)%7).filter(function(k){return /^s_(mashiv|tal|umatar|bracha|yaaleh|nissim)$/.test(k);});
   var out=A.seasonal(c.di,c.P.dow).slice(),ds=descs(c.di),nat=ds.some(function(d){return /^Yom HaAtzma|^Yom Yerushalayim$/.test(d);});
   var tomD=A.dayInfo(A.isoAdd(c.P.iso,1),A.state.shul),eveNat=descs(tomD).some(function(d){return /^Yom HaAtzma|^Yom Yerushalayim$/.test(d);});
   if(nat){out=out.filter(function(k){return !/^s_tach|^s_notach|^s_hallel/.test(k);});out.push('s_notach','v3_hallel_bracha');}
@@ -242,6 +248,7 @@ function home(){
   return '<div class="v3" data-theme="'+E(th)+'">'+urgent(S,c.P.iso)+
     '<header class="hd" id="hd">'+hdInner(S,c,th)+'</header>'+
     '<main class="wall" id="wall">'+blkToday(S,c)+blkShabbat(S,c)+blkNotices(S,c)+blkComm(S,c)+blkGive(S)+'</main>'+
+    '<p class="sbf"><a class="lnk" href="'+E(A.base+'admin/')+'#manage">'+E(A.role?T('v3_manage'):T('v3_board'))+'</a></p>'+
     '<p class="rc-note rc-m">'+A.rcNote()+'</p>'+dock(S)+'</div>'+(D.dr?drawer(S,D.dr):'');
 }
 function emblemFor(th,c,small){
@@ -249,9 +256,9 @@ function emblemFor(th,c,small){
 }
 function hdInner(S,c,th){
   var lg=A.lang;
-  var tools='<div class="hd-tools"><h1 class="hd-name">'+E(A.pick(S.shul,'name'))+'</h1><span class="hd-tr"><a class="hd-board" href="'+E(A.base)+'#manage">'+E(A.role?T('v3_manage'):T('v3_board'))+'</a>'+
+  var tools='<div class="hd-tools"><h1 class="hd-name">'+E(A.pick(S.shul,'name'))+'</h1><span class="hd-tr">'+
     '<span class="seg" role="group" aria-label="Language / שפה"><button type="button" data-act="lang" data-lang="he" aria-pressed="'+(lg==='he')+'" lang="he">עברית</button><button type="button" data-act="lang" data-lang="en" aria-pressed="'+(lg==='en')+'" lang="en">English</button></span></span></div>';
-  return '<i class="hd-stars" aria-hidden="true"></i><img class="hd-wall" src="img/wall.webp" width="1024" height="738" alt="'+E(T('v3_wall_alt'))+'">'+tools+'<div class="hd-text" id="hd-text">'+hdText(S,c,th)+'</div>';
+  return '<i class="hd-stars" aria-hidden="true"></i><img class="hd-wall" src="'+E(A.base)+'v3/img/wall.webp" width="1024" height="738" alt="'+E(T('v3_wall_alt'))+'">'+tools+'<div class="hd-text" id="hd-text">'+hdText(S,c,th)+'</div>';
 }
 function hdText(S,c,th){
   var lg=A.lang,nx=A.nextTefillah(S,c.now),wk=A.weekInfo(c.eIso,S.shul),pt=ptLabel(A.parshaText(wk)),hl=holLine(c,lg),chips=chipsFor(c),emb=emblemFor(th,c);
@@ -288,7 +295,7 @@ function blkShabbat(S,c){
   return '<section class="blk b-shab" aria-labelledby="h-shab"><div class="bh"><h2 id="h-shab">'+E(pt?T('v3_shabbat_of',{p:pt}):T('shabbat'))+'</h2><span class="bh-s">'+E(A.fmtShort(wk.fri))+'–'+E(A.fmtShort(wk.sat))+'</span></div>'+
     ((hf||spec.length)?'<p class="sub">'+E([spec.join(', '),hf?T('v3_haft',{h:hf}):''].filter(Boolean).join('. '))+'</p>':'')+
     (fri.length?'<h3>'+E(T('v3_erev'))+'</h3>'+rowList(fri,'tight'):'')+(sat.length?'<h3>'+E(T('v3_shabbat_day'))+'</h3>'+rowList(sat,'tight'):'')+
-    (spH?'<ul class="spons">'+spH+'</ul>':'')+(!hasK?'<p class="kcta end"><span>'+E(T('no_sponsor_kiddush'))+'</span> <button type="button" class="lnk" data-v3="open" data-d="give" data-arg="kiddush">'+E(T('v3_kiddush_cta'))+'</button></p>':'')+'</section>';
+    (spH?'<ul class="spons">'+spH+'</ul>':'')+(!hasK&&A.kiddushPlanned(S,wk.sat)?'<p class="kcta end"><span>'+E(T('no_sponsor_kiddush'))+'</span> <button type="button" class="lnk" data-v3="open" data-d="give" data-arg="kiddush">'+E(T('v3_kiddush_cta'))+'</button></p>':'')+'</section>';
 }
 function noticeList(S,iso,dow){return S.notices.filter(function(n){return A.noticeOn(n,iso,dow,'web')&&noticeHas(n);}).sort(function(a,b){var o={timed:0,ongoing:1,standard:2};return ((o[a.kind]||0)-(o[b.kind]||0))||((a.start||'')<(b.start||'')?-1:1);});}
 function whenOf(n){return n.kind==='ongoing'&&n.days&&n.days.length?T('every',{d:A.daysLabel(n.days)}):(n.end?T('until',{d:A.fmtShort(n.end)}):'');}
@@ -309,9 +316,9 @@ function commData(S,c,lg){
   return [
     ['mazal',A.mazalFor(S,iso).map(function(m){return E(tp(m,'text'));})],
     ['simcha',A.simchasFor(S,iso,14).map(function(x){var det=tp(x,'details');return E(tp(x,'title'))+' <small>'+E(A.fmtShort(x.date))+(det?', '+E(det):'')+'</small>';})],
-    ['birthday',A.birthdaysFor(S,c.eIso,7).map(function(x){return E(x.b.name)+' <small>'+E(hShort(x.hd,lg))+'</small>';})],
+    ['birthday',A.birthdaysFor(S,c.eIso,7).map(function(x){return '<bdi>'+E(x.b.name)+'</bdi> <small>'+E(hShort(x.hd,lg))+'</small>';})],
     ['yahrzeit',A.yahrzeitsFor(S,c.eIso).map(function(x){var rel=tp(x.y,'rel');return E(tp(x.y,'name'))+' <small>'+E(hShort(x.hd,lg))+(rel?', '+E(rel):'')+'</small>';})],
-    ['refuah',A.refuahFor(S,iso).map(function(r){return E(r.name);})]
+    ['refuah',A.refuahFor(S,iso).map(function(r){return '<bdi>'+E(r.name)+'</bdi>';})]  /* names are typed in one language only: kept whole inside the other */
   ];
 }
 function blkComm(S,c){
@@ -349,7 +356,8 @@ function dWeek(S){
   return '<h3>'+E(T('weekday'))+'</h3>'+(wd.length?sched(wd,function(x){return A.daysLabel(x.e.days);}):'<p class="empty">—</p>')+
     '<h3>'+E(T('shabbat'))+' '+E(A.parshaText(wk))+'</h3>'+(wk.candles?'<ol class="rows"><li class="cdl"><span class="nm">'+E(T('candles'))+'<small>'+E(T('erev_shabbat'))+' '+E(A.fmtShort(wk.fri))+'</small></span><b class="tm">'+A.hm(wk.candles)+'</b></li></ol>':'')+
     (sh.length?sched(sh,function(x){return T(x.dw===5?'erev_shabbat':'shabbat_day');}):'')+(wk.havdalah?'<ol class="rows"><li class="cdl"><span class="nm">'+E(T('havdalah'))+'</span><b class="tm">'+A.hm(wk.havdalah)+'</b></li></ol>':'')+
-    '<h3>'+E(T('shiurim'))+'</h3>'+(si.length?sched(si,function(x){return A.daysLabel(x.e.days);}):'<p class="empty">'+E(T('no_shiurim'))+'</p>')+'<p class="fine">'+E(T('times_note'))+'</p>';
+    '<h3>'+E(T('shiurim'))+'</h3>'+(si.length?sched(si,function(x){return A.daysLabel(x.e.days);}):'<p class="empty">'+E(T('no_shiurim'))+'</p>')+'<p class="fine">'+E(T('times_note'))+'</p>'+
+    '<p class="pr-b"><button type="button" class="btn-line" data-act="print">'+E(T('pr_btn'))+'</button></p>';
 }
 function dSimchas(S){
   var iso=A.jp().iso,list=A.simchasFor(S,iso),loc=A.lang==='he'?'he-IL':'en-GB',mf=new Intl.DateTimeFormat(loc,{month:'short',timeZone:'UTC'}),wf=new Intl.DateTimeFormat(loc,{weekday:'long',timeZone:'UTC'});
@@ -368,13 +376,13 @@ function dDocs(S){
   }).join('');
 }
 function dContact(S){
-  var s=S.shul,addr=A.pick(s,'address'),q=encodeURIComponent(s.addressHe||addr||''),wa=A.safeUrl(s.whatsapp);
+  var s=S.shul,addr=A.pick(s,'address'),q=encodeURIComponent(s.addressHe||addr||''),wa=A.safeUrl(s.whatsapp),fb=A.safeUrl(s.facebook),tw=A.safeUrl(s.twitter);
   var people=[['rabbi',A.pick(s,'rabbi')],['gabbai',A.pick(s,'gabbai')],['nusach',A.pick(s,'nusach')]].filter(function(p){return p[1];});
   return '<p class="addr">'+E(addr)+'</p>'+(A.pick(s,'directions')?'<p class="fine top">'+E(A.pick(s,'directions'))+'</p>':'')+
     '<div class="btns"><a class="btn-ink" target="_blank" rel="noopener" href="https://waze.com/ul?ll='+(+s.lat)+','+(+s.lng)+'&amp;navigate=yes">'+E(T('waze'))+'</a><a class="btn-line" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query='+q+'">'+E(T('gmaps'))+'</a></div>'+
     (A.pick(s,'about')?'<h3>'+E(T('about'))+'</h3><p class="pre">'+E(A.pick(s,'about'))+'</p>':'')+
-    ((people.length||s.phone||s.email||wa)?'<ul class="kv">'+people.map(function(p){return '<li><small>'+E(T(p[0]))+'</small><span>'+E(p[1])+'</span></li>';}).join('')+(s.phone?'<li><small>'+E(T('phone'))+'</small>'+cp(s.phone)+'</li>':'')+(s.email?'<li><small>'+E(T('email'))+'</small>'+cp(s.email)+'</li>':'')+(wa?'<li><a class="btn-line" href="'+E(wa)+'" target="_blank" rel="noopener">'+E(T('whatsapp'))+'</a></li>':'')+'</ul>':'')+
-    '<div class="dr-links"><a class="lnk" href="'+E(A.base)+'#manage">'+E(A.role?T('v3_manage'):T('v3_board'))+'</a></div>';
+    ((people.length||s.phone||s.email||wa||fb||tw)?'<ul class="kv">'+people.map(function(p){return '<li><small>'+E(T(p[0]))+'</small><span>'+E(p[1])+'</span></li>';}).join('')+(s.phone?'<li><small>'+E(T('phone'))+'</small>'+cp(s.phone)+'</li>':'')+(s.email?'<li><small>'+E(T('email'))+'</small>'+cp(s.email)+'</li>':'')+((wa||fb||tw)?'<li class="soc">'+[[wa,'whatsapp'],[fb,'facebook'],[tw,'twitter']].filter(function(x){return x[0];}).map(function(x){return '<a class="btn-line" href="'+E(x[0])+'" target="_blank" rel="noopener">'+E(T(x[1]))+'</a>';}).join('')+'</li>':'')+'</ul>':'')+
+    '<div class="dr-links"><a class="lnk" href="'+E(A.base+'admin/')+'#manage">'+E(A.role?T('v3_manage'):T('v3_board'))+'</a></div>';
 }
 function dNotices(S){var P=A.jp(),list=noticeList(S,P.iso,P.dow);return list.length?'<div class="ntc-list">'+list.map(function(n){return noticeHtml(n,true);}).join('')+'</div>':'<p class="empty">'+E(T('no_notices'))+'</p>';}
 function dGive(S){
@@ -401,9 +409,15 @@ function hdateFields(kind,v){
     (kind==='yahrzeit'?'<label class="f" for="s-hyear"><span>'+E(T('f3_hyear'))+'</span>'+inp('s-hyear','text',v.hyear,T('f3_hyear_ph'),' maxlength="6" inputmode="text"')+'</label>':'')+'</div>'+
     '<details class="greg"'+(D.send.greg?' open':'')+'><summary>'+E(T('f3_greg_q'))+'</summary><div class="row2"><label class="f" for="s-greg"><span>'+E(T('f3_greg'))+'</span>'+inp('s-greg','date',v.greg,'',' max="'+A.jp().iso+'"')+'</label><label class="chk"><input type="checkbox" id="s-after"'+(v.after?' checked':'')+'> '+E(T('f3_after'))+'</label></div><p class="fine" id="s-greg-res" aria-live="polite"></p></details></fieldset>';
 }
+/* After a mazal tov, simcha, birthday, refuah or yahrzeit is sent: one gentle line for the occasion and the payment buttons, each going straight to PayBox or Bit. Easy to skip. */
+function sentGive(S,ty,who){
+  var d=S.donate||{},pb=A.safeUrl(d.payboxLink),bit=A.safeUrl(d.bitLink);if(!pb&&!bit)return '';
+  var line=ty==='refuah'?T('v4_give_refuah'):ty==='yahrzeit'?(who?T('v4_give_yz_n',{n:who}):T('v4_give_yz')):T('v4_give_simcha');
+  return '<div class="sent-give"><p>'+E(line)+'</p><div class="btns">'+(pb?'<a class="btn-sun" href="'+E(pb)+'" target="_blank" rel="noopener">'+E(T('pay_paybox'))+'</a>':'')+(bit?'<a class="btn-sun" href="'+E(bit)+'" target="_blank" rel="noopener">'+E(T('pay_bit'))+'</a>':'')+'</div></div>';
+}
 function dSend(){
   var s=D.send,ty=s.type,v=s.v,today=A.jp().iso;
-  if(s.done)return '<div class="sent"><div class="ok" aria-hidden="true">✓</div><h3>'+E(T('f3_done_t'))+'</h3><p>'+E(T('f3_done'))+'</p><button type="button" class="btn-line" data-v3="send-again">'+E(T('f3_another'))+'</button></div>';
+  if(s.done)return '<div class="sent"><div class="ok" aria-hidden="true">✓</div><h3>'+E(T('f3_done_t'))+'</h3><p>'+E(T('f3_done'))+'</p>'+sentGive(A.state,ty,s.doneWho)+'<button type="button" class="btn-line" data-v3="send-again">'+E(T('f3_another'))+'</button></div>';
   var f='';
   if(ty==='mazal')f=fld('s-text',T('f3_text'),'<textarea id="s-text" name="s-text" rows="4" maxlength="600" required placeholder="'+E(T('f3_text_ph'))+'">'+E(v.text||'')+'</textarea>',1)+
     '<div class="row2">'+fld('s-start',T('f3_from'),inp('s-start','date',v.start||today,'',' min="'+today+'"'))+fld('s-end',T('f3_until'),inp('s-end','date',v.end||A.isoAdd(today,14),'',' min="'+today+'"'))+'</div>';
@@ -446,7 +460,7 @@ function doSend(){
   Object.keys(data).forEach(function(k){if(data[k]==='')delete data[k];});
   if(!A.canSubmit){s.err='f3_fail';return refreshSend();}
   s.busy=true;refreshSend();
-  A.submit(ty,data,cut(v.name,80),cut(v.phone,30)).then(function(){try{localStorage.setItem(SENT_KEY,String(Date.now()));}catch(e){}s.busy=false;s.done=true;s.v={};refreshSend();},function(){s.busy=false;s.err='f3_fail';refreshSend();});
+  A.submit(ty,data,cut(v.name,80),cut(v.phone,30)).then(function(){try{localStorage.setItem(SENT_KEY,String(Date.now()));}catch(e){}s.busy=false;s.done=true;s.doneWho=ty==='yahrzeit'?cut(v.who,120):'';s.v={};refreshSend();},function(){s.busy=false;s.err='f3_fail';refreshSend();});
 }
 function refreshSend(focusK){var b=document.getElementById('dr-b');if(!b||D.dr!=='send')return;b.innerHTML=dSend();if(D.send.err)(D.send.miss||[]).forEach(function(k){var x=document.getElementById('s-'+k);if(x)x.setAttribute('aria-invalid','true');});else D.send.miss=[];var el=focusK?document.getElementById('s-'+focusK):b.querySelector('.err,.sent h3');if(el){if(!el.hasAttribute('tabindex')&&!/INPUT|SELECT|TEXTAREA/.test(el.tagName))el.setAttribute('tabindex','-1');try{el.focus();}catch(e){}}}
 function openDr(k,arg){if(!DR[k])return false;D.dr=k;D.drArg=arg||'';D.focusDr=true;A.render();return true;}
@@ -464,7 +478,7 @@ function display(){
   var ug=urgentTv(S,c.P.iso);
   return '<div class="tv3'+(still?' still':'')+'" id="tv3" data-theme="'+E(th)+'"><div class="tv3-c'+(ug?' has-urg':'')+'" id="tv3-c" style="--ts:'+ts+'">'+ug+
     '<header class="th" id="th">'+tHead(S,c,th)+'</header><section class="ta" id="ta">'+tColA(S,c,still)+'</section>'+
-    '<main class="ts" id="ts" aria-live="polite"></main><aside class="tc" id="tc">'+tColC(S,c)+'</aside><footer class="tf" id="tf">'+tFoot(S)+'</footer></div></div>'+
+    '<main class="ts" id="ts" aria-live="polite"></main><aside class="tc" id="tc">'+tColC(S,c,still)+'</aside><footer class="tf" id="tf">'+tFoot(S,still)+'</footer></div></div>'+
     '<button class="tv-fs" data-act="fs">'+E(T('fullscreen',null,lg))+'</button>';
 }
 function urgentTv(S,iso){var m=S.display.lang,u=A.urgentText(S,iso,m==='en'?'en':'he');if(!u)return '';if(m==='both'&&S.urgent.textEn&&S.urgent.textEn!==u)u+='  /  '+S.urgent.textEn;return '<div class="t-urg" role="alert">'+E(u)+'</div>';}
@@ -483,42 +497,53 @@ function tHead(S,c,th){
     '<div class="th-c">'+(emb?'<span class="th-emb" aria-hidden="true">'+emb+'</span>':'')+'<span class="th-cc"><b>'+E(pt)+'</b>'+(hl.length?'<span>'+E(hl.slice(0,2).join(', '))+'</span>':'')+'</span></div>'+
     '<div class="th-line" aria-hidden="true">'+mark+'</div>';
 }
+/* Column A: the clock, the next tefillah, today's times and shiurim, the day's prayer notes, and (weekdays) the tzedakah box code.
+   On Shabbat (from candle lighting): the clock and the Shabbat times, once (Friday night: Erev Shabbat and Shabbat; Shabbat day: Shabbat), no codes. */
 function tColA(S,c,still){
-  var lg=tvLg(S),now=c.P.hh*60+c.P.mm,nx=still?null:A.nextTefillah(S,c.now),list=A.dayTimes(S,c.P.iso,false),shi=A.dayTimes(S,c.P.iso,true).filter(function(x){return x.e.group==='shiur';}),daf=dafToday(lg);
-  var row=function(x){var past=!still&&A.minsOf(x.time)<now,isN=nx&&nx.e===x.e&&nx.time===x.time,tch=x.e.group==='shiur'?TPs(S,x.e,'teacher'):'',dd=x.e.group==='shiur'&&isDaf(x.e)&&daf?E(T('v3_daf_today',{d:daf},lg)):'';
+  var lg=tvLg(S),now=c.P.hh*60+c.P.mm,nx=still?null:A.nextTefillah(S,c.now),shab=still&&(c.P.dow===5||c.P.dow===6),wk=shab?A.weekInfo(c.eIso,S.shul):null,daf=dafToday(lg);
+  var list=shab?[]:A.dayTimes(S,c.P.iso,false),shi=A.dayTimes(S,shab?wk.sat:c.P.iso,true).filter(function(x){return x.e.group==='shiur';}),fri=[],sat=[];
+  if(shab){if(c.P.dow===5){if(wk.candles)fri.push({cdl:1,name:TLs(S,'candles'),time:A.hm(wk.candles)});}
+    A.shabbatList(S,wk).forEach(function(x){if(x.dw===5){if(c.P.dow===5)fri.push({e:x.e,time:x.time});}else sat.push({e:x.e,time:x.time});});
+    if(wk.havdalah)sat.push({cdl:1,name:TLs(S,'havdalah'),time:A.hm(wk.havdalah)});}
+  var row=function(x){if(x.cdl)return '<li class="cdl"><span>'+x.name+'</span><b>'+E(x.time)+'</b></li>';
+    var past=!still&&A.minsOf(x.time)<now,isN=nx&&nx.e===x.e&&nx.time===x.time,tch=x.e.group==='shiur'?TPs(S,x.e,'teacher'):'',dd=x.e.group==='shiur'&&isDaf(x.e)&&daf&&!shab?E(T('v3_daf_today',{d:daf},lg)):'';
     var sub=[dd,tch].filter(Boolean).join(', ');return '<li class="'+(past?'past ':'')+(isN?'next':'')+'"><span>'+TPs(S,x.e,'name')+(sub?'<small>'+sub+'</small>':'')+'</span><b>'+E(x.time||'—')+'</b></li>';};
-  var chips=chipsFor(c);
-  return '<div class="ta-in" id="ta-in">'+(still?'':'<div class="clock" id="t3-clock">'+pad(c.P.hh)+':'+pad(c.P.mm)+'</div>')+
+  var chips=chipsFor(c),d=S.donate,tz=!still&&S.display.showDonate?A.safeUrl(d.tzLink):'';
+  return '<div class="ta-in" id="ta-in"><div class="clock" id="t3-clock">'+pad(c.P.hh)+':'+pad(c.P.mm)+'</div>'+
     (nx?'<div class="nxc"><small>'+TLs(S,'v3_next')+'</small><div class="nxc-r"><span>'+TPs(S,nx.e,'name')+'</span><b>'+E(nx.time)+'</b></div><em>'+E(nx.tomorrow?T('tomorrow',null,lg):inLong(nx.mins,lg))+'</em></div>':'')+
     (list.length?'<h3>'+TLs(S,'today')+'</h3><ol class="tr">'+list.map(row).join('')+'</ol>':'')+
+    (fri.length?'<h3>'+TLs(S,'v3_erev')+'</h3><ol class="tr">'+fri.map(row).join('')+'</ol>':'')+
+    (sat.length?'<h3>'+TLs(S,'v3_shabbat_day')+'</h3><ol class="tr">'+sat.map(row).join('')+'</ol>':'')+
     (shi.length?'<h3>'+TLs(S,'shiurim')+'</h3><ol class="tr">'+shi.map(row).join('')+'</ol>':'')+
-    (chips.length?'<p class="tchips">'+chips.map(function(k){return '<span'+(/hallel_bracha|notach|nissim|hallel2/.test(k)?' class="hi"':'')+'>'+E(T(k,null,lg))+'</span>';}).join('')+'</p>':'')+'</div>';
+    (chips.length?'<p class="tchips">'+chips.map(function(k){return '<span'+(/hallel_bracha|notach|nissim|hallel2/.test(k)?' class="hi"':'')+'>'+E(T(k,null,lg))+'</span>';}).join('')+'</p>':'')+
+    (tz?'<div class="ttz"><div><b>'+TPs(S,d,'tzTitle')+'</b>'+(A.pick(d,'tzText',lg)?'<small>'+TPs(S,d,'tzText')+'</small>':'')+'</div><div class="qr">'+A.qrSvg(tz)+'</div></div>':'')+'</div>';
 }
-function tColC(S,c){
-  var lg=S.display.lang==='both'?'he':tvLg(S),d=S.donate,go=A.safeUrl(d.payboxLink)||A.safeUrl(d.bitLink),num=d.payboxPhone||d.bitPhone||'',tz=A.safeUrl(d.tzLink),give='';
-  if(S.display.showDonate&&(go||num||tz)){
-    give='<div class="tgive"><div class="tg-a">'+(go?'<div class="qr">'+A.qrSvg(go)+'</div>':'')+'<div><b>'+TLs(S,'v3_give')+'</b>'+(go?'<small>'+TLs(S,'v3_give_scan')+'</small>':'')+(num?'<bdi dir="ltr" class="num">'+E(num)+'</bdi>':'')+'</div></div>'+
-      (tz?'<div class="tg-b"><div class="qr">'+A.qrSvg(tz)+'</div><div><b>'+TPs(S,d,'tzTitle')+'</b>'+(A.pick(d,'tzText',lg)?'<small>'+TPs(S,d,'tzText')+'</small>':'')+'</div></div>':'')+'</div>';
-  }
+/* Column C: this week in the community, and (weekdays) the donation card with its PayBox code. The tzedakah box code sits in column A, so the two codes are never side by side. */
+function tColC(S,c,still){
+  var lg=S.display.lang==='both'?'he':tvLg(S),d=S.donate,go=A.safeUrl(d.payboxLink)||A.safeUrl(d.bitLink),num=d.payboxPhone||d.bitPhone||'',give='';
+  if(!still&&S.display.showDonate&&(go||num))
+    give='<div class="tgive"><div class="tg-a">'+(go?'<div class="qr">'+A.qrSvg(go)+'</div>':'')+'<div><b>'+TLs(S,'v3_give')+'</b>'+(go?'<small>'+TLs(S,'v3_give_scan')+'</small>':'')+(num?'<bdi dir="ltr" class="num">'+E(num)+'</bdi>':'')+'</div></div></div>';
   var groups=commData(S,c,lg).filter(function(g){return g[0]!=='yahrzeit'&&g[1].length;});
   var comm='<div class="tcomm"><h2>'+TLs(S,'v3_comm')+'</h2><div class="tscv" id="tscv"><div>'+(groups.length?groups.map(function(g){return '<div class="tcg"><h3>'+TLs(S,'v3_c_'+g[0])+'</h3>'+(g[0]==='refuah'?'<p>'+g[1].join(', ')+'</p>':g[1].map(function(h){return '<p>'+h+'</p>';}).join(''))+'</div>';}).join(''):'<p class="muted">'+TLs(S,'v3_c_none')+'</p>')+'</div></div></div>';
   return comm+give;
 }
-function tFoot(S){
+function tFoot(S,still){
   var lg=tvLg(S),wk=A.weekInfo(A.jp().iso,S.shul),url=A.siteUrl(S),q='';
-  if(S.display.showQr&&url){q=A.qrSvg(url.replace(/\/?$/,'/')+(/\/v3\/$/.test(url)?'':'v3/'));}
+  if(still)return '<div class="tf-a"><span>'+E(A.pick(S.shul,'address',lg))+'</span><span class="t-net" id="tv-net"'+(navigator.onLine===false?'':' hidden')+'>'+TLs(S,'offline_tv')+'</span></div>';  /* Shabbat: nothing to scan, and the times are in column A */
+  if(S.display.showQr&&url){q=A.qrSvg(url.replace(/\/?$/,'/').replace(/v3\/$/,''));}
   return '<div class="tf-a">'+(q?'<div class="qr">'+q+'</div><span>'+TLs(S,'scan_site')+'</span>':'<span>'+E(A.pick(S.shul,'address',lg))+'</span>')+'<span class="t-net" id="tv-net"'+(navigator.onLine===false?'':' hidden')+'>'+TLs(S,'offline_tv')+'</span></div>'+
     '<div class="tf-b">'+(wk.candles?'<span>'+TLs(S,'candles')+' '+E(A.DOW[lg==='he'?'he':'en'][5])+' '+E(A.fmtShort(wk.fri))+' <b>'+A.hm(wk.candles)+'</b></span>':'')+(wk.havdalah?'<span>'+TLs(S,'havdalah')+' <b>'+A.hm(wk.havdalah)+'</b></span>':'')+'</div>';
 }
 /* ---- centre slides ---- */
 function top(S,title,sub,pg){return '<div class="s-top"><div><h2>'+title+'</h2>'+(sub?'<p class="sub">'+sub+'</p>':'')+'</div>'+(pg?'<span class="pgn">'+pg+'</span>':'')+'</div>';}
 function pageOf(S,i,n){return n>1?TLs(S,'v3_of',{a:i+1,b:n}):'';}
-function tSlides(S,c){
-  var P=c.P,iso=P.iso,lg=tvLg(S),out=[],secs=Math.max(5,+S.display.slideSecs||12),dsp=S.display;
-  if(dsp.slHol!==false)holidaySlides(S,c).forEach(function(x){out.push(x);});
-  var notices=S.notices.filter(function(n){return A.noticeOn(n,iso,P.dow,'screen')&&noticeHas(n);}),txt=notices.filter(function(n){return !n.image;});
+/* The centre slides. On Shabbat (still): only the notices and flyers ticked "Show on Shabbat", the sponsors and the yahrzeits, each for the slow Shabbat time and with no animation; a Shabbat Shalom page when there are none. Nothing on Shabbat carries a code to scan. */
+function tSlides(S,c,still){
+  var P=c.P,iso=P.iso,lg=tvLg(S),out=[],dsp=S.display,secs=still?Math.max(20,+dsp.stillSecs||60):Math.max(5,+dsp.slideSecs||12);
+  if(!still&&dsp.slHol!==false)holidaySlides(S,c).forEach(function(x){out.push(x);});
+  var notices=S.notices.filter(function(n){return A.noticeOn(n,iso,P.dow,'screen')&&noticeHas(n)&&(!still||n.shabbat);}),txt=notices.filter(function(n){return !n.image;});
   notices.forEach(function(n,i){
-    var ia=A.imgAttr(n.image),title=TPs(S,n,'title'),body=TPs(S,n,'body'),s=Math.max(5,+n.secs||secs);
+    var ia=A.imgAttr(n.image),title=TPs(S,n,'title'),body=TPs(S,n,'body'),s=still?secs:Math.max(5,+n.secs||secs);
     if(ia&&!title&&!body)out.push({cls:'img',html:'<img '+ia+' alt="">',secs:s,img:n.image});
     else if(ia)out.push({cls:'split',html:'<img '+ia+' alt=""><div class="fc">'+(title?'<h2>'+title+'</h2>':'')+(body?'<div class="body">'+body+'</div>':'')+'</div>',secs:s,img:n.image});
     else{var k=txt.indexOf(n),nxt=txt.slice(k+1,k+3);
@@ -529,17 +554,17 @@ function tSlides(S,c){
     for(var p=0;p<pages;p++)out.push({cls:'yz',secs:secs,html:'<div class="fc s-yz">'+top(S,TLs(S,'v3_yz_title'),TLs(S,'v3_nishmat'),pageOf(S,p,pages))+'<div class="yz-g">'+yz.slice(p*per,p*per+per).map(function(x){
       var n=daysBetween(c.eIso,x.iso),rel=TPs(S,x.y,'rel'),yr=+x.y.hyear?(lg==='he'?' '+gem(+x.y.hyear%1000):' '+x.y.hyear):'';
       return '<div class="yzc'+(n<=0?' today':'')+'"><div class="yzc-h"><span class="tag">'+E(relDay(c.eIso,x.iso,lg))+'</span>'+IC.candle+'</div><b>'+TPs(S,x.y,'name')+'</b>'+(rel?'<span class="rel">'+rel+'</span>':'')+'<span class="yzd">'+E(hShort(x.hd,lg)+yr)+'</span></div>';}).join('')+'</div></div>'});}
-  if(dsp.slMem!==false){var mm=memModel(S,c),per2=12,pages2=Math.max(mm.rest.length?Math.ceil(mm.rest.length/per2):0,mm.featured.length?1:0);
+  if(!still&&dsp.slMem!==false){var mm=memModel(S,c),per2=12,pages2=Math.max(mm.rest.length?Math.ceil(mm.rest.length/per2):0,mm.featured.length?1:0);
     for(var q=0;q<pages2;q++)out.push({cls:'mem',secs:Math.max(secs,15),html:'<div class="fc s-mem">'+top(S,TLs(S,'v3_mem_title'),TLs(S,'v3_nishmat'),pageOf(S,q,pages2))+
       (q===0&&mm.featured.length?mm.featured.slice(0,2).map(function(x){var by=A.pick(x.m,'by',lg),line=A.pick(x.m,'line',lg);return '<div class="mem-f">'+IC.candle+'<div><small>'+TLs(S,'v3_mem_today')+'</small><b>'+E(A.memName(x.m,lg))+'</b><span>'+E(x.o?hShort(x.o,lg)+(+x.m.hyear?' '+(lg==='he'?gem(+x.m.hyear%1000):x.m.hyear):''):'')+(line?', '+E(line):'')+'</span></div>'+(by?'<em>'+E(T('v3_mem_by',{b:by},lg))+'</em>':'')+'</div>';}).join(''):'')+
       '<div class="mem-g">'+mm.rest.slice(q*per2,q*per2+per2).map(function(x){return '<div class="plate'+(x.first?' first':'')+'"><b>'+E(A.memName(x.m,lg))+'</b><span><span>'+E(x.o?hShort(x.o,lg)+(+x.m.hyear?' '+(lg==='he'?gem(+x.m.hyear%1000):x.m.hyear):''):'')+'</span>'+(x.first?'<i class="t1">'+E(T('v3_mem_first',null,lg))+'</i>':(x.month?'<i class="t2">'+E(T('v3_mem_month',null,lg))+'</i>':''))+'</span></div>';}).join('')+'</div></div>'});}
   var sp=A.sponsorsFor(S,iso);
   if(dsp.slSp!==false&&sp.length)out.push({cls:'sp',secs:secs,html:'<div class="fc s-sp">'+top(S,TLs(S,'v3_sp_title'),TLs(S,'v3_sp_thanks'))+'<div class="sp-l">'+sp.map(function(s){var by=TPs(S,s,'by'),fr=TPs(S,s,'for');return '<div class="spc"><span class="k">'+TLs(S,'sp_'+(s.type||'general'))+'</span><div><b>'+(by||'—')+'</b>'+(fr?'<span>'+fr+'</span>':'')+'</div></div>';}).join('')+'</div><p class="cta">'+TLs(S,'v3_sp_cta')+'</p></div>'});
   var h=halToday()||halRead();
-  if(dsp.slHal!==false&&h&&h.ref){var tx=h.text||[],i=tx.length?D.halIdx%tx.length:0,start=+(String(h.ref).match(/:(\d+)/)||[0,0])[1],url='https://www.sefaria.org/'+encodeURI(h.url||'')+'?lang=he';
+  if(!still&&dsp.slHal!==false&&h&&h.ref){var tx=h.text||[],i=tx.length?D.halIdx%tx.length:0,start=+(String(h.ref).match(/:(\d+)/)||[0,0])[1],url='https://www.sefaria.org/'+encodeURI(h.url||'')+'?lang=he';
     out.push({cls:'hal',secs:Math.max(secs,20),hal:true,html:'<div class="fc s-hal">'+top(S,TLs(S,'v3_hal_title'),E(lg==='he'?h.he:h.en),tx.length>1&&start?E(T('v3_hal_seif',{s:lg==='he'?gem(start+i):start+i},lg)):'')+
       '<div class="hal-b"><div class="hal-t" lang="he" dir="rtl">'+(tx.length?'<p>'+E(tx[i])+'</p>':'')+'<small>'+TLs(S,'v3_hal_src')+'</small></div><div class="hal-q"><div class="qr">'+A.qrSvg(url)+'</div><b>'+TLs(S,'v3_hal_full')+'</b><small>'+TLs(S,'v3_hal_scan')+'</small></div></div></div>'});}
-  if(!out.length)out.push({cls:'welcome',secs:secs,html:'<div class="fc s-wel"><h2>'+TLs(S,'v3_welcome')+'</h2></div>'});
+  if(!out.length)out.push(still?{cls:'still',secs:secs,html:stillBoard(S,c)}:{cls:'welcome',secs:secs,html:'<div class="fc s-wel"><h2>'+TLs(S,'v3_welcome')+'</h2></div>'});
   return out;
 }
 /* ---- holiday, fast, national-day and Omer screens ---- */
@@ -586,15 +611,11 @@ function holidaySlides(S,c){
   if(om2&&th!=='atzmaut'&&th!=='yerushalayim')out.push({cls:'hol omer',secs:secs,html:'<div class="fc s-hol"><p class="kick">'+TLs(S,'v3_omer_t')+'</p><h2 class="greet omn">'+om2+'</h2><p class="lead">'+TLs(S,'v3_omer_tonight')+': '+E(omerText(om2,lg))+'</p></div>'});
   return out;
 }
+/* Shabbat and Yom Tov greeting, shown in the centre when nothing is ticked for Shabbat. The times are in column A. */
 function stillBoard(S,c){
-  var lg=tvLg(S),wk=A.weekInfo(c.eIso,S.shul),fri='',sat='',cards='',th=themeOfDi(c.edi),chag=c.edi&&c.edi.chag,emb=th&&th!=='fast'?emblemFor(th,c):'';
-  if(wk.candles)fri+='<li class="cdl"><span>'+TLs(S,'candles')+'</span><b>'+A.hm(wk.candles)+'</b></li>';
-  A.shabbatList(S,wk).forEach(function(x){var li='<li><span>'+TPs(S,x.e,'name')+'</span><b>'+E(x.time)+'</b></li>';if(x.dw===5)fri+=li;else sat+=li;});
-  if(wk.havdalah)sat+='<li class="cdl"><span>'+TLs(S,'havdalah')+'</span><b>'+A.hm(wk.havdalah)+'</b></li>';
-  S.notices.filter(function(n){return n.shabbat&&A.noticeOn(n,c.P.iso,c.P.dow,'screen');}).forEach(function(n){cards+='<div><h3>'+TPs(S,n,'title')+'</h3><p>'+TPs(S,n,'body')+'</p></div>';});
-  var sp=A.sponsorsFor(S,c.P.iso);if(sp.length)cards+='<div><h3>'+TLs(S,'sponsors')+'</h3><p>'+sp.map(function(s){return TLs(S,'sp_'+(s.type||'general'))+': '+(TPs(S,s,'by')||'')+(TPs(S,s,'for')?', '+TPs(S,s,'for'):'');}).join('<br>')+'</p></div>';
-  var title=chag?holLine(c,lg)[0]||'':A.parshaText(wk,lg);
-  return '<div class="fc s-still">'+(emb?'<div class="art sm">'+emb+'</div>':'')+'<p class="kick">'+TLs(S,chag?'v3_chag_sameach':'v3_shabbat_shalom')+'</p><h2>'+E(title)+'</h2><div class="two">'+(fri?'<div><h3>'+TLs(S,'v3_erev')+'</h3><ol>'+fri+'</ol></div>':'')+(sat?'<div><h3>'+TLs(S,'v3_shabbat_day')+'</h3><ol>'+sat+'</ol></div>':'')+'</div>'+(cards?'<div class="cards">'+cards+'</div>':'')+'</div>';
+  var lg=tvLg(S),wk=A.weekInfo(c.eIso,S.shul),th=themeOfDi(c.edi),chag=c.edi&&c.edi.chag,emb=th&&th!=='fast'?emblemFor(th,c):'',hl=holLine(c,lg);
+  var title=chag?hl[0]||'':A.parshaText(wk,lg),sub=chag?hl.slice(1,3):hl.slice(0,2);
+  return '<div class="fc s-still">'+(emb?'<div class="art sm">'+emb+'</div>':'')+'<p class="kick">'+TLs(S,chag?'v3_chag_sameach':'v3_shabbat_shalom')+'</p><h2>'+E(title)+'</h2>'+(sub.length?'<p class="ss-sub">'+E(sub.join(', '))+'</p>':'')+'</div>';
 }
 /* ---- fitting and scaling ---- */
 function scaleTv(){var c=document.getElementById('tv3-c');if(!c)return;var k=Math.min(window.innerWidth/1920,window.innerHeight/1080);c.style.transform='translate(-50%,-50%) scale('+k.toFixed(4)+')';}
@@ -617,11 +638,10 @@ function fitFlyer(S,im){
 function startSlides(S){
   clearTimeout(D.slideT);var tv=document.getElementById('tv3'),stage=document.getElementById('ts');if(!stage)return;
   if(tv)tv.classList.remove('wide');var c=ctx(S);
-  if(A.ui.stillFlag){stage.innerHTML='<div class="sl still">'+stillBoard(S,c)+'</div>';fitBox(stage.querySelector('.sl'),'--fit',.4);return;}
-  var list=tSlides(S,c);if(D.slide>=list.length)D.slide=0;var s=list[D.slide];
+  var still=!!A.ui.stillFlag,list=tSlides(S,c,still);if(D.slide>=list.length)D.slide=0;var s=list[D.slide];
   stage.innerHTML='<div class="sl '+s.cls+'">'+s.html+'</div>'+(list.length>1?'<div class="dots" aria-hidden="true">'+list.map(function(_,i){return '<i class="'+(i===D.slide?'on':'')+'"></i>';}).join('')+'</div>':'');
   var el=stage.querySelector('.sl');
-  if(s.cls==='img')A.imgUrl(s.img).then(function(url){if(!url||!stage.contains(el))return;var im=A.preload(url);if(im.complete&&im.naturalWidth)fitFlyer(S,im);else im.addEventListener('load',function(){if(stage.contains(el))fitFlyer(S,im);},{once:true});});
+  if(s.cls==='img')A.imgUrl(s.img).then(function(url){if(!url||!stage.contains(el)||still)return;var im=A.preload(url);if(im.complete&&im.naturalWidth)fitFlyer(S,im);else im.addEventListener('load',function(){if(stage.contains(el))fitFlyer(S,im);},{once:true});});
   else fitBox(el,'--fit',.4);
   list.forEach(function(x){if(x.img)A.imgUrl(x.img).then(function(u){if(u)A.preload(u);});});
   D.slideT=setTimeout(function(){if(s.hal)D.halIdx++;D.slide=(D.slide+1)%Math.max(1,list.length);if(location.hash==='#display')startSlides(A.screenState());},s.secs*1000);
@@ -650,10 +670,10 @@ var SKIN={
     }else if(r==='display'){
       if(themeNow(S,c)!==D.theme){A.render();return;}
       var th=document.getElementById('th');if(th)th.innerHTML=tHead(S,c,D.theme);
+      var a=document.getElementById('ta');if(a){a.innerHTML=tColA(S,c,!!still);fitA();}
       if(still)return;
-      var a=document.getElementById('ta');if(a){a.innerHTML=tColA(S,c,false);fitA();}
-      var cc=document.getElementById('tc');if(cc){cc.innerHTML=tColC(S,c);startScroll();}
-      var f=document.getElementById('tf');if(f)f.innerHTML=tFoot(S);
+      var cc=document.getElementById('tc');if(cc){cc.innerHTML=tColC(S,c,false);startScroll();}
+      var f=document.getElementById('tf');if(f)f.innerHTML=tFoot(S,false);
       if(P.mm%30===0)halFetch();
     }
   },
