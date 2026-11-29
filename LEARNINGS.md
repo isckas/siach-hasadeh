@@ -11,7 +11,7 @@ Every piece of feedback from the owner, newest first, with what changed because 
 - Anything security-related is done right away; features and fixes go out in one tested release.
 
 ## 2026-11-29
-- **The print button is too hidden.** The owner couldn't find it on the live site: it sits at the very bottom of the full-schedule drawer, below a long list. To review soon (V4.md, "For review"): move it to the top of that drawer, next to its title, and add a small print link in the Shabbat box.
+- **The print button is too hidden.** The owner couldn't find it on the live site: it sits at the very bottom of the full-schedule drawer, below a long list. Fixed the same morning in v4.0.1: a "Print" button beside the full schedule's title, and "Print the schedule" at the foot of the Shabbat box. Lesson: a new action goes where people already look, not at the end of a list.
 - **v4.0 built and released the same day.** Decisions taken that day: the Shabbat board starts at candle lighting (the rav), so the engine's "Shabbat now" begins at candle lighting rather than sunset; with the board at the root, "Back to editing" after a preview must go straight to /admin/ (a hash change on the same page dropped the preview copy, which the preview test caught).
 - **Yahrzeit donation line:** "לעילוי נשמת" needs a name after it, so the thank-you step uses the name the member typed ("לעילוי נשמת {name}"), or "לעילוי הנשמה" without one.
 - **Release tags:** pushing a git tag from the cloud session is refused by its network policy, so each release is marked by a stable-vN branch (stable-v4) and the VERSION in app.js; the tag is added from a computer when convenient.

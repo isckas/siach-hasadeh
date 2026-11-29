@@ -469,8 +469,13 @@ html.tv-mode,html.tv-mode body{background:#000;overflow:hidden}
 @media (max-width:700px){.sbf{margin:6px 16px 0}}
 /* Social links in the contact drawer: WhatsApp, Facebook and X side by side, each shown only once filled in. */
 .kv li.soc{flex-direction:row;flex-wrap:wrap;gap:8px}
-/* The week drawer: print the weekly schedule */
-.pr-b{margin:14px 0 0}
+/* Print the weekly schedule: beside the full schedule's title, and at the foot of the Shabbat box */
+.dr-ha{display:flex;align-items:center;gap:8px;flex:none}
+.dr-pr{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.dr-pr svg{width:18px;height:18px}
+.dr-pr:hover,.dr-x:hover{background:rgba(255,255,255,.22)}
+.b-foot{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.pr-l{display:inline-flex;align-items:center;gap:6px}.pr-l svg{width:17px;height:17px;flex:none}
 /* The footer's place for the tzedakah box code, used only when column A can't hold it (fitA adds .tz-out) */
 .tf-tz{display:none;align-items:center;gap:12px;font-size:22px;font-weight:700}
 .tf-tz .qr{width:62px;flex:none;background:#fff;padding:3px;border-radius:4px}

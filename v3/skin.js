@@ -75,6 +75,7 @@ var STR={
   g_pesach:['חג כשר ושמח','Chag Kasher V\'Sameach'], g_lag:['ל״ג בעומר שמח','Happy Lag BaOmer'], g_shavuot:['חג שבועות שמח','Chag Shavuot Sameach'],
   g_atzmaut:['חג עצמאות שמח','Chag Atzmaut Sameach'], g_yerushalayim:['יום ירושלים שמח','Happy Yom Yerushalayim'], g_rc:['חודש טוב','Chodesh Tov'],
   v3_give_scan:['סרקו לתרומה','Scan to donate'],
+  v4_print:['הדפסה','Print'],
   v4_give_simcha:['לכבוד השמחה, רוצים להוסיף תרומה לבית הכנסת?','In honour of the simcha, would you like to add a donation to the shul?'],
   v4_give_refuah:['לזכות רפואה שלמה, רוצים לתרום לבית הכנסת?','For a refuah shleimah, would you like to donate to the shul?'],
   v4_give_yz:['לעילוי הנשמה, רוצים לתרום לבית הכנסת?','In their memory, would you like to donate to the shul?'],
@@ -100,6 +101,7 @@ function nik(s){return String(s||'').replace(/־/g,'-').replace(/[֑-ׇ]/g,'');}
 function daysBetween(a,b){return Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/864e5);}
 function noticeHas(n){return !!(n.image||String(n.titleHe||n.titleEn||'').trim()||String(n.bodyHe||n.bodyEn||'').trim());}
 var IC={
+  print:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="3.5" y="9" width="17" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   week:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   simchas:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h5l-.6 5.2a2 2 0 0 1-3.8 0zM9.5 10.8v8M7 19h5M14.5 6.5h5l-.6 5.2a2 2 0 0 1-3.8 0zM17 13.8v5.2M14.5 19.2h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   docs:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7.5L19 8v12.5H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14.5 3.5V8H19M10 12h6M10 15.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -295,7 +297,8 @@ function blkShabbat(S,c){
   return '<section class="blk b-shab" aria-labelledby="h-shab"><div class="bh"><h2 id="h-shab">'+E(pt?T('v3_shabbat_of',{p:pt}):T('shabbat'))+'</h2><span class="bh-s">'+E(A.fmtShort(wk.fri))+'–'+E(A.fmtShort(wk.sat))+'</span></div>'+
     ((hf||spec.length)?'<p class="sub">'+E([spec.join(', '),hf?T('v3_haft',{h:hf}):''].filter(Boolean).join('. '))+'</p>':'')+
     (fri.length?'<h3>'+E(T('v3_erev'))+'</h3>'+rowList(fri,'tight'):'')+(sat.length?'<h3>'+E(T('v3_shabbat_day'))+'</h3>'+rowList(sat,'tight'):'')+
-    (spH?'<ul class="spons">'+spH+'</ul>':'')+(!hasK&&A.kiddushPlanned(S,wk.sat)?'<p class="kcta end"><span>'+E(T('no_sponsor_kiddush'))+'</span> <button type="button" class="lnk" data-v3="open" data-d="give" data-arg="kiddush">'+E(T('v3_kiddush_cta'))+'</button></p>':'')+'</section>';
+    (spH?'<ul class="spons">'+spH+'</ul>':'')+'<div class="end b-foot">'+(!hasK&&A.kiddushPlanned(S,wk.sat)?'<p class="kcta"><span>'+E(T('no_sponsor_kiddush'))+'</span> <button type="button" class="lnk" data-v3="open" data-d="give" data-arg="kiddush">'+E(T('v3_kiddush_cta'))+'</button></p>':'')+
+    '<button type="button" class="lnk pr-l" data-act="print">'+IC.print+'<span>'+E(T('pr_btn'))+'</span></button></div></section>';
 }
 function noticeList(S,iso,dow){return S.notices.filter(function(n){return A.noticeOn(n,iso,dow,'web')&&noticeHas(n);}).sort(function(a,b){var o={timed:0,ongoing:1,standard:2};return ((o[a.kind]||0)-(o[b.kind]||0))||((a.start||'')<(b.start||'')?-1:1);});}
 function whenOf(n){return n.kind==='ongoing'&&n.days&&n.days.length?T('every',{d:A.daysLabel(n.days)}):(n.end?T('until',{d:A.fmtShort(n.end)}):'');}
@@ -348,7 +351,7 @@ function dock(S){
 var DR={week:['v3_full',dWeek],simchas:['v3_simchas_all',dSimchas],docs:['v3_docs',dDocs],contact:['v3_contact',dContact],notices:['v3_notices',dNotices],give:['donate',dGive],send:['v3_send_title',dSend]};
 function drawer(S,k){
   var d=DR[k];if(!d)return '';
-  return '<div class="dr-scrim" data-v3="close"></div><aside class="dr" id="dr" role="dialog" aria-modal="true" aria-labelledby="dr-t" tabindex="-1"><header class="dr-h"><h2 id="dr-t">'+E(T(d[0]))+'</h2><button type="button" class="dr-x" data-v3="close" aria-label="'+E(T('v3_close'))+'">'+IC.x+'</button></header><div class="dr-b" id="dr-b">'+d[1](S)+'</div></aside>';
+  return '<div class="dr-scrim" data-v3="close"></div><aside class="dr" id="dr" role="dialog" aria-modal="true" aria-labelledby="dr-t" tabindex="-1"><header class="dr-h"><h2 id="dr-t">'+E(T(d[0]))+'</h2><span class="dr-ha">'+(k==='week'?'<button type="button" class="dr-pr" data-act="print">'+IC.print+'<span>'+E(T('v4_print'))+'</span></button>':'')+'<button type="button" class="dr-x" data-v3="close" aria-label="'+E(T('v3_close'))+'">'+IC.x+'</button></span></header><div class="dr-b" id="dr-b">'+d[1](S)+'</div></aside>';
 }
 function sched(list,dayFn){return '<ol class="rows">'+list.map(function(x){var rule=A.ruleText(x.e),note=A.pick(x.e,'note'),tch=A.pick(x.e,'teacher');var sub=[dayFn(x),rule,tch,note].filter(Boolean).join(', ');return '<li><span class="nm">'+E(A.pick(x.e,'name'))+(sub?'<small>'+E(sub)+'</small>':'')+'</span><b class="tm">'+E(x.time||'—')+'</b></li>';}).join('')+'</ol>';}
 function dWeek(S){
@@ -356,8 +359,7 @@ function dWeek(S){
   return '<h3>'+E(T('weekday'))+'</h3>'+(wd.length?sched(wd,function(x){return A.daysLabel(x.e.days);}):'<p class="empty">—</p>')+
     '<h3>'+E(T('shabbat'))+' '+E(A.parshaText(wk))+'</h3>'+(wk.candles?'<ol class="rows"><li class="cdl"><span class="nm">'+E(T('candles'))+'<small>'+E(T('erev_shabbat'))+' '+E(A.fmtShort(wk.fri))+'</small></span><b class="tm">'+A.hm(wk.candles)+'</b></li></ol>':'')+
     (sh.length?sched(sh,function(x){return T(x.dw===5?'erev_shabbat':'shabbat_day');}):'')+(wk.havdalah?'<ol class="rows"><li class="cdl"><span class="nm">'+E(T('havdalah'))+'</span><b class="tm">'+A.hm(wk.havdalah)+'</b></li></ol>':'')+
-    '<h3>'+E(T('shiurim'))+'</h3>'+(si.length?sched(si,function(x){return A.daysLabel(x.e.days);}):'<p class="empty">'+E(T('no_shiurim'))+'</p>')+'<p class="fine">'+E(T('times_note'))+'</p>'+
-    '<p class="pr-b"><button type="button" class="btn-line" data-act="print">'+E(T('pr_btn'))+'</button></p>';
+    '<h3>'+E(T('shiurim'))+'</h3>'+(si.length?sched(si,function(x){return A.daysLabel(x.e.days);}):'<p class="empty">'+E(T('no_shiurim'))+'</p>')+'<p class="fine">'+E(T('times_note'))+'</p>';
 }
 function dSimchas(S){
   var iso=A.jp().iso,list=A.simchasFor(S,iso),loc=A.lang==='he'?'he-IL':'en-GB',mf=new Intl.DateTimeFormat(loc,{month:'short',timeZone:'UTC'}),wf=new Intl.DateTimeFormat(loc,{weekday:'long',timeZone:'UTC'});
