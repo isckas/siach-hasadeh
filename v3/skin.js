@@ -45,7 +45,7 @@ var STR={
   f3_privacy:['זה יופיע באתר ובמסך בית הכנסת אחרי אישור הגבאים. השם, הטלפון והאימייל שלך לא מוצגים: רק הגבאים רואים אותם, והם נמחקים אחרי שהגבאים מטפלים בשליחה.','This appears on the website and the shul screen once the gabbaim approve it. Your name, phone and email are not shown: only the gabbaim see them, and they are deleted once the gabbaim have dealt with it.'],
   f3_submit:['שליחה לאישור','Send for approval'], f3_sending:['שולח…','Sending…'],
   f3_done_t:['תודה, קיבלנו','Thank you, we have it'], f3_done:['זה יופיע באתר ובמסך אחרי שהגבאים יאשרו.','It will appear on the website and the screen once the gabbaim approve it.'], f3_another:['שליחה נוספת','Send another'],
-  f3_done_mail:['נשלח לך אימייל כשזה יאושר.','We\'ll email you once it\'s approved.'],
+  f3_done_mail:['נעדכן אותך באימייל כשזה יאושר.','We\'ll email you once it\'s approved.'],
   f3_req:['צריך למלא את השדות המסומנים.','Please fill in the marked fields.'], f3_phone_bad:['מספר הטלפון לא נראה תקין.','That phone number doesn\'t look right.'], f3_email_bad:['כתובת האימייל לא נראית תקינה.','That email address doesn\'t look right.'],
   f3_dup_sent:['כבר שלחת את זה מהמכשיר הזה. זה יופיע אחרי שהגבאים יאשרו.','You\'ve already sent this from this device. It will appear once the gabbaim approve it.'],
   f3_dup_live:['זה כבר מופיע באתר, כך שאין צורך לשלוח שוב.','This is already on the website, so there\'s no need to send it again.'],
