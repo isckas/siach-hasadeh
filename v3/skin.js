@@ -739,7 +739,7 @@ document.addEventListener('toggle',function(e){if(e.target&&e.target.classList&&
 function openFly(im){
   closeFly();D.flyFrom=document.activeElement;
   var o=document.createElement('div');o.className='lb';o.id='lb';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',im.alt||T('f_image'));o.setAttribute('data-v3','fly-x');
-  var big=document.createElement('img');big.src=im.currentSrc||im.src;big.alt=im.alt||'';o.appendChild(big);
+  var big=document.createElement('img');big.src=im.currentSrc||im.src;big.alt=im.alt||'';var fid=im.getAttribute('data-fid');if(fid)big.setAttribute('data-fid',fid);o.appendChild(big);   /* a flyer still downloading fills in when it arrives */
   o.insertAdjacentHTML('beforeend','<button type="button" class="lb-x" data-v3="fly-x" aria-label="'+E(T('v3_close'))+'">'+IC.x+'</button>');
   document.body.appendChild(o);document.documentElement.classList.add('lb-on');try{o.querySelector('.lb-x').focus();}catch(x){}
 }

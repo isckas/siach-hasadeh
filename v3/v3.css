@@ -155,7 +155,7 @@ html.dr-open{overflow:hidden}
 .cal time{display:flex;flex-direction:column;align-items:center;background:var(--dark);color:#fff;border-radius:8px;padding:6px 0}
 .cal time b{font-size:22px;line-height:1}.cal time span{font-size:12px}
 .cal div{display:flex;flex-direction:column}.cal small{color:var(--ink2)}
-.plain{margin:0;padding-inline-start:18px}
+.plain{margin:0}
 .doc{border-top:1px solid var(--line);padding:8px 0}.doc summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px}
 .doc-b{padding-top:8px}.doc-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .doc-text{font-size:15px;line-height:1.6}
@@ -488,11 +488,11 @@ html.tv-mode,html.tv-mode body{background:#000;overflow:hidden}
 .pr-t svg{width:17px;height:17px;flex:none}
 .pr-t:hover span{text-decoration:underline}.pr-t:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:4px}
 /* Community lists: each item starts with a small gold diamond, hangs under it, and a hairline separates it from the next */
-.cg ul{margin:4px 0 0}
-.cg li{position:relative;margin:0;padding-block:5px;padding-inline-start:18px;line-height:1.4}
-.cg li+li{border-top:1px solid var(--line)}
-.cg li::before{content:"";position:absolute;inset-inline-start:3px;top:calc(5px + .7em - 3.5px);width:7px;height:7px;border-radius:1.5px;background:var(--bar);transform:rotate(45deg)}
-.cg li:first-child{padding-top:2px}.cg li:first-child::before{top:calc(2px + .7em - 3.5px)}
+.cg ul{margin:4px 0 0}.plain{list-style:none;padding:0}
+.cg li,.plain li{position:relative;margin:0;padding-block:5px;padding-inline-start:18px;line-height:1.4}
+.cg li+li,.plain li+li{border-top:1px solid var(--line)}
+.cg li::before,.plain li::before{content:"";position:absolute;inset-inline-start:3px;top:calc(5px + .7em - 3.5px);width:7px;height:7px;border-radius:1.5px;background:var(--bar);transform:rotate(45deg)}
+.cg li:first-child{padding-top:2px}.cg li:first-child::before{top:calc(2px + .7em - 3.5px)}  /* the drawer list (.plain) keeps its first item's top padding: it sits under a heading */
 /* A flyer opens whole, over the page */
 .fly{display:flex;justify-content:center;width:100%;padding:0;border:0;background:var(--tint);border-radius:4px;cursor:zoom-in}
 .fly:focus-visible{outline:3px solid var(--link);outline-offset:2px}
@@ -508,7 +508,7 @@ html.tv-mode,html.tv-mode body{background:#000;overflow:hidden}
 html.lb-on{overflow:hidden}
 /* TV: the donation card at the foot of column A (under the times), the tzedakah box card at the foot of column C */
 /* Same code size as before (132px); tighter card, a little wider than the column's text so the title stays on one line and the times keep their size */
-.ta-in .tgive{margin:auto -14px 0;padding:12px 16px;gap:0}
+.ta-in .tgive{margin:auto -14px 0;padding:8px 16px 8px 14px;gap:0}
 .ta-in .tg-a{gap:16px}.ta-in .tg-a>div{gap:2px}
 .ta-in .tg-a b{font-size:27px;line-height:1.15}.ta-in .tg-a small{font-size:19px}.ta-in .tg-a .num{font-size:30px;line-height:1.1}
 .tchips+.tgive{margin-top:0}

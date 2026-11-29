@@ -990,14 +990,17 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(
    GitHub's cache still serves the old files for a while; the nightly 3:30 reload runs as before. Notices and times don't
    need this: they arrive live from the database. */
 var REL_KEY='shul-rel';
+ui.relHour=jp().hh;   /* a board that has just loaded waits for the next hour, so a reload at :07 never checks again straight away */
 function checkRelease(S){
-  if(ui.previewDraft||navigator.onLine===false||isShabbatNow(S.shul))return;
+  /* without the calendar or a sane clock we can't tell whether it's Shabbat, so do nothing */
+  if(!H||!clockOk()||ui.previewDraft||navigator.onLine===false||isShabbatNow(S.shul))return;
   fetch(BASE+'version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
     var v=j&&typeof j.v==='string'&&/^\d{1,3}(\.\d{1,3}){0,3}$/.test(j.v)?j.v:'';
-    if(!v||v===VERSION||route()!=='display'||ui.previewDraft||isShabbatNow(screenState().shul))return;
+    if(!v||v===VERSION||route()!=='display'||ui.previewDraft||!H||!clockOk()||isShabbatNow(screenState().shul))return;
     var g={};try{g=JSON.parse(localStorage.getItem(REL_KEY)||'{}')||{};}catch(e){}
-    var n=g.to===v?(+g.n||0):0;if(n>=3)return;
-    try{localStorage.setItem(REL_KEY,JSON.stringify({to:v,n:n+1}));}catch(e){}
+    var same=g.to===v,n=same?(+g.n||0):0,at=same?(+g.at||0):0;
+    if(n>=3||(at&&Date.now()-at<50*60e3&&Date.now()>=at))return;   /* at most 3 tries per release, at least 50 minutes apart */
+    try{localStorage.setItem(REL_KEY,JSON.stringify({to:v,n:n+1,at:Date.now()}));if(JSON.parse(localStorage.getItem(REL_KEY)).n!==n+1)return;}catch(e){return;}   /* can't record the try: don't reload */
     location.reload();
   }).catch(function(){});
 }

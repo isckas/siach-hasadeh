@@ -9,7 +9,7 @@ These hold for every session that works on this repository.
 - The v3 layout is approved. Polish it; don't re-layout it without asking.
 - TV cards must use their space evenly: no narrow stacked columns, nothing that leaves a box, every flyer shown whole.
 - Fewest taps: every action, above all donating, takes as few taps as possible. A QR code or button goes straight to the payment or page it names, never through an in-between page.
-- Two QR codes on the TV always sit in separate places, never next to each other, each with its own label. (Since v4: the donation code in its card in column C, the tzedakah box code at the foot of column A.)
+- Two QR codes on the TV always sit in separate places, never next to each other, each with its own label. (Since v4.3: the donation code in its card at the foot of column A, under the times; the tzedakah box code in its smaller card at the foot of column C.)
 - The Shabbat board follows the rav's ruling (29 Nov 2026): it starts at candle lighting and ends when Shabbat ends; the clock stays on; the Shabbat times appear once; the centre shows only notices ticked "Show on Shabbat" (plus sponsors and yahrzeits), turning slowly with no animation; no QR codes on Shabbat.
 
 ## Definition of done (every change, before reporting it as done)
@@ -27,6 +27,7 @@ Keep going until it works live; don't stop at "pushed".
 
 ## Addresses
 - The website is at the root, the TV at /#display and the admin page at /admin/. The release number is VERSION in app.js, shown small in the admin menu, with a stable-vN branch per release (and a git tag where it can be pushed).
+- version.json carries the same release number. The TVs read it once an hour and reload when it changes (never on Shabbat or Yom Tov), so change both together in every release.
 - The main address is https://siachhasadeh.org (DNS at Cloudflare). For now it is served from the isckas GitHub repo; once things are stable it moves to the shul's GitHub account in one switch.
 - The shul's github.io address is a copy, refreshed every hour.
 
