@@ -1033,7 +1033,7 @@ function onUser(user){
   stopAdminData();
   FB.user=user||null;FB.email=user&&user.email?user.email.toLowerCase():'';FB.role='';FB.checked=false;
   if(!user){FB.checked=true;rerenderAuth();return;}
-  var done=function(role){FB.role=role;FB.checked=true;if(role)watchAdminData();rerenderAuth();};
+  var done=function(role){FB.role=role;FB.checked=true;if(role){watchAdminData();try{localStorage.setItem('shul-admin','1');}catch(e){}}rerenderAuth();};  /* an admin's browser is marked, so the website's visitor stats leave it out */
   if(OWNERS.indexOf(FB.email)>=0){done('owner');return;}
   FB.db.collection('admins').doc(FB.email).get().then(function(s){done(s.exists?(s.data().role==='owner'?'owner':'admin'):'');},function(){done('');});
 }
