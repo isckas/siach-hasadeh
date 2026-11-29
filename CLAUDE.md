@@ -26,7 +26,7 @@ The owner should never have to find a problem first. Before saying something is 
 Keep going until it works live; don't stop at "pushed".
 
 ## Addresses
-- The website is at the root, the TV at /#display and the admin page at /admin/. The release number is VERSION in app.js, shown small in the admin menu and tagged in git (v4.0, ...).
+- The website is at the root, the TV at /#display and the admin page at /admin/. The release number is VERSION in app.js, shown small in the admin menu, with a stable-vN branch per release (and a git tag where it can be pushed).
 - The main address is https://siachhasadeh.org (DNS at Cloudflare). For now it is served from the isckas GitHub repo; once things are stable it moves to the shul's GitHub account in one switch.
 - The shul's github.io address is a copy, refreshed every hour.
 
