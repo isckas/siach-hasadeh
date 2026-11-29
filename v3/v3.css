@@ -487,7 +487,7 @@ html.tv-mode,html.tv-mode body{background:#000;overflow:hidden}
 .pr-t{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0;border:0;background:none;color:var(--link);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
 .pr-t svg{width:17px;height:17px;flex:none}
 .pr-t:hover span{text-decoration:underline}.pr-t:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:4px}
-/* Community lists: each item starts with a small gold diamond, hangs under it, and a hairline separates it from the next */
+/* Community lists: no markers; a hairline separates each item from the next, and each item reads in its own language's direction */
 .cg ul{margin:4px 0 0}.plain{list-style:none;padding:0}
 .cg li,.plain li{margin:0;padding-block:5px;line-height:1.4}   /* v4.5 (owner): no bullets or indent, like the TV; the hairline between items stays */
 .cg li+li,.plain li+li{border-top:1px solid var(--line)}

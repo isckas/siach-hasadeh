@@ -338,8 +338,8 @@ function commData(S,c,lg){
     ['refuah',A.refuahFor(S,iso).map(function(r){return '<bdi>'+E(r.name)+'</bdi>';})]  /* names are typed in one language only: kept whole inside the other */
   ];
 }
-/* The direction of a line of names, from its first letter (dir=auto can't see inside the <bdi> that keeps each name whole) */
-function dirOf(h){var t=String(h||'').replace(/<[^>]*>/g,''),m=/[A-Za-z\u0590-\u05FF]/.exec(t);return m&&/[\u0590-\u05FF]/.test(m[0])?'rtl':'ltr';}
+/* The direction of a line of names, from its first letter (dir=auto can't see inside the <bdi> that keeps each name whole); no letters at all: the page's own direction */
+function dirOf(h){var t=String(h||'').replace(/<[^>]*>|&[^;\s]*;/g,''),m=/[A-Za-z\u0590-\u05FF]/.exec(t);return m?(/[\u0590-\u05FF]/.test(m[0])?'rtl':'ltr'):(rtl()?'rtl':'ltr');}
 function blkComm(S,c){
   /* v4.4 (owner): only groups with something in them are shown, so empty ones never push the rest out of view; one link by the title opens the send form, which asks what to send */
   var groups=commData(S,c).filter(function(g){return g[1].length;});
