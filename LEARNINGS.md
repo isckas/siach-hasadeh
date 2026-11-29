@@ -11,6 +11,7 @@ Every piece of feedback from the owner, newest first, with what changed because 
 - Anything security-related is done right away; features and fixes go out in one tested release.
 
 ## 2026-11-29
+- **Daily halacha on the TV:** it follows Sefaria's Halacha Yomit, usually two or three se'ifim a day, one se'if per turn of the slide. The owner checked and is happy with that (no change).
 - **The phone number is optional on the send-in forms** (the owner's call). Only the name is required; a number that is given must still look like one. The database rules accept a submission without a phone (published with the owner's OK), and the admin page simply shows no number. v4.0.2.
 - **The print button is too hidden.** The owner couldn't find it on the live site: it sits at the very bottom of the full-schedule drawer, below a long list. Fixed the same morning in v4.0.1: a "Print" button beside the full schedule's title, and "Print the schedule" at the foot of the Shabbat box. Lesson: a new action goes where people already look, not at the end of a list.
 - **v4.0 built and released the same day.** Decisions taken that day: the Shabbat board starts at candle lighting (the rav), so the engine's "Shabbat now" begins at candle lighting rather than sunset; with the board at the root, "Back to editing" after a preview must go straight to /admin/ (a hash change on the same page dropped the preview copy, which the preview test caught).
