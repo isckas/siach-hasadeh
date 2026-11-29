@@ -10,6 +10,10 @@ Every piece of feedback from the owner, newest first, with what changed because 
 - Use APIs where they are reachable; don't ask for secret tokens to be pasted into chat for one-off setup.
 - Anything security-related is done right away; features and fixes go out in one tested release.
 
+## 2026-11-29
+- **v4 decisions.** Membership dues and PayBox are left for a later version, after v4 is stable. A Kiddush is usually only on Shabbat Mevarchim, so the Kiddush invitation follows that, with admin overrides. All admins get the new-submission emails. Facebook and Twitter links are built as admin fields, shown once filled. The donation invitation is approved. The printable schedule is in Hebrew and English, with no zmanim. Cookieless analytics are approved. The site stays off Google.
+- **The rav on the Shabbat board:** the clock may be shown; other automatic changes continue as on the first Shabbat; announcements may change slowly; the Shabbat board starts at candle lighting.
+
 ## 2026-11-28
 - **Fewest taps, especially for donations.** Yossi turned down a single "Donate" QR code that opens the website's donation section: it adds a step. Every QR code and button goes straight to what it names. Now a standing rule in CLAUDE.md.
 - **The two donation QR codes stay two,** but in separate places on the TV, each with its own label (v4).
