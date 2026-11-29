@@ -139,7 +139,7 @@ Object.assign(L,{
   pend_dup:['כפול','Duplicate'], pend_dup2:['לחצו שוב: כפול','Click again: duplicate'],
   pend_dup_live:['נראה כפול: זה כבר מופיע באתר.','Looks like a duplicate: this is already on the website.'],
   pend_dup_wait:['נראה כפול: דומה לשליחה אחרת שממתינה (נשלחה {w}).','Looks like a duplicate of another item waiting (sent {w}).'],
-  pend_duped:['נמחק ככפול','Removed as a duplicate'], pend_duped_mail:['נמחק ככפול. מי ששלח יקבל אימייל שזה כבר מופיע.','Removed as a duplicate. The sender will get an email saying it is already up.'],
+  pend_duped:['נמחק ככפול','Removed as a duplicate'], pend_duped_mail:['נמחק ככפול. מי ששלח יקבל אימייל שזה כבר אצלנו.','Removed as a duplicate. The sender will get an email saying we already have it.'], pend_duped_nomail:['נמחק ככפול, אבל האימייל למי ששלח לא נשלח.','Removed as a duplicate, but the email to the sender could not be sent.'],
   pend_moved:['הועבר לעריכה. בסיום לוחצים "שמירה ופרסום".','Moved into your edits. Press Save & publish when you are done.'], pend_fail:['הפעולה לא הצליחה ({c})','That didn\'t work ({c})'],
   ov_pending:['ממתינים לאישור','Waiting for approval'],
   typ_mazal:['מזל טוב','Mazal tov'], typ_simcha:['שמחה','Simcha'], typ_yahrzeit:['יארצייט','Yahrzeit'], typ_refuah:['רפואה שלמה','Refuah shleimah'], typ_birthday:['יום הולדת','Birthday'],
@@ -955,7 +955,7 @@ $app.addEventListener('click',function(e){
   if(act==='dup'){
     if(ui.armed!==b){if(ui.armed)disarm();ui.armed=b;armNow(b);b.dataset.label=b.textContent;b.textContent=t('pend_dup2');b.classList.add('armed');b._t=setTimeout(disarm,3500);return;}
     if(!armedLong(b))return;
-    clearTimeout(b._t);ui.armed=null;b.disabled=true;closeSub(x,'duplicate').then(function(r){toast(t(r==='mail'?'pend_duped_mail':'pend_duped'));},function(err){b.disabled=false;toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;
+    clearTimeout(b._t);ui.armed=null;b.disabled=true;closeSub(x,'duplicate').then(function(r){toast(t(r==='mail'?'pend_duped_mail':r==='nomail'?'pend_duped_nomail':'pend_duped'));},function(err){b.disabled=false;toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;
   }
   if(act==='edit'){var cv=subToItem(x);draft[cv.col].unshift(cv.item);ui.open[cv.item.id]=1;ui.fromSub=ui.fromSub||{};ui.fromSub[cv.item.id]={col:cv.col,sub:x.id};ui.tab=SUB_TAB[cv.col]||'community';render();window.scrollTo(0,0);toast(t('pend_moved'));return;}
   if(act==='reject'){

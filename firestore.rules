@@ -67,7 +67,9 @@ service cloud.firestore {
         && (!('hyear' in d) || str(d.hyear, 6)) && (!('rel' in d) || str(d.rel, 80)) && (!('until' in d) || str(d.until, 10));
     }
     match /submissions/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['type','data','name','phone','email','lang','status','at'])
+      // Only the ids the website makes (20 letters and digits), so an id can't carry characters that mean something else further on.
+      allow create: if id.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['type','data','name','phone','email','lang','status','at'])
         && request.resource.data.type in ['mazal','simcha','yahrzeit','refuah','birthday']
         && request.resource.data.status == 'pending'
         && request.resource.data.at == request.time
@@ -83,8 +85,9 @@ service cloud.firestore {
     // and leaves this short notice for the shul's mail script, which emails the sender and deletes it. Only an admin can leave one,
     // only for a submission that exists, only to the address and in the language that submission gave, and only while deleting it.
     match /notify/{id} {
-      allow create: if isAdmin()
+      allow create: if isAdmin() && id.matches('^[A-Za-z0-9]{20}$')
         && request.resource.data.keys().hasOnly(['email','lang','type','kind','at'])
+        && request.resource.data.email is string && request.resource.data.email.size() > 0
         && request.resource.data.kind in ['published','duplicate']
         && request.resource.data.at == request.time
         && exists(/databases/$(database)/documents/submissions/$(id))

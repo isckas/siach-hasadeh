@@ -41,8 +41,8 @@ var STR={
   f3_who_refuah:['שם לרפואה','Name for a refuah'], f3_who_refuah_ph:['למשל: יעקב בן שרה','e.g. Yaakov ben Sarah'], f3_until_opt:['עד תאריך (לא חובה)','Until (optional)'],
   f3_who_birthday:['של מי יום ההולדת','Whose birthday'], f3_who_birthday_ph:['למשל: שירה כהן','e.g. Shira Cohen'],
   f3_name:['השם שלך','Your name'], f3_phone:['הטלפון שלך (לא חובה)','Your phone (optional)'],
-  f3_email:['האימייל שלך (לא חובה)','Your email (optional)'], f3_email_hint:['נכתוב לך כשזה יאושר.','We\'ll email you once it\'s approved.'],
-  f3_privacy:['זה יופיע באתר ובמסך בית הכנסת אחרי אישור הגבאים. השם, הטלפון והאימייל שלך לא מוצגים: רק הגבאים רואים אותם, והם נמחקים אחרי שהגבאים מטפלים בשליחה.','This appears on the website and the shul screen once the gabbaim approve it. Your name, phone and email are not shown: only the gabbaim see them, and they are deleted once the gabbaim have dealt with it.'],
+  f3_email:['האימייל שלך (לא חובה)','Your email (optional)'], f3_email_hint:['נכתוב לך כשזה יאושר. עותק של ההודעה נשמר בתיבת הדואר של בית הכנסת.','We\'ll email you once it\'s approved. The shul\'s mailbox keeps a copy of that email.'],
+  f3_privacy:['זה יופיע באתר ובמסך בית הכנסת אחרי אישור הגבאים. השם, הטלפון והאימייל שלך לא מוצגים: רק הגבאים רואים אותם, והם נמחקים מהאתר אחרי שהגבאים מטפלים בשליחה.','This appears on the website and the shul screen once the gabbaim approve it. Your name, phone and email are not shown: only the gabbaim see them, and they are deleted from the site once the gabbaim have dealt with it.'],
   f3_submit:['שליחה לאישור','Send for approval'], f3_sending:['שולח…','Sending…'],
   f3_done_t:['תודה, קיבלנו','Thank you, we have it'], f3_done:['זה יופיע באתר ובמסך אחרי שהגבאים יאשרו.','It will appear on the website and the screen once the gabbaim approve it.'], f3_another:['שליחה נוספת','Send another'],
   f3_done_mail:['נעדכן אותך באימייל כשזה יאושר.','We\'ll email you once it\'s approved.'],
@@ -467,7 +467,8 @@ function gregToH(){
 }
 var SENT_KEY='shul-v3-sent',SIGS_KEY='shul-v3-sigs';
 /* What this device has sent in the last 30 days, kept only as short fingerprints (never the text or names), to catch the same item sent twice */
-function sigOf(k){var h=5381;for(var i=0;i<k.length;i++)h=((h*33)^k.charCodeAt(i))>>>0;return h.toString(36)+k.length.toString(36);}
+function sigOf(k){var salt='';try{salt=localStorage.getItem('shul-v3-salt')||'';if(!salt){salt=Math.random().toString(36).slice(2,12);localStorage.setItem('shul-v3-salt',salt);}}catch(e){}   /* a random salt per device, so a fingerprint can't be checked against a guess */
+  k=salt+'|'+k;var h=5381,h2=52711;for(var i=0;i<k.length;i++){var c=k.charCodeAt(i);h=((h*33)^c)>>>0;h2=((h2*31)+c)>>>0;}return h.toString(36)+h2.toString(36);}
 function sentSigs(){var a=[];try{a=JSON.parse(localStorage.getItem(SIGS_KEY)||'[]');}catch(e){}var old=Date.now()-30*864e5;return Array.isArray(a)?a.filter(function(x){return Array.isArray(x)&&typeof x[0]==='string'&&+x[1]>old;}):[];}
 function doSend(){
   var s=D.send;sendVals();var v=s.v,ty=s.type,web=document.getElementById('s-web');s.err='';
