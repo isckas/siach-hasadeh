@@ -34,6 +34,7 @@ Keep going until it works live; don't stop at "pushed".
 ## Priorities
 - Anything security-related is high priority and is done right away, in its own release if needed: rules, keys, settings, fixes for holes. Don't hold it for the next feature release.
 - Features and bug fixes wait for a release: batch them, test, security check, one push.
+- Every idea or request goes onto the upcoming version's list in V4.md (owner's standing rule, 29 Nov 2026). Nothing is deployed until the owner has reviewed that version's plan, with mockups of any visual change. Building and testing on a branch before the review is fine; pushing to main is not. Security fixes still go out right away (the first rule above), and the owner is told.
 
 ## Deploying
 - No small deploys. Work and test locally, then do one push of all the changes together.

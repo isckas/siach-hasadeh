@@ -515,7 +515,10 @@ html.lb-on{overflow:hidden}
 .tc .ttz{--u:1;margin-top:0}
 /* TV: tonight's Chanukah lighting, in gold on the Chanukah slide */
 .tile.gold{background:var(--gold);color:var(--n0);box-shadow:none}.tile.gold small{color:rgba(10,17,48,.78)}
-/* TV, v4.3.2: each community item on its own line with a hairline between items, and no marker or indent, so every line gets the column's full width (the owner's call: the space on the TV matters more than the bullet). The website keeps its gold markers. The refuah names stay one comma list. */
+/* TV, v4.4: each community item on its own line with a hairline between items, and no marker or indent, so every line gets the column's full width (the owner's call: the space on the TV matters more than the bullet). The website keeps its gold markers. The refuah names stay one comma list. */
 .tcg p.ci{margin:0;padding-block:calc(6px*var(--ts))}
 .tcg h3+p.ci{margin-top:calc(2px*var(--ts))}
 .tcg p.ci+p.ci{border-top:1px solid var(--line)}
+.tf-b{align-items:baseline}.tf-b .tf-sh{color:var(--ink)}   /* v4.4: the Shabbat's name leads its times, so they're never taken for last week's */
+/* v4.4: the community box's one send link sits beside the title when there's room, and drops under it (on one line) when there isn't */
+.b-comm .bh{flex-wrap:wrap;row-gap:2px;column-gap:12px}.b-comm .cm-send{white-space:nowrap}

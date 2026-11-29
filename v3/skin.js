@@ -7,7 +7,7 @@
 'use strict';
 var A=null,ART=window.SHUL_ART||{emblem:function(){return '';},chanukiah:function(){return '';},has:function(){return false;}};
 var D={dr:'',drArg:'',focusDr:false,ni:0,lastMin:-1,slide:0,slideT:null,scT:null,sc:{pos:0,dir:1,hold:90},halIdx:0,theme:null,
-  send:{type:'mazal',done:false,err:'',busy:false,greg:false,v:{}}};
+  send:{type:'',done:false,err:'',busy:false,greg:false,v:{}}};
 function Hc(){return window.hebcal;}
 function LY(){return window.HebcalLeyning;}
 var reduce=function(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);};
@@ -61,6 +61,7 @@ var STR={
   v3_tonight_n:['הלילה מדליקים {n} נרות','Tonight we light {n} candles'], v3_tonight_1:['הלילה מדליקים נר אחד','Tonight we light one candle'],
   v43_chan:['הדלקת נרות חנוכה','Chanukah candles'], v43_chan_fri:['לפני נרות שבת','before the Shabbat candles'], v43_chan_motz:['אחרי הבדלה','after Havdalah'],
   v43_fly_open:['פתיחת המודעה בגודל מלא','Open the flyer full size'],
+  v43_send_comm:['+ שליחה לקהילה','+ Send to the community'], v43_comm_empty:['עוד אין עדכונים השבוע.','Nothing posted this week yet.'],
   v3_sunset:['שקיעה','Sunset'], v3_tzeit:['צאת הכוכבים','Nightfall'], v3_read_tmr:['קריאת התורה מחר','Tomorrow\'s Torah reading'], v3_read_today:['קריאת התורה היום','Today\'s Torah reading'],
   v3_fast_start:['תחילת הצום','Fast begins'], v3_fast_end:['סיום הצום','Fast ends'], v3_fast_tmr:['מחר: {n}','Tomorrow: {n}'],
   v3_reading:['קריאת התורה','Torah reading'], v3_reading_both:['{r}, בשחרית ובמנחה','{r}, at Shacharit and Mincha'], v3_in_tefilla:['בתפילה','In davening'], v3_fast_adds:['עננו, סליחות ואבינו מלכנו','Aneinu, Selichot and Avinu Malkeinu'],
@@ -338,11 +339,12 @@ function commData(S,c,lg){
   ];
 }
 function blkComm(S,c){
-  return '<section class="blk b-comm" aria-labelledby="h-comm"><div class="bh"><h2 id="h-comm">'+E(T('v3_comm'))+'</h2></div><div class="comm">'+commData(S,c).map(function(g){
-    var k=g[0],items=g[1];
-    return '<div class="cg'+(items.length?'':' none')+'"><div class="cg-h"><h3>'+E(T('v3_c_'+k))+'</h3><button type="button" class="lnk sm" data-v3="send" data-type="'+k+'">'+E(T('v3_send_'+k))+'</button></div>'+
-      (items.length?(k==='refuah'?'<p>'+items.join(', ')+'</p>':'<ul>'+items.map(function(h){return '<li>'+h+'</li>';}).join('')+'</ul>'):'')+'</div>';
-  }).join('')+'</div></section>';
+  /* v4.4 (owner): only groups with something in them are shown, so empty ones never push the rest out of view; one link by the title opens the send form, which asks what to send */
+  var groups=commData(S,c).filter(function(g){return g[1].length;});
+  return '<section class="blk b-comm" aria-labelledby="h-comm"><div class="bh"><h2 id="h-comm">'+E(T('v3_comm'))+'</h2><button type="button" class="lnk sm cm-send" data-v3="send">'+E(T('v43_send_comm'))+'</button></div><div class="comm">'+
+    (groups.length?groups.map(function(g){var k=g[0],items=g[1];
+      return '<div class="cg"><div class="cg-h"><h3>'+E(T('v3_c_'+k))+'</h3></div>'+(k==='refuah'?'<p>'+items.join(', ')+'</p>':'<ul>'+items.map(function(h){return '<li>'+h+'</li>';}).join('')+'</ul>')+'</div>';
+    }).join(''):'<p class="empty">'+E(T('v43_comm_empty'))+'</p>')+'</div></section>';
 }
 function blkGive(S){
   var d=S.donate,pb=A.safeUrl(d.payboxLink),bit=A.safeUrl(d.bitLink),go=pb||bit,num=d.payboxPhone||d.bitPhone||'',tz=A.safeUrl(d.tzLink),bank=A.pick(d,'bank');
@@ -433,6 +435,8 @@ function sentGive(S,ty,who){
 function dSend(){
   var s=D.send,ty=s.type,v=s.v,today=A.jp().iso;
   if(s.done)return '<div class="sent"><div class="ok" aria-hidden="true">✓</div><h3>'+E(T('f3_done_t'))+'</h3><p>'+E(T('f3_done'))+'</p>'+sentGive(A.state,ty,s.doneWho)+'<button type="button" class="btn-line" data-v3="send-again">'+E(T('f3_another'))+'</button></div>';
+  var chooser='<fieldset class="types"><legend>'+E(T('v3_what'))+'</legend><div class="tchips">'+SEND_TYPES.map(function(k){return '<button type="button" data-v3="stype" data-type="'+k+'" aria-pressed="'+(k===ty)+'">'+E(T('typ_'+k))+'</button>';}).join('')+'</div></fieldset>';
+  if(SEND_TYPES.indexOf(ty)<0)return '<form class="send" id="send" novalidate>'+chooser+'</form>';   /* v4.4: choosing what to send is the first, required step */
   var f='';
   if(ty==='mazal')f=fld('s-text',T('f3_text'),'<textarea id="s-text" name="s-text" rows="4" maxlength="600" required placeholder="'+E(T('f3_text_ph'))+'">'+E(v.text||'')+'</textarea>',1)+
     '<div class="row2">'+fld('s-start',T('f3_from'),inp('s-start','date',v.start||today,'',' min="'+today+'"'))+fld('s-end',T('f3_until'),inp('s-end','date',v.end||A.isoAdd(today,14),'',' min="'+today+'"'))+'</div>';
@@ -440,7 +444,7 @@ function dSend(){
   else if(ty==='yahrzeit')f=fld('s-who',T('f3_who_yahrzeit'),inp('s-who','text',v.who,T('f3_who_yahrzeit_ph'),' maxlength="120" required'),1)+hdateFields('yahrzeit',v)+fld('s-rel',T('f3_rel'),inp('s-rel','text',v.rel,T('f3_rel_ph'),' maxlength="80"'));
   else if(ty==='refuah')f=fld('s-who',T('f3_who_refuah'),inp('s-who','text',v.who,T('f3_who_refuah_ph'),' maxlength="120" required'),1)+fld('s-until',T('f3_until_opt'),inp('s-until','date',v.until,'',' min="'+today+'"'));
   else if(ty==='birthday')f=fld('s-who',T('f3_who_birthday'),inp('s-who','text',v.who,T('f3_who_birthday_ph'),' maxlength="120" required'),1)+hdateFields('birthday',v);
-  return '<form class="send" id="send" novalidate><fieldset class="types"><legend>'+E(T('v3_what'))+'</legend><div class="tchips">'+SEND_TYPES.map(function(k){return '<button type="button" data-v3="stype" data-type="'+k+'" aria-pressed="'+(k===ty)+'">'+E(T('typ_'+k))+'</button>';}).join('')+'</div></fieldset>'+f+
+  return '<form class="send" id="send" novalidate>'+chooser+f+
     '<div class="row2">'+fld('s-name',T('f3_name'),inp('s-name','text',v.name,'',' maxlength="80" autocomplete="name" required'),1)+fld('s-phone',T('f3_phone'),inp('s-phone','tel',v.phone,'',' maxlength="30" autocomplete="tel" dir="ltr"'))+'</div>'+
     '<label class="hp" aria-hidden="true">Website <input id="s-web" name="website" tabindex="-1" autocomplete="off"></label>'+
     '<p class="note">'+E(T('f3_privacy'))+'</p><p class="fine rc">'+A.rcNote()+'</p>'+(s.err?'<p class="err" role="alert">'+E(T(s.err))+'</p>':'')+
@@ -457,6 +461,7 @@ function gregToH(){
 var SENT_KEY='shul-v3-sent';
 function doSend(){
   var s=D.send;sendVals();var v=s.v,ty=s.type,web=document.getElementById('s-web');s.err='';
+  if(SEND_TYPES.indexOf(ty)<0)return;   /* nothing chosen yet: there is nothing to send */
   var need={mazal:['text'],simcha:['title','date'],yahrzeit:['who','hday','hmonth'],refuah:['who'],birthday:['who','hday','hmonth']}[ty].concat(['name']);  /* the phone is optional (29 Nov); a number that is given must look like one */
   var miss=need.filter(function(k){return !String(v[k]||'').trim();});
   [].forEach.call(document.querySelectorAll('#send [aria-invalid]'),function(el){el.removeAttribute('aria-invalid');});
@@ -494,7 +499,7 @@ function display(){
   var ug=urgentTv(S,c.P.iso);
   return '<div class="tv3'+(still?' still':'')+'" id="tv3" data-theme="'+E(th)+'"><div class="tv3-c'+(ug?' has-urg':'')+'" id="tv3-c" style="--ts:'+ts+'">'+ug+
     '<header class="th" id="th">'+tHead(S,c,th)+'</header><section class="ta" id="ta">'+tColA(S,c,still)+'</section>'+
-    '<main class="ts" id="ts" aria-live="polite"></main><aside class="tc" id="tc">'+tColC(S,c,still)+'</aside><footer class="tf" id="tf">'+tFoot(S,still)+'</footer></div></div>'+
+    '<main class="ts" id="ts" aria-live="polite"></main><aside class="tc" id="tc">'+tColC(S,c,still)+'</aside><footer class="tf" id="tf">'+tFoot(S,still,c)+'</footer></div></div>'+
     '<button class="tv-fs" data-act="fs">'+E(T('fullscreen',null,lg))+'</button>';
 }
 function urgentTv(S,iso){var m=S.display.lang,u=A.urgentText(S,iso,m==='en'?'en':'he');if(!u)return '';if(m==='both'&&S.urgent.textEn&&S.urgent.textEn!==u)u+='  /  '+S.urgent.textEn;return '<div class="t-urg" role="alert">'+E(u)+'</div>';}
@@ -550,14 +555,15 @@ function tColC(S,c,still){
   var comm='<div class="tcomm"><h2>'+TLs(S,'v3_comm')+'</h2><div class="tscv" id="tscv"><div>'+(groups.length?groups.map(function(g){return '<div class="tcg"><h3>'+TLs(S,'v3_c_'+g[0])+'</h3>'+(g[0]==='refuah'?'<p>'+g[1].join(', ')+'</p>':g[1].map(function(h){return '<p dir="auto" class="ci">'+h+'</p>';}).join(''))+'</div>';}).join(''):'<p class="muted">'+TLs(S,'v3_c_none')+'</p>')+'</div></div></div>';
   return comm+give;
 }
-function tFoot(S,still){
-  var lg=tvLg(S),wk=A.weekInfo(A.jp().iso,S.shul),url=A.siteUrl(S),q='';
+function tFoot(S,still,c){
+  /* v4.4: the coming Shabbat by the effective date (after sunset counts as the next day), as in the header and the website, so on Motzei Shabbat the footer moves on at once instead of at midnight */
+  var lg=tvLg(S),wk=A.weekInfo(c&&c.eIso||A.jp().iso,S.shul),url=A.siteUrl(S),q='',pn=String(A.parshaText(wk,lg)||'').replace(/^(פרשת|Parashat|Parshat)\s+/,'');   /* short form, as on the board: "שבת וישב" */
   if(still)return '<div class="tf-a"><span>'+E(A.pick(S.shul,'address',lg))+'</span><span class="t-net" id="tv-net"'+(navigator.onLine===false?'':' hidden')+'>'+TLs(S,'offline_tv')+'</span></div>';  /* Shabbat: nothing to scan, and the times are in column A */
   if(S.display.showQr&&url){q=A.qrSvg(url.replace(/\/?$/,'/').replace(/v3\/$/,''));}
   var d=S.donate||{},go=S.display.showDonate?(A.safeUrl(d.payboxLink)||A.safeUrl(d.bitLink)):'';
   return '<div class="tf-a">'+(q?'<div class="qr">'+q+'</div><span>'+TLs(S,'scan_site')+'</span>':'<span>'+E(A.pick(S.shul,'address',lg))+'</span>')+'<span class="t-net" id="tv-net"'+(navigator.onLine===false?'':' hidden')+'>'+TLs(S,'offline_tv')+'</span></div>'+
     (go?'<div class="tf-tz"><div class="qr">'+A.qrSvg(go)+'</div><span>'+TLs(S,'v3_give')+'</span></div>':'')+
-    '<div class="tf-b">'+(wk.candles?'<span>'+TLs(S,'candles')+' '+E(A.DOW[lg==='he'?'he':'en'][5])+' '+E(A.fmtShort(wk.fri))+' <b>'+A.hm(wk.candles)+'</b></span>':'')+(wk.havdalah?'<span>'+TLs(S,'havdalah')+' <b>'+A.hm(wk.havdalah)+'</b></span>':'')+'</div>';
+    '<div class="tf-b">'+(pn?'<span class="tf-sh">'+E(T('shabbat',null,lg))+' '+E(pn)+'</span>':'')+(wk.candles?'<span>'+TLs(S,'candles')+' '+E(A.DOW[lg==='he'?'he':'en'][5])+' '+E(A.fmtShort(wk.fri))+' <b>'+A.hm(wk.candles)+'</b></span>':'')+(wk.havdalah?'<span>'+TLs(S,'havdalah')+' <b>'+A.hm(wk.havdalah)+'</b></span>':'')+'</div>';
 }
 /* ---- centre slides ---- */
 function top(S,title,sub,pg){return '<div class="s-top"><div><h2>'+title+'</h2>'+(sub?'<p class="sub">'+sub+'</p>':'')+'</div>'+(pg?'<span class="pgn">'+pg+'</span>':'')+'</div>';}
@@ -705,7 +711,7 @@ var SKIN={
       var a=document.getElementById('ta');if(a){a.innerHTML=tColA(S,c,!!still);fitA();}
       if(still)return;
       var cc=document.getElementById('tc');if(cc){cc.innerHTML=tColC(S,c,false);startScroll();}
-      var f=document.getElementById('tf');if(f)f.innerHTML=tFoot(S,false);
+      var f=document.getElementById('tf');if(f)f.innerHTML=tFoot(S,false,c);
       if(P.mm%30===0)halFetch();
     }
   },
@@ -728,7 +734,7 @@ document.addEventListener('click',function(e){
   if(act==='fly'){var im=b.querySelector('img');if(im)openFly(im);return;}
   if(act==='fly-x'){closeFly();return;}
   if(act==='go'){var t=document.getElementById(b.getAttribute('data-to'));if(t){t.scrollIntoView({behavior:reduce()?'auto':'smooth',block:'start'});var h=t.querySelector('h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(x){}}}return;}
-  if(act==='send'){e.preventDefault();var ty=b.getAttribute('data-type');if(SEND_TYPES.indexOf(ty)>=0){sendVals();D.send.type=ty;}D.send.done=false;D.send.err='';if(D.dr==='send'){refreshSend();}else openDr('send');return;}
+  if(act==='send'){e.preventDefault();var ty=b.getAttribute('data-type');sendVals();D.send.type=SEND_TYPES.indexOf(ty)>=0?ty:'';D.send.done=false;D.send.err='';if(D.dr==='send'){refreshSend();}else openDr('send');return;}
   if(act==='stype'){sendVals();D.send.type=b.getAttribute('data-type');D.send.err='';refreshSend();var p=document.querySelector('[data-v3="stype"][aria-pressed="true"]');if(p)try{p.focus();}catch(x){}return;}
   if(act==='send-again'){D.send.done=false;D.send.err='';refreshSend('text');return;}
 });
