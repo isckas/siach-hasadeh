@@ -47,7 +47,9 @@ html.mg-mode .wrap{max-width:1200px;padding-inline:max(20px,env(safe-area-inset-
 html.mg-mode .mg{grid-template-columns:236px minmax(0,1fr);gap:32px;padding-block:28px 132px}
 html.mg-mode .mg-tabs{top:84px;gap:18px}
 .mg-grp{display:grid;gap:2px}
-.mg-gh{font-size:13px;font-weight:700;color:var(--mute);padding:0 12px 4px}
+/* Group headings in the menu: quiet labels over their sections, with a rule, so they never read as buttons (v4.3) */
+.mg-gh{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:#7A4A00;padding:0 12px 6px;letter-spacing:.01em}  /* warm gold-brown: 5:1 on the sand background */
+.mg-gh::after{content:"";flex:1;height:1px;background:rgba(138,83,0,.28)}
 html.mg-mode .mg-tabs button{font-size:15px;font-weight:600;color:var(--ink);padding:8px 12px;border-radius:10px;align-items:center;min-height:40px;border-inline-start:3px solid transparent}
 html.mg-mode .mg-tabs button:hover{background:rgba(255,255,255,.45)}
 html.mg-mode .mg-tabs button[aria-current="true"]{background:var(--block);box-shadow:var(--shadow);border-inline-start-color:var(--sun);font-weight:800}

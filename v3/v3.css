@@ -476,7 +476,43 @@ html.tv-mode,html.tv-mode body{background:#000;overflow:hidden}
 .dr-pr:hover,.dr-x:hover{background:rgba(255,255,255,.22)}
 .b-foot{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .pr-l{display:inline-flex;align-items:center;gap:6px}.pr-l svg{width:17px;height:17px;flex:none}
-/* The footer's place for the tzedakah box code, used only when column A can't hold it (fitA adds .tz-out) */
+/* The footer's place for the donation code, used only when column A can't hold the donation card (fitA adds .tz-out) */
 .tf-tz{display:none;align-items:center;gap:12px;font-size:22px;font-weight:700}
 .tf-tz .qr{width:62px;flex:none;background:#fff;padding:3px;border-radius:4px}
-.tv3.tz-out .tf-tz{display:flex}.tv3.tz-out .ttz{display:none}
+.tv3.tz-out .tf-tz{display:flex}.tv3.tz-out .ta .tgive{display:none}
+
+/* ---------- v4.3 ---------- */
+/* Shabbat box: the print link at the top, under the dates */
+.b-shab .bh{align-items:flex-start}
+.bh-r{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.pr-t{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0;border:0;background:none;color:var(--link);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.pr-t svg{width:17px;height:17px;flex:none}
+.pr-t:hover span{text-decoration:underline}.pr-t:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:4px}
+/* Community lists: each item starts with a small gold diamond, hangs under it, and a hairline separates it from the next */
+.cg ul{margin:4px 0 0}
+.cg li{position:relative;margin:0;padding-block:5px;padding-inline-start:18px;line-height:1.4}
+.cg li+li{border-top:1px solid var(--line)}
+.cg li::before{content:"";position:absolute;inset-inline-start:3px;top:calc(5px + .7em - 3.5px);width:7px;height:7px;border-radius:1.5px;background:var(--bar);transform:rotate(45deg)}
+.cg li:first-child{padding-top:2px}.cg li:first-child::before{top:calc(2px + .7em - 3.5px)}
+/* A flyer opens whole, over the page */
+.fly{display:flex;justify-content:center;width:100%;padding:0;border:0;background:var(--tint);border-radius:4px;cursor:zoom-in}
+.fly:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.fly-i{position:relative;display:block;max-width:100%}
+.fly img{width:auto;max-width:100%;border-radius:0;background:none}
+.fly-k{position:absolute;bottom:8px;inset-inline-end:8px;display:grid;place-items:center;width:34px;height:34px;border-radius:999px;background:rgba(10,17,48,.72);color:#fff}
+.fly-k svg{width:17px;height:17px}
+.lb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(10,17,48,.965);cursor:zoom-out;
+  padding:max(64px,calc(env(safe-area-inset-top,0px) + 56px)) max(12px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.lb img{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.lb-x{position:absolute;top:max(12px,env(safe-area-inset-top,0px));inset-inline-end:max(12px,env(safe-area-inset-right,0px));display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
+.lb-x svg{width:22px;height:22px}.lb-x:hover{background:rgba(255,255,255,.26)}.lb-x:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+html.lb-on{overflow:hidden}
+/* TV: the donation card at the foot of column A (under the times), the tzedakah box card at the foot of column C */
+/* Same code size as before (132px); tighter card, a little wider than the column's text so the title stays on one line and the times keep their size */
+.ta-in .tgive{margin:auto -14px 0;padding:12px 16px;gap:0}
+.ta-in .tg-a{gap:16px}.ta-in .tg-a>div{gap:2px}
+.ta-in .tg-a b{font-size:27px;line-height:1.15}.ta-in .tg-a small{font-size:19px}.ta-in .tg-a .num{font-size:30px;line-height:1.1}
+.tchips+.tgive{margin-top:0}
+.tc .ttz{--u:1;margin-top:0}
+/* TV: tonight's Chanukah lighting, in gold on the Chanukah slide */
+.tile.gold{background:var(--gold);color:var(--n0);box-shadow:none}.tile.gold small{color:rgba(10,17,48,.78)}

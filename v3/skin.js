@@ -59,6 +59,8 @@ var STR={
   v3_hal_title:['הלכה יומית','Halacha Yomit'], v3_hal_seif:['סעיף {s}','Se\'if {s}'], v3_hal_full:['ההלכה המלאה עם המפרשים','The full halacha with commentaries'], v3_hal_scan:['סרקו לקריאה בספריא','Scan to read it on Sefaria'], v3_hal_src:['הטקסט מספריא','Text from Sefaria'],
   v3_next_up:['בהמשך','Coming up'],
   v3_tonight_n:['הלילה מדליקים {n} נרות','Tonight we light {n} candles'], v3_tonight_1:['הלילה מדליקים נר אחד','Tonight we light one candle'],
+  v43_chan:['הדלקת נרות חנוכה','Chanukah candles'], v43_chan_fri:['לפני נרות שבת','before the Shabbat candles'], v43_chan_motz:['אחרי הבדלה','after Havdalah'],
+  v43_fly_open:['פתיחת המודעה בגודל מלא','Open the flyer full size'],
   v3_sunset:['שקיעה','Sunset'], v3_tzeit:['צאת הכוכבים','Nightfall'], v3_read_tmr:['קריאת התורה מחר','Tomorrow\'s Torah reading'], v3_read_today:['קריאת התורה היום','Today\'s Torah reading'],
   v3_fast_start:['תחילת הצום','Fast begins'], v3_fast_end:['סיום הצום','Fast ends'], v3_fast_tmr:['מחר: {n}','Tomorrow: {n}'],
   v3_reading:['קריאת התורה','Torah reading'], v3_reading_both:['{r}, בשחרית ובמנחה','{r}, at Shacharit and Mincha'], v3_in_tefilla:['בתפילה','In davening'], v3_fast_adds:['עננו, סליחות ואבינו מלכנו','Aneinu, Selichot and Avinu Malkeinu'],
@@ -101,6 +103,7 @@ function nik(s){return String(s||'').replace(/־/g,'-').replace(/[֑-ׇ]/g,'');}
 function daysBetween(a,b){return Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/864e5);}
 function noticeHas(n){return !!(n.image||String(n.titleHe||n.titleEn||'').trim()||String(n.bodyHe||n.bodyEn||'').trim());}
 var IC={
+  zoom:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   print:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="3.5" y="9" width="17" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   week:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   simchas:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h5l-.6 5.2a2 2 0 0 1-3.8 0zM9.5 10.8v8M7 19h5M14.5 6.5h5l-.6 5.2a2 2 0 0 1-3.8 0zM17 13.8v5.2M14.5 19.2h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -279,7 +282,15 @@ function todayModel(S,c){
   var map=function(x){var past=!tomorrow&&A.minsOf(x.time)<now,isN=nx&&nx.e===x.e&&nx.time===x.time,tch=x.e.group==='shiur'?A.pick(x.e,'teacher'):'',note=A.pick(x.e,'note');
     var sub=[x.e.group==='shiur'&&isDaf(x.e)&&daf&&!tomorrow?T('v3_daf_today',{d:daf}):'',tch,note].filter(Boolean).join(', ');
     return {name:A.pick(x.e,'name'),time:x.time,sub:sub,cls:(past?'past':'')+(isN?' next':'')};};
-  return {iso:iso,tomorrow:tomorrow,tef:all.filter(function(x){return x.e.group!=='shiur';}).map(map),shi:all.filter(function(x){return x.e.group==='shiur';}).map(map)};
+  var tef=all.filter(function(x){return x.e.group!=='shiur';}).map(map),cr=chanRow(S,iso,A.lang);
+  if(cr){cr.cls='cdl'+(!tomorrow&&A.minsOf(cr.time)<now?' past':'');tef.push(cr);tef.sort(function(a,b){return A.minsOf(a.time)-A.minsOf(b.time);});}
+  return {iso:iso,tomorrow:tomorrow,tef:tef,shi:all.filter(function(x){return x.e.group==='shiur';}).map(map)};
+}
+/* Tonight's Chanukah lighting as a row for the Today lists (website and TV): the time in gold, which candle, and on Friday / Motzei Shabbat when. */
+var CH_ORD={he:['','נר ראשון','נר שני','נר שלישי','נר רביעי','נר חמישי','נר שישי','נר שביעי','נר שמיני'],en:['','1st candle','2nd candle','3rd candle','4th candle','5th candle','6th candle','7th candle','8th candle']};  /* the same words as the header's "Chanukah, 3rd candle" */
+function chanRow(S,iso,lg){
+  var ch=A.chanukahTonight&&A.chanukahTonight(S,iso);if(!ch)return null;var L=lg==='en'?'en':'he';
+  return {name:T('v43_chan',null,lg),sub:[CH_ORD[L][ch.n],ch.when==='friday'?T('v43_chan_fri',null,lg):ch.when==='motzash'?T('v43_chan_motz',null,lg):''].filter(Boolean).join(', '),time:A.hm(ch.time),when:ch.when};
 }
 function blkToday(S,c){
   var m=todayModel(S,c),dw=A.isoDow(m.iso);
@@ -294,17 +305,17 @@ function blkShabbat(S,c){
   if(wk.havdalah)sat.push({name:T('havdalah'),time:A.hm(wk.havdalah),cls:'cdl'});
   var sp=A.sponsorsFor(S,c.P.iso),hasK=sp.some(function(s){return s.type==='kiddush';});
   var spH=sp.map(function(s){var by=A.pick(s,'by'),fr=A.pick(s,'for');return '<li><small>'+E(T('sp_'+(s.type||'general')))+'</small><span>'+(by?E(T('sp_by'))+' '+E(by):'')+(fr?(by?', ':'')+E(fr):'')+'</span></li>';}).join('');
-  return '<section class="blk b-shab" aria-labelledby="h-shab"><div class="bh"><h2 id="h-shab">'+E(pt?T('v3_shabbat_of',{p:pt}):T('shabbat'))+'</h2><span class="bh-s">'+E(A.fmtShort(wk.fri))+'–'+E(A.fmtShort(wk.sat))+'</span></div>'+
+  return '<section class="blk b-shab" aria-labelledby="h-shab"><div class="bh"><h2 id="h-shab">'+E(pt?T('v3_shabbat_of',{p:pt}):T('shabbat'))+'</h2><span class="bh-r"><span class="bh-s">'+E(A.fmtShort(wk.fri))+'–'+E(A.fmtShort(wk.sat))+'</span>'+
+    '<button type="button" class="pr-t" data-act="print" aria-label="'+E(T('pr_btn'))+'">'+IC.print+'<span>'+E(T('v4_print'))+'</span></button></span></div>'+
     ((hf||spec.length)?'<p class="sub">'+E([spec.join(', '),hf?T('v3_haft',{h:hf}):''].filter(Boolean).join('. '))+'</p>':'')+
     (fri.length?'<h3>'+E(T('v3_erev'))+'</h3>'+rowList(fri,'tight'):'')+(sat.length?'<h3>'+E(T('v3_shabbat_day'))+'</h3>'+rowList(sat,'tight'):'')+
-    (spH?'<ul class="spons">'+spH+'</ul>':'')+'<div class="end b-foot">'+(!hasK&&A.kiddushPlanned(S,wk.sat)?'<p class="kcta"><span>'+E(T('no_sponsor_kiddush'))+'</span> <button type="button" class="lnk" data-v3="open" data-d="give" data-arg="kiddush">'+E(T('v3_kiddush_cta'))+'</button></p>':'')+
-    '<button type="button" class="lnk pr-l" data-act="print">'+IC.print+'<span>'+E(T('pr_btn'))+'</span></button></div></section>';
+    (spH?'<ul class="spons">'+spH+'</ul>':'')+(!hasK&&A.kiddushPlanned(S,wk.sat)?'<div class="end b-foot"><p class="kcta"><span>'+E(T('no_sponsor_kiddush'))+'</span> <button type="button" class="lnk" data-v3="open" data-d="give" data-arg="kiddush">'+E(T('v3_kiddush_cta'))+'</button></p></div>':'')+'</section>';
 }
 function noticeList(S,iso,dow){return S.notices.filter(function(n){return A.noticeOn(n,iso,dow,'web')&&noticeHas(n);}).sort(function(a,b){var o={timed:0,ongoing:1,standard:2};return ((o[a.kind]||0)-(o[b.kind]||0))||((a.start||'')<(b.start||'')?-1:1);});}
 function whenOf(n){return n.kind==='ongoing'&&n.days&&n.days.length?T('every',{d:A.daysLabel(n.days)}):(n.end?T('until',{d:A.fmtShort(n.end)}):'');}
 function noticeHtml(n,lazy){
   var ia=A.imgAttr(n.image),title=A.pick(n,'title'),body=A.pick(n,'body'),when=whenOf(n);
-  return '<article class="ntc'+(ia?' has-img':'')+'">'+(ia?'<figure><img '+ia+' alt="'+E(title||T('f_image'))+'"'+(lazy?' loading="lazy"':'')+'></figure>':'')+
+  return '<article class="ntc'+(ia?' has-img':'')+'">'+(ia?'<figure><button type="button" class="fly" data-v3="fly" aria-label="'+E(T('v43_fly_open'))+'"><span class="fly-i"><img '+ia+' alt="'+E(title||T('f_image'))+'"'+(lazy?' loading="lazy"':'')+'><span class="fly-k" aria-hidden="true">'+IC.zoom+'</span></span></button></figure>':'')+
     ((title||body||when)?'<div class="ntc-b">'+(when?'<span class="tag">'+E(when)+'</span>':'')+(title?'<h3>'+E(title)+'</h3>':'')+(body?'<p>'+E(body)+'</p>':'')+'</div>':'')+'</article>';
 }
 function blkNotices(S,c){
@@ -500,7 +511,7 @@ function tHead(S,c,th){
     '<div class="th-c">'+(emb?'<span class="th-emb" aria-hidden="true">'+emb+'</span>':'')+'<span class="th-cc"><b>'+E(pt)+'</b>'+(hl.length?'<span>'+E(hl.slice(0,2).join(', '))+'</span>':'')+'</span></div>'+
     '<div class="th-line" aria-hidden="true">'+mark+'</div>';
 }
-/* Column A: the clock, the next tefillah, today's times and shiurim, the day's prayer notes, and (weekdays) the tzedakah box code.
+/* Column A: the clock, the next tefillah, today's times and shiurim (with tonight's Chanukah lighting), the day's prayer notes, and (weekdays) the donation card.
    On Shabbat (from candle lighting): the clock and the Shabbat times, once (Friday night: Erev Shabbat and Shabbat; Shabbat day: Shabbat), no codes. */
 function tColA(S,c,still){
   var lg=tvLg(S),now=c.P.hh*60+c.P.mm,nx=still?null:A.nextTefillah(S,c.now),shab=still&&(c.P.dow===5||c.P.dow===6),wk=shab?A.weekInfo(c.eIso,S.shul):null,daf=dafToday(lg);
@@ -508,10 +519,12 @@ function tColA(S,c,still){
   if(shab){if(c.P.dow===5){if(wk.candles)fri.push({cdl:1,name:TLs(S,'candles'),time:A.hm(wk.candles)});}
     A.shabbatList(S,wk).forEach(function(x){if(x.dw===5){if(c.P.dow===5)fri.push({e:x.e,time:x.time});}else sat.push({e:x.e,time:x.time});});
     if(wk.havdalah)sat.push({cdl:1,name:TLs(S,'havdalah'),time:A.hm(wk.havdalah)});}
-  var row=function(x){if(x.cdl)return '<li class="cdl"><span>'+x.name+'</span><b>'+E(x.time)+'</b></li>';
+  var cr=shab?null:chanRow(S,c.P.iso,lg);
+  if(cr){list=list.concat([{cdl:1,name:E(cr.name),sub:E(cr.sub),time:cr.time,past:A.minsOf(cr.time)<now}]).sort(function(a,b){return A.minsOf(a.time)-A.minsOf(b.time);});}
+  var row=function(x){if(x.cdl)return '<li class="cdl'+(x.past?' past':'')+'"><span>'+x.name+(x.sub?'<small>'+x.sub+'</small>':'')+'</span><b>'+E(x.time)+'</b></li>';
     var past=!still&&A.minsOf(x.time)<now,isN=nx&&nx.e===x.e&&nx.time===x.time,tch=x.e.group==='shiur'?TPs(S,x.e,'teacher'):'',dd=x.e.group==='shiur'&&isDaf(x.e)&&daf&&!shab?E(T('v3_daf_today',{d:daf},lg)):'';
     var sub=[dd,tch].filter(Boolean).join(', ');return '<li class="'+(past?'past ':'')+(isN?'next':'')+'"><span>'+TPs(S,x.e,'name')+(sub?'<small>'+sub+'</small>':'')+'</span><b>'+E(x.time||'—')+'</b></li>';};
-  var chips=chipsFor(c),d=S.donate,tz=!still&&S.display.showDonate?A.safeUrl(d.tzLink):'';
+  var chips=chipsFor(c),give=still?'':giveCard(S);
   return '<div class="ta-in" id="ta-in"><div class="clock" id="t3-clock">'+pad(c.P.hh)+':'+pad(c.P.mm)+'</div>'+
     (nx?'<div class="nxc"><small>'+TLs(S,'v3_next')+'</small><div class="nxc-r"><span>'+TPs(S,nx.e,'name')+'</span><b>'+E(nx.time)+'</b></div><em>'+E(nx.tomorrow?T('tomorrow',null,lg):inLong(nx.mins,lg))+'</em></div>':'')+
     (list.length?'<h3>'+TLs(S,'today')+'</h3><ol class="tr">'+list.map(row).join('')+'</ol>':'')+
@@ -519,13 +532,18 @@ function tColA(S,c,still){
     (sat.length?'<h3>'+TLs(S,'v3_shabbat_day')+'</h3><ol class="tr">'+sat.map(row).join('')+'</ol>':'')+
     (shi.length?'<h3>'+TLs(S,'shiurim')+'</h3><ol class="tr">'+shi.map(row).join('')+'</ol>':'')+
     (chips.length?'<p class="tchips">'+chips.map(function(k){return '<span'+(/hallel_bracha|notach|nissim|hallel2/.test(k)?' class="hi"':'')+'>'+E(T(k,null,lg))+'</span>';}).join('')+'</p>':'')+
-    (tz?'<div class="ttz"><div><b>'+TPs(S,d,'tzTitle')+'</b>'+(A.pick(d,'tzText',lg)?'<small>'+TPs(S,d,'tzText')+'</small>':'')+'</div><div class="qr">'+A.qrSvg(tz)+'</div></div>':'')+'</div>';
+    give+'</div>';
 }
-/* Column C: this week in the community, and (weekdays) the donation card with its PayBox code. The tzedakah box code sits in column A, so the two codes are never side by side. */
+/* The shul's donation card with its PayBox code: weekdays, at the foot of column A under the times. */
+function giveCard(S){
+  var d=S.donate,go=A.safeUrl(d.payboxLink)||A.safeUrl(d.bitLink),num=d.payboxPhone||d.bitPhone||'';
+  if(!S.display.showDonate||!(go||num))return '';
+  return '<div class="tgive"><div class="tg-a">'+(go?'<div class="qr">'+A.qrSvg(go)+'</div>':'')+'<div><b>'+TLs(S,'v3_give')+'</b>'+(go?'<small>'+TLs(S,'v3_give_scan')+'</small>':'')+(num?'<bdi dir="ltr" class="num">'+E(num)+'</bdi>':'')+'</div></div></div>';
+}
+/* Column C: this week in the community, and (weekdays) the tzedakah box card with its smaller code. The donation code sits in column A, so the two codes are never side by side. */
 function tColC(S,c,still){
-  var lg=S.display.lang==='both'?'he':tvLg(S),d=S.donate,go=A.safeUrl(d.payboxLink)||A.safeUrl(d.bitLink),num=d.payboxPhone||d.bitPhone||'',give='';
-  if(!still&&S.display.showDonate&&(go||num))
-    give='<div class="tgive"><div class="tg-a">'+(go?'<div class="qr">'+A.qrSvg(go)+'</div>':'')+'<div><b>'+TLs(S,'v3_give')+'</b>'+(go?'<small>'+TLs(S,'v3_give_scan')+'</small>':'')+(num?'<bdi dir="ltr" class="num">'+E(num)+'</bdi>':'')+'</div></div></div>';
+  var lg=S.display.lang==='both'?'he':tvLg(S),d=S.donate,tz=!still&&S.display.showDonate?A.safeUrl(d.tzLink):'',give='';
+  if(tz)give='<div class="ttz"><div><b>'+TPs(S,d,'tzTitle')+'</b>'+(A.pick(d,'tzText',lg)?'<small>'+TPs(S,d,'tzText')+'</small>':'')+'</div><div class="qr">'+A.qrSvg(tz)+'</div></div>';
   var groups=commData(S,c,lg).filter(function(g){return g[0]!=='yahrzeit'&&g[1].length;});
   var comm='<div class="tcomm"><h2>'+TLs(S,'v3_comm')+'</h2><div class="tscv" id="tscv"><div>'+(groups.length?groups.map(function(g){return '<div class="tcg"><h3>'+TLs(S,'v3_c_'+g[0])+'</h3>'+(g[0]==='refuah'?'<p>'+g[1].join(', ')+'</p>':g[1].map(function(h){return '<p dir="auto">'+h+'</p>';}).join(''))+'</div>';}).join(''):'<p class="muted">'+TLs(S,'v3_c_none')+'</p>')+'</div></div></div>';
   return comm+give;
@@ -534,9 +552,9 @@ function tFoot(S,still){
   var lg=tvLg(S),wk=A.weekInfo(A.jp().iso,S.shul),url=A.siteUrl(S),q='';
   if(still)return '<div class="tf-a"><span>'+E(A.pick(S.shul,'address',lg))+'</span><span class="t-net" id="tv-net"'+(navigator.onLine===false?'':' hidden')+'>'+TLs(S,'offline_tv')+'</span></div>';  /* Shabbat: nothing to scan, and the times are in column A */
   if(S.display.showQr&&url){q=A.qrSvg(url.replace(/\/?$/,'/').replace(/v3\/$/,''));}
-  var d=S.donate||{},tz=S.display.showDonate?A.safeUrl(d.tzLink):'';
+  var d=S.donate||{},go=S.display.showDonate?(A.safeUrl(d.payboxLink)||A.safeUrl(d.bitLink)):'';
   return '<div class="tf-a">'+(q?'<div class="qr">'+q+'</div><span>'+TLs(S,'scan_site')+'</span>':'<span>'+E(A.pick(S.shul,'address',lg))+'</span>')+'<span class="t-net" id="tv-net"'+(navigator.onLine===false?'':' hidden')+'>'+TLs(S,'offline_tv')+'</span></div>'+
-    (tz?'<div class="tf-tz"><div class="qr">'+A.qrSvg(tz)+'</div><span>'+TPs(S,d,'tzTitle')+'</span></div>':'')+
+    (go?'<div class="tf-tz"><div class="qr">'+A.qrSvg(go)+'</div><span>'+TLs(S,'v3_give')+'</span></div>':'')+
     '<div class="tf-b">'+(wk.candles?'<span>'+TLs(S,'candles')+' '+E(A.DOW[lg==='he'?'he':'en'][5])+' '+E(A.fmtShort(wk.fri))+' <b>'+A.hm(wk.candles)+'</b></span>':'')+(wk.havdalah?'<span>'+TLs(S,'havdalah')+' <b>'+A.hm(wk.havdalah)+'</b></span>':'')+'</div>';
 }
 /* ---- centre slides ---- */
@@ -589,9 +607,9 @@ function holidaySlides(S,c){
   if(!th&&!c.eve){nd=A.dayInfo(A.isoAdd(c.P.iso,1),S.shul);var t2=themeOfDi(nd);if(t2&&t2!=='rc'){th=t2;up=true;}}
   var di=up?nd:c.edi,name=function(re){var e=evOf(di,re);return e?e.render(A.locale(lg)):'';};
   if(th==='chanukah'){
-    var n=candlesTonight(c),z=c.di&&c.di.zm;
+    var n=candlesTonight(c),z=c.di&&c.di.zm,cw=up?null:chanRow(S,c.P.iso,lg);
     out.push({cls:'hol chan',secs:secs,html:'<div class="fc s-hol"><h2 class="greet">'+TLs(S,'g_chanukah')+'</h2><p class="lead">'+(n?TLs(S,n===1?'v3_tonight_1':'v3_tonight_n',{n:n}):TLs(S,'v3_zot'))+'</p>'+
-      '<div class="art">'+ART.chanukiah(n||8,T('g_chanukah'))+'</div><div class="tiles">'+(c.P.dow===5&&c.di.candles?tile(TLs(S,'v3_candles'),A.hm(c.di.candles)):(z?tile(TLs(S,'v3_sunset'),A.hm(z.shkia))+tile(TLs(S,'v3_tzeit'),A.hm(z.tzeit)):''))+readTile(S,c,lg)+'</div></div>'});
+      '<div class="art">'+ART.chanukiah(n||8,T('g_chanukah'))+'</div><div class="tiles">'+(c.P.dow===5&&c.di.candles?tile(TLs(S,'v3_candles'),A.hm(c.di.candles)):((cw&&cw.when==='weekday'?tile(TLs(S,'v43_chan'),cw.time,'gold'):'')+(z?tile(TLs(S,'v3_sunset'),A.hm(z.shkia)):'')))+readTile(S,c,lg)+'</div></div>'});
   }else if(th==='fast'){
     var fIso=up?A.isoAdd(c.P.iso,1):c.eIso,ft=fastTimes(S,fIso),fn=name(/^(Tzom|Asara|Ta'anit Esther|Tish'a)/),list=lyOn(fIso),r0=list[0],isTb=/Tish'a/.test(fn)||evOf(di,/^Tish'a B'Av$/);
     var rd=r0?(lg==='he'?(isTb?refHe(r0.summary):'ויחל'):(isTb?r0.summary:'Vayechal')):'',asara=!!evOf(di,/^Asara B'Tevet$/);
@@ -634,8 +652,8 @@ function fitA(){
   var over=function(){return box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1;};
   var run=function(){var f=1;box.style.setProperty('--fa','1');while(f>.55&&over()){f-=.03;box.style.setProperty('--fa',f.toFixed(2));}};
   if(tv)tv.classList.remove('tz-out');run();
-  /* Still too much for the column at the smallest size (very long names, the largest text, an urgent banner): the tzedakah box code moves to the middle of the footer, on its own with its label. */
-  if(over()&&tv&&box.querySelector('.ttz')&&document.querySelector('#tf .tf-tz')){tv.classList.add('tz-out');run();}
+  /* Still too much for the column at the smallest size (very long names, the largest text, an urgent banner): the donation code moves to the middle of the footer, on its own with its label. */
+  if(over()&&tv&&box.querySelector('.tgive')&&document.querySelector('#tf .tf-tz')){tv.classList.add('tz-out');run();}
 }
 function startScroll(){
   clearInterval(D.scT);var v=document.getElementById('tscv');if(!v)return;var st=D.sc;v.scrollTop=st.pos;
@@ -705,6 +723,8 @@ document.addEventListener('click',function(e){
   if(act==='open'){e.preventDefault();openDr(b.getAttribute('data-d'),b.getAttribute('data-arg'));return;}
   if(act==='close'){e.preventDefault();closeDr();return;}
   if(act==='np'){page(+b.getAttribute('data-n'));return;}
+  if(act==='fly'){var im=b.querySelector('img');if(im)openFly(im);return;}
+  if(act==='fly-x'){closeFly();return;}
   if(act==='go'){var t=document.getElementById(b.getAttribute('data-to'));if(t){t.scrollIntoView({behavior:reduce()?'auto':'smooth',block:'start'});var h=t.querySelector('h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(x){}}}return;}
   if(act==='send'){e.preventDefault();var ty=b.getAttribute('data-type');if(SEND_TYPES.indexOf(ty)>=0){sendVals();D.send.type=ty;}D.send.done=false;D.send.err='';if(D.dr==='send'){refreshSend();}else openDr('send');return;}
   if(act==='stype'){sendVals();D.send.type=b.getAttribute('data-type');D.send.err='';refreshSend();var p=document.querySelector('[data-v3="stype"][aria-pressed="true"]');if(p)try{p.focus();}catch(x){}return;}
@@ -713,7 +733,17 @@ document.addEventListener('click',function(e){
 document.addEventListener('submit',function(e){if(e.target&&e.target.id==='send'){e.preventDefault();doSend();}});
 document.addEventListener('change',function(e){var id=e.target&&e.target.id;if(id==='s-greg'||id==='s-after')gregToH();});
 document.addEventListener('toggle',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('greg'))D.send.greg=e.target.open;},true);
+/* A flyer, whole, over the page: one tap anywhere, the close button or Escape closes it; focus returns to the flyer. */
+function openFly(im){
+  closeFly();D.flyFrom=document.activeElement;
+  var o=document.createElement('div');o.className='lb';o.id='lb';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',im.alt||T('f_image'));o.setAttribute('data-v3','fly-x');
+  var big=document.createElement('img');big.src=im.currentSrc||im.src;big.alt=im.alt||'';o.appendChild(big);
+  o.insertAdjacentHTML('beforeend','<button type="button" class="lb-x" data-v3="fly-x" aria-label="'+E(T('v3_close'))+'">'+IC.x+'</button>');
+  document.body.appendChild(o);document.documentElement.classList.add('lb-on');try{o.querySelector('.lb-x').focus();}catch(x){}
+}
+function closeFly(){var o=document.getElementById('lb');if(!o)return;o.remove();document.documentElement.classList.remove('lb-on');var f=D.flyFrom;D.flyFrom=null;if(f&&f.isConnected)try{f.focus();}catch(x){}}
 document.addEventListener('keydown',function(e){
+  if(document.getElementById('lb')){if(e.key==='Escape'){e.preventDefault();closeFly();}else if(e.key==='Tab'){e.preventDefault();}return;}
   if(!A||!D.dr)return;
   if(e.key==='Escape'){closeDr();return;}
   if(e.key==='Tab'){var dr=document.getElementById('dr');if(!dr)return;var f=[].slice.call(dr.querySelectorAll('button,a[href],summary,input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter(function(x){return x.offsetParent!==null&&!x.disabled;});if(!f.length)return;var a=f[0],z=f[f.length-1];if(e.shiftKey&&(document.activeElement===a||document.activeElement===dr)){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
