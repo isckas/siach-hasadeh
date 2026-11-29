@@ -471,3 +471,7 @@ html.tv-mode,html.tv-mode body{background:#000;overflow:hidden}
 .kv li.soc{flex-direction:row;flex-wrap:wrap;gap:8px}
 /* The week drawer: print the weekly schedule */
 .pr-b{margin:14px 0 0}
+/* The footer's place for the tzedakah box code, used only when column A can't hold it (fitA adds .tz-out) */
+.tf-tz{display:none;align-items:center;gap:12px;font-size:22px;font-weight:700}
+.tf-tz .qr{width:62px;flex:none;background:#fff;padding:3px;border-radius:4px}
+.tv3.tz-out .tf-tz{display:flex}.tv3.tz-out .ttz{display:none}

@@ -524,14 +524,16 @@ function tColC(S,c,still){
   if(!still&&S.display.showDonate&&(go||num))
     give='<div class="tgive"><div class="tg-a">'+(go?'<div class="qr">'+A.qrSvg(go)+'</div>':'')+'<div><b>'+TLs(S,'v3_give')+'</b>'+(go?'<small>'+TLs(S,'v3_give_scan')+'</small>':'')+(num?'<bdi dir="ltr" class="num">'+E(num)+'</bdi>':'')+'</div></div></div>';
   var groups=commData(S,c,lg).filter(function(g){return g[0]!=='yahrzeit'&&g[1].length;});
-  var comm='<div class="tcomm"><h2>'+TLs(S,'v3_comm')+'</h2><div class="tscv" id="tscv"><div>'+(groups.length?groups.map(function(g){return '<div class="tcg"><h3>'+TLs(S,'v3_c_'+g[0])+'</h3>'+(g[0]==='refuah'?'<p>'+g[1].join(', ')+'</p>':g[1].map(function(h){return '<p>'+h+'</p>';}).join(''))+'</div>';}).join(''):'<p class="muted">'+TLs(S,'v3_c_none')+'</p>')+'</div></div></div>';
+  var comm='<div class="tcomm"><h2>'+TLs(S,'v3_comm')+'</h2><div class="tscv" id="tscv"><div>'+(groups.length?groups.map(function(g){return '<div class="tcg"><h3>'+TLs(S,'v3_c_'+g[0])+'</h3>'+(g[0]==='refuah'?'<p>'+g[1].join(', ')+'</p>':g[1].map(function(h){return '<p dir="auto">'+h+'</p>';}).join(''))+'</div>';}).join(''):'<p class="muted">'+TLs(S,'v3_c_none')+'</p>')+'</div></div></div>';
   return comm+give;
 }
 function tFoot(S,still){
   var lg=tvLg(S),wk=A.weekInfo(A.jp().iso,S.shul),url=A.siteUrl(S),q='';
   if(still)return '<div class="tf-a"><span>'+E(A.pick(S.shul,'address',lg))+'</span><span class="t-net" id="tv-net"'+(navigator.onLine===false?'':' hidden')+'>'+TLs(S,'offline_tv')+'</span></div>';  /* Shabbat: nothing to scan, and the times are in column A */
   if(S.display.showQr&&url){q=A.qrSvg(url.replace(/\/?$/,'/').replace(/v3\/$/,''));}
+  var d=S.donate||{},tz=S.display.showDonate?A.safeUrl(d.tzLink):'';
   return '<div class="tf-a">'+(q?'<div class="qr">'+q+'</div><span>'+TLs(S,'scan_site')+'</span>':'<span>'+E(A.pick(S.shul,'address',lg))+'</span>')+'<span class="t-net" id="tv-net"'+(navigator.onLine===false?'':' hidden')+'>'+TLs(S,'offline_tv')+'</span></div>'+
+    (tz?'<div class="tf-tz"><div class="qr">'+A.qrSvg(tz)+'</div><span>'+TPs(S,d,'tzTitle')+'</span></div>':'')+
     '<div class="tf-b">'+(wk.candles?'<span>'+TLs(S,'candles')+' '+E(A.DOW[lg==='he'?'he':'en'][5])+' '+E(A.fmtShort(wk.fri))+' <b>'+A.hm(wk.candles)+'</b></span>':'')+(wk.havdalah?'<span>'+TLs(S,'havdalah')+' <b>'+A.hm(wk.havdalah)+'</b></span>':'')+'</div>';
 }
 /* ---- centre slides ---- */
@@ -539,11 +541,11 @@ function top(S,title,sub,pg){return '<div class="s-top"><div><h2>'+title+'</h2>'
 function pageOf(S,i,n){return n>1?TLs(S,'v3_of',{a:i+1,b:n}):'';}
 /* The centre slides. On Shabbat (still): only the notices and flyers ticked "Show on Shabbat", the sponsors and the yahrzeits, each for the slow Shabbat time and with no animation; a Shabbat Shalom page when there are none. Nothing on Shabbat carries a code to scan. */
 function tSlides(S,c,still){
-  var P=c.P,iso=P.iso,lg=tvLg(S),out=[],dsp=S.display,secs=still?Math.max(20,+dsp.stillSecs||60):Math.max(5,+dsp.slideSecs||12);
+  var P=c.P,iso=P.iso,lg=tvLg(S),out=[],dsp=S.display,secs=still?Math.min(3600,Math.max(20,+dsp.stillSecs||60)):Math.min(600,Math.max(5,+dsp.slideSecs||12));  /* capped: a huge value would overflow the timer and flip slides nonstop */
   if(!still&&dsp.slHol!==false)holidaySlides(S,c).forEach(function(x){out.push(x);});
   var notices=S.notices.filter(function(n){return A.noticeOn(n,iso,P.dow,'screen')&&noticeHas(n)&&(!still||n.shabbat);}),txt=notices.filter(function(n){return !n.image;});
   notices.forEach(function(n,i){
-    var ia=A.imgAttr(n.image),title=TPs(S,n,'title'),body=TPs(S,n,'body'),s=still?secs:Math.max(5,+n.secs||secs);
+    var ia=A.imgAttr(n.image),title=TPs(S,n,'title'),body=TPs(S,n,'body'),s=still?secs:Math.min(600,Math.max(5,+n.secs||secs));
     if(ia&&!title&&!body)out.push({cls:'img',html:'<img '+ia+' alt="">',secs:s,img:n.image});
     else if(ia)out.push({cls:'split',html:'<img '+ia+' alt=""><div class="fc">'+(title?'<h2>'+title+'</h2>':'')+(body?'<div class="body">'+body+'</div>':'')+'</div>',secs:s,img:n.image});
     else{var k=txt.indexOf(n),nxt=txt.slice(k+1,k+3);
@@ -580,7 +582,7 @@ function timeTiles(S,c,lg){
   return out;
 }
 function holidaySlides(S,c){
-  var lg=tvLg(S),out=[],th=themeOfDi(c.edi),secs=Math.max(8,+S.display.slideSecs||12),up=false,nd=null;
+  var lg=tvLg(S),out=[],th=themeOfDi(c.edi),secs=Math.min(600,Math.max(8,+S.display.slideSecs||12)),up=false,nd=null;
   if(!th&&!c.eve){nd=A.dayInfo(A.isoAdd(c.P.iso,1),S.shul);var t2=themeOfDi(nd);if(t2&&t2!=='rc'){th=t2;up=true;}}
   var di=up?nd:c.edi,name=function(re){var e=evOf(di,re);return e?e.render(A.locale(lg)):'';};
   if(th==='chanukah'){
@@ -624,7 +626,14 @@ function fitBox(el,prop,min){
   var over=function(){for(var i=0;i<boxes.length;i++){if(boxes[i].scrollHeight>boxes[i].clientHeight+2||boxes[i].scrollWidth>boxes[i].clientWidth+2)return true;}return false;};
   var f=1;el.style.setProperty(prop,'1');while(f>min&&over()){f-=.03;el.style.setProperty(prop,f.toFixed(2));}
 }
-function fitA(){var box=document.getElementById('ta');if(!box)return;var f=1;box.style.setProperty('--fa','1');while(f>.55&&(box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1)){f-=.03;box.style.setProperty('--fa',f.toFixed(2));}}
+function fitA(){
+  var box=document.getElementById('ta'),tv=document.getElementById('tv3');if(!box)return;
+  var over=function(){return box.scrollHeight>box.clientHeight+1||box.scrollWidth>box.clientWidth+1;};
+  var run=function(){var f=1;box.style.setProperty('--fa','1');while(f>.55&&over()){f-=.03;box.style.setProperty('--fa',f.toFixed(2));}};
+  if(tv)tv.classList.remove('tz-out');run();
+  /* Still too much for the column at the smallest size (very long names, the largest text, an urgent banner): the tzedakah box code moves to the middle of the footer, on its own with its label. */
+  if(over()&&tv&&box.querySelector('.ttz')&&document.querySelector('#tf .tf-tz')){tv.classList.add('tz-out');run();}
+}
 function startScroll(){
   clearInterval(D.scT);var v=document.getElementById('tscv');if(!v)return;var st=D.sc;v.scrollTop=st.pos;
   if(v.scrollHeight-v.clientHeight<3){st.pos=0;v.scrollTop=0;return;}if(reduce())return;

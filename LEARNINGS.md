@@ -11,21 +11,21 @@ Every piece of feedback from the owner, newest first, with what changed because 
 - Anything security-related is done right away; features and fixes go out in one tested release.
 
 ## 2026-11-29
-- **v4.0 built and released the same day** (Yossi going to shul at 13:30). Decisions taken that day: the Shabbat board starts at candle lighting (the rav), so the engine's "Shabbat now" begins at candle lighting rather than sunset; with the board at the root, "Back to editing" after a preview must go straight to /admin/ (a hash change on the same page dropped the preview copy, which the preview test caught).
+- **v4.0 built and released the same day.** Decisions taken that day: the Shabbat board starts at candle lighting (the rav), so the engine's "Shabbat now" begins at candle lighting rather than sunset; with the board at the root, "Back to editing" after a preview must go straight to /admin/ (a hash change on the same page dropped the preview copy, which the preview test caught).
 - **Yahrzeit donation line:** "לעילוי נשמת" needs a name after it, so the thank-you step uses the name the member typed ("לעילוי נשמת {name}"), or "לעילוי הנשמה" without one.
 - **Hebrew-only names in English screens** are wrapped in <bdi> so a Hebrew name doesn't swallow the English date next to it.
 - **v4 decisions.** Membership dues and PayBox are left for a later version, after v4 is stable. A Kiddush is usually only on Shabbat Mevarchim, so the Kiddush invitation follows that, with admin overrides. All admins get the new-submission emails. Facebook and Twitter links are built as admin fields, shown once filled. The donation invitation is approved. The printable schedule is in Hebrew and English, with no zmanim. Cookieless analytics are approved. The site stays off Google.
 - **The rav on the Shabbat board:** the clock may be shown; other automatic changes continue as on the first Shabbat; announcements may change slowly; the Shabbat board starts at candle lighting.
 
 ## 2026-11-28
-- **Fewest taps, especially for donations.** Yossi turned down a single "Donate" QR code that opens the website's donation section: it adds a step. Every QR code and button goes straight to what it names. Now a standing rule in CLAUDE.md.
+- **Fewest taps, especially for donations.** The owner turned down a single "Donate" QR code that opens the website's donation section: it adds a step. Every QR code and button goes straight to what it names. Now a standing rule in CLAUDE.md.
 - **The two donation QR codes stay two,** but in separate places on the TV, each with its own label (v4).
 - **v4 ideas:** a light-ink printable weekly schedule (agreed: built from live data with the phone's or computer's own print window), membership dues tracking (research continuing), one permanent address without a version number in it.
 
 ## 2026-11-27
-- **Screens installed at the shul.** The TVs are LG webOS 2026 models (Nano 4K, NU830B), not the planned TCL, so the setup guide needs the LG menu names (everything is under Settings → All Settings → System; "Home Auto Launch" is now "Power On Screen").
-- **The box darkened the board.** Google TV runs in dark mode and Fully Kiosk's Dark Mode followed it, so the box's browser recoloured the board: dark cards, light text and blank QR codes (white dots on white). Fix on each box: Fully → Other Settings → Dark Mode **Off**, then restart Fully. Graphics Acceleration Mode stays on Hardware. The board itself should also tell devices not to darken it (V4.md, Fixes).
-- **One screen didn't come back after a power cut.** Fully needs Display over other apps, Usage data access and Schedule exact alarms. The Xiaomi box saves permission changes on a timer (about 30 minutes), so pulling the plug soon after granting them wiped them; Fully then asked again on every start and couldn't launch at boot. Fixed from a laptop with adb: `appops set` for the three permissions, then `appops write-settings`. Rule: after changing anything on a box, wait 30 minutes or restart it from Settings before unplugging. The Home button needed Fully turned on under Accessibility. The setup guide has the full steps.
+- **Screens installed at the shul.** The TV models differ from the original plan, so the setup guide (kept privately) uses their own menu names.
+- **The box darkened the board.** The TV box ran in dark mode and its kiosk browser followed it, recolouring the board: dark cards, light text and blank QR codes. Fixed on the boxes (dark mode off in the kiosk app); since v4 every page also declares itself light-only so devices can't darken it.
+- **One screen didn't come back after a power cut.** The box lost the kiosk app's permissions because it saves settings on a timer and the power was cut too soon after granting them. Rule: after changing anything on a box, wait about 30 minutes or restart it from its settings before unplugging. The full steps are in the private setup guide.
 - **Check on the real device.** Desktop screenshots didn't show the darkening; the TV setup checklist ends with a look at the board on the TV itself (cream cards, readable QR codes).
 - **v3 is stable and frozen** (branch stable-v3 on GitHub, the live code at siachhasadeh.org). No more revisions to v3; agreed changes go to V4.md.
 - **Visitor analytics** wanted for v4.
