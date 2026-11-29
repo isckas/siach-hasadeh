@@ -3,7 +3,7 @@
    - Each later load tries the network first (so updates arrive), and falls back
      to the saved copy when there is no connection or it is too slow.
    - Firestore keeps its own offline copy of the content, so it is not touched here. */
-var VERSION = 'shul-v25';
+var VERSION = 'shul-v26';
 var SHELL = [
   './',
   'index.html',
@@ -98,6 +98,7 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (FONT_HOSTS.indexOf(url.hostname) >= 0) { e.respondWith(cacheFirst(req)); return; }
   if (url.origin !== self.location.origin) return; /* Firebase, Google sign-in: leave alone */
+  if (/\/version\.json$/.test(url.pathname)) return; /* the board's hourly release check always asks the network */
   if (req.mode === 'navigate') { e.respondWith(networkFirst(req, /\/admin\//.test(url.pathname) ? 'admin/index.html' : /\/v[23]\//.test(url.pathname) ? (/\/v2\//.test(url.pathname) ? 'v2/index.html' : 'v3/index.html') : 'index.html')); return; }
   e.respondWith(networkFirst(req));
 });

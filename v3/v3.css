@@ -475,7 +475,6 @@ html.tv-mode,html.tv-mode body{background:#000;overflow:hidden}
 .dr-pr svg{width:18px;height:18px}
 .dr-pr:hover,.dr-x:hover{background:rgba(255,255,255,.22)}
 .b-foot{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.pr-l{display:inline-flex;align-items:center;gap:6px}.pr-l svg{width:17px;height:17px;flex:none}
 /* The footer's place for the donation code, used only when column A can't hold the donation card (fitA adds .tz-out) */
 .tf-tz{display:none;align-items:center;gap:12px;font-size:22px;font-weight:700}
 .tf-tz .qr{width:62px;flex:none;background:#fff;padding:3px;border-radius:4px}

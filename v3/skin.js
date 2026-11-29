@@ -286,9 +286,11 @@ function todayModel(S,c){
   if(cr){cr.cls='cdl'+(!tomorrow&&A.minsOf(cr.time)<now?' past':'');tef.push(cr);tef.sort(function(a,b){return A.minsOf(a.time)-A.minsOf(b.time);});}
   return {iso:iso,tomorrow:tomorrow,tef:tef,shi:all.filter(function(x){return x.e.group==='shiur';}).map(map)};
 }
-/* Tonight's Chanukah lighting as a row for the Today lists (website and TV): the time in gold, which candle, and on Friday / Motzei Shabbat when. */
+/* Tonight's Chanukah lighting as a row for the Today lists (website and TV): the time in gold, which candle, and on Friday / Motzei Shabbat when.
+   Shown only when an admin turns it on (shul.chanukahShow); otherwise the website and TV look as they did before v4.3. */
 var CH_ORD={he:['','נר ראשון','נר שני','נר שלישי','נר רביעי','נר חמישי','נר שישי','נר שביעי','נר שמיני'],en:['','1st candle','2nd candle','3rd candle','4th candle','5th candle','6th candle','7th candle','8th candle']};  /* the same words as the header's "Chanukah, 3rd candle" */
 function chanRow(S,iso,lg){
+  if(!S.shul||!S.shul.chanukahShow)return null;  /* an option: off until the shul decides which time to show */
   var ch=A.chanukahTonight&&A.chanukahTonight(S,iso);if(!ch)return null;var L=lg==='en'?'en':'he';
   return {name:T('v43_chan',null,lg),sub:[CH_ORD[L][ch.n],ch.when==='friday'?T('v43_chan_fri',null,lg):ch.when==='motzash'?T('v43_chan_motz',null,lg):''].filter(Boolean).join(', '),time:A.hm(ch.time),when:ch.when};
 }
