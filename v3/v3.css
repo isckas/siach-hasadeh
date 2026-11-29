@@ -489,10 +489,9 @@ html.tv-mode,html.tv-mode body{background:#000;overflow:hidden}
 .pr-t:hover span{text-decoration:underline}.pr-t:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:4px}
 /* Community lists: each item starts with a small gold diamond, hangs under it, and a hairline separates it from the next */
 .cg ul{margin:4px 0 0}.plain{list-style:none;padding:0}
-.cg li,.plain li{position:relative;margin:0;padding-block:5px;padding-inline-start:18px;line-height:1.4}
+.cg li,.plain li{margin:0;padding-block:5px;line-height:1.4}   /* v4.5 (owner): no bullets or indent, like the TV; the hairline between items stays */
 .cg li+li,.plain li+li{border-top:1px solid var(--line)}
-.cg li::before,.plain li::before{content:"";position:absolute;inset-inline-start:3px;top:calc(5px + .7em - 3.5px);width:7px;height:7px;border-radius:1.5px;background:var(--bar);transform:rotate(45deg)}
-.cg li:first-child{padding-top:2px}.cg li:first-child::before{top:calc(2px + .7em - 3.5px)}  /* the drawer list (.plain) keeps its first item's top padding: it sits under a heading */
+.cg li:first-child{padding-top:2px}
 /* A flyer opens whole, over the page */
 .fly{display:flex;justify-content:center;width:100%;padding:0;border:0;background:var(--tint);border-radius:4px;cursor:zoom-in}
 .fly:focus-visible{outline:3px solid var(--link);outline-offset:2px}

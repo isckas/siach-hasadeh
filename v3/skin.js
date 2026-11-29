@@ -338,12 +338,14 @@ function commData(S,c,lg){
     ['refuah',A.refuahFor(S,iso).map(function(r){return '<bdi>'+E(r.name)+'</bdi>';})]  /* names are typed in one language only: kept whole inside the other */
   ];
 }
+/* The direction of a line of names, from its first letter (dir=auto can't see inside the <bdi> that keeps each name whole) */
+function dirOf(h){var t=String(h||'').replace(/<[^>]*>/g,''),m=/[A-Za-z\u0590-\u05FF]/.exec(t);return m&&/[\u0590-\u05FF]/.test(m[0])?'rtl':'ltr';}
 function blkComm(S,c){
   /* v4.4 (owner): only groups with something in them are shown, so empty ones never push the rest out of view; one link by the title opens the send form, which asks what to send */
   var groups=commData(S,c).filter(function(g){return g[1].length;});
   return '<section class="blk b-comm" aria-labelledby="h-comm"><div class="bh"><h2 id="h-comm">'+E(T('v3_comm'))+'</h2><button type="button" class="lnk sm cm-send" data-v3="send">'+E(T('v43_send_comm'))+'</button></div><div class="comm">'+
     (groups.length?groups.map(function(g){var k=g[0],items=g[1];
-      return '<div class="cg"><div class="cg-h"><h3>'+E(T('v3_c_'+k))+'</h3></div>'+(k==='refuah'?'<p>'+items.join(', ')+'</p>':'<ul>'+items.map(function(h){return '<li>'+h+'</li>';}).join('')+'</ul>')+'</div>';
+      return '<div class="cg"><div class="cg-h"><h3>'+E(T('v3_c_'+k))+'</h3></div>'+(k==='refuah'?'<p dir="'+dirOf(items[0])+'">'+items.join(', ')+'</p>':'<ul>'+items.map(function(h){return '<li dir="auto">'+h+'</li>';}).join('')+'</ul>')+'</div>';
     }).join(''):'<p class="empty">'+E(T('v43_comm_empty'))+'</p>')+'</div></section>';
 }
 function blkGive(S){
@@ -381,7 +383,7 @@ function dSimchas(S){
   var utc=function(i){var a=i.split('-').map(Number);return new Date(Date.UTC(a[0],a[1]-1,a[2],12));},mz=A.mazalFor(S,iso);
   return (list.length?'<ol class="cal">'+list.map(function(x){var di=A.dayInfo(x.date,S.shul),det=A.pick(x,'details');return '<li><time datetime="'+E(x.date)+'"><b>'+(+x.date.slice(8,10))+'</b><span>'+E(mf.format(utc(x.date)))+'</span></time><div><b>'+E(A.pick(x,'title'))+'</b><small>'+E(wf.format(utc(x.date)))+(di?', '+E(hebLong(di.hd)):'')+'</small>'+(det?'<span>'+E(det)+'</span>':'')+'</div></li>';}).join('')+'</ol>':'<p class="empty">'+E(T('no_simchas'))+'</p>')+
     '<p><button type="button" class="lnk" data-v3="send" data-type="simcha">'+E(T('v3_send_simcha'))+'</button></p>'+
-    (mz.length?'<h3>'+E(T('v3_c_mazal'))+'</h3><ul class="plain">'+mz.map(function(m){return '<li>'+E(A.pick(m,'text'))+'</li>';}).join('')+'</ul>':'');
+    (mz.length?'<h3>'+E(T('v3_c_mazal'))+'</h3><ul class="plain">'+mz.map(function(m){return '<li dir="auto">'+E(A.pick(m,'text'))+'</li>';}).join('')+'</ul>':'');
 }
 function dDocs(S){
   var list=A.docsFor(S);if(!list.length)return '<p class="empty">—</p>';
