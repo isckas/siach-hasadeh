@@ -73,7 +73,7 @@ service cloud.firestore {
         && request.resource.data.at == request.time
         && request.resource.data.lang in ['he','en']
         && str(request.resource.data.name, 80) && request.resource.data.name.size() > 1
-        && (!('phone' in request.resource.data) || (str(request.resource.data.phone, 30) && request.resource.data.phone.matches('^[0-9+() -]{9,30}$')))
+        && (!('phone' in request.resource.data) || (str(request.resource.data.phone, 30) && request.resource.data.phone.matches('^[0-9+() -]{9,30}$') && request.resource.data.phone.replace('[^0-9]', '').size() >= 9))
         && request.resource.data.data is map && okData(request.resource.data.data) && okFormats(request.resource.data.data)
         && getAfter(/databases/$(database)/documents/meta/throttle).data.last == request.time;
       allow read, delete: if isAdmin();
