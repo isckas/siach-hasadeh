@@ -515,8 +515,7 @@ html.lb-on{overflow:hidden}
 .tc .ttz{--u:1;margin-top:0}
 /* TV: tonight's Chanukah lighting, in gold on the Chanukah slide */
 .tile.gold{background:var(--gold);color:var(--n0);box-shadow:none}.tile.gold small{color:rgba(10,17,48,.78)}
-/* TV, v4.3.1: each community item starts with the same small gold diamond as the website, with a hairline between items (sizes in em, so they follow the text size). The refuah names stay one comma list. */
-.tcg p.ci{position:relative;margin:0;padding-block:calc(7px*var(--ts));padding-inline-start:1em}
+/* TV, v4.3.2: each community item on its own line with a hairline between items, and no marker or indent, so every line gets the column's full width (the owner's call: the space on the TV matters more than the bullet). The website keeps its gold markers. The refuah names stay one comma list. */
+.tcg p.ci{margin:0;padding-block:calc(6px*var(--ts))}
 .tcg h3+p.ci{margin-top:calc(2px*var(--ts))}
 .tcg p.ci+p.ci{border-top:1px solid var(--line)}
-.tcg p.ci::before{content:"";position:absolute;inset-inline-start:.12em;top:calc(7px*var(--ts) + .7em - .19em);width:.38em;height:.38em;border-radius:.06em;background:var(--bar);transform:rotate(45deg)}
