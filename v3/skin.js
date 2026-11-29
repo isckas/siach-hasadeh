@@ -467,7 +467,7 @@ function gregToH(){
 }
 var SENT_KEY='shul-v3-sent',SIGS_KEY='shul-v3-sigs';
 /* What this device has sent in the last 30 days, kept only as short fingerprints (never the text or names), to catch the same item sent twice */
-function sigOf(k){var salt='';try{salt=localStorage.getItem('shul-v3-salt')||'';if(!salt){salt=Math.random().toString(36).slice(2,12);localStorage.setItem('shul-v3-salt',salt);}}catch(e){}   /* a random salt per device, so a fingerprint can't be checked against a guess */
+function sigOf(k){var salt='';try{salt=localStorage.getItem('shul-v3-salt')||'';if(!salt){salt=Math.random().toString(36).slice(2,12);localStorage.setItem('shul-v3-salt',salt);}}catch(e){}   /* a random salt per device, so the same item gives different fingerprints on different devices */
   k=salt+'|'+k;var h=5381,h2=52711;for(var i=0;i<k.length;i++){var c=k.charCodeAt(i);h=((h*33)^c)>>>0;h2=((h2*31)+c)>>>0;}return h.toString(36)+h2.toString(36);}
 function sentSigs(){var a=[];try{a=JSON.parse(localStorage.getItem(SIGS_KEY)||'[]');}catch(e){}var old=Date.now()-30*864e5;return Array.isArray(a)?a.filter(function(x){return Array.isArray(x)&&typeof x[0]==='string'&&+x[1]>old;}):[];}
 function doSend(){

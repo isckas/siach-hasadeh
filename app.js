@@ -923,7 +923,7 @@ function closeSub(x,kind){
   b.delete(FB.db.collection('submissions').doc(x.id));
   return b.commit().then(function(){return 'mail';},function(){return del().then(function(){return 'nomail';});});
 }
-function clearMovedSubs(S){var m=ui.fromSub||{};Object.keys(m).forEach(function(itemId){var e=m[itemId];if(!pendById(e.sub)){delete m[itemId];return;}if((S[e.col]||[]).some(function(it){return it.id===itemId;})){closeSub(pendById(e.sub),'published').catch(function(){});delete m[itemId];}});}
+function clearMovedSubs(S){var m=ui.fromSub||{};Object.keys(m).forEach(function(itemId){var e=m[itemId];if(!pendById(e.sub)){delete m[itemId];return;}if((S[e.col]||[]).some(function(it){return it.id===itemId;})){closeSub(pendById(e.sub),'published').then(function(r){if(r==='nomail')setTimeout(function(){toast(t('pend_mail_fail'));},1800);},function(){});delete m[itemId];}});}
 function submitItem(type,data,name,phone,email){
   if(!FB.db)return Promise.reject({code:'unavailable'});
   var once=function(){var ts=firebase.firestore.FieldValue.serverTimestamp(),b=FB.db.batch();
