@@ -40,8 +40,8 @@ var STR={
   f3_rel:['קרבה (לא חובה)','Relationship (optional)'], f3_rel_ph:['למשל: אבי','e.g. my father'],
   f3_who_refuah:['שם לרפואה','Name for a refuah'], f3_who_refuah_ph:['למשל: יעקב בן שרה','e.g. Yaakov ben Sarah'], f3_until_opt:['עד תאריך (לא חובה)','Until (optional)'],
   f3_who_birthday:['של מי יום ההולדת','Whose birthday'], f3_who_birthday_ph:['למשל: שירה כהן','e.g. Shira Cohen'],
-  f3_name:['השם שלך','Your name'], f3_phone:['הטלפון שלך','Your phone'],
-  f3_privacy:['זה יופיע באתר ובמסך בית הכנסת אחרי אישור הגבאים. השם והטלפון שלך לא מוצגים; הם רק לגבאים.','This appears on the website and the shul screen once the gabbaim approve it. Your name and phone are not shown; they are for the gabbaim only.'],
+  f3_name:['השם שלך','Your name'], f3_phone:['הטלפון שלך (לא חובה)','Your phone (optional)'],
+  f3_privacy:['זה יופיע באתר ובמסך בית הכנסת אחרי אישור הגבאים. השם שלך, והטלפון אם נמסר, לא מוצגים; הם רק לגבאים.','This appears on the website and the shul screen once the gabbaim approve it. Your name, and your phone if you give it, are not shown; they are for the gabbaim only.'],
   f3_submit:['שליחה לאישור','Send for approval'], f3_sending:['שולח…','Sending…'],
   f3_done_t:['תודה, קיבלנו','Thank you, we have it'], f3_done:['זה יופיע באתר ובמסך אחרי שהגבאים יאשרו.','It will appear on the website and the screen once the gabbaim approve it.'], f3_another:['שליחה נוספת','Send another'],
   f3_req:['צריך למלא את השדות המסומנים.','Please fill in the marked fields.'], f3_phone_bad:['מספר הטלפון לא נראה תקין.','That phone number doesn\'t look right.'],
@@ -428,7 +428,7 @@ function dSend(){
   else if(ty==='refuah')f=fld('s-who',T('f3_who_refuah'),inp('s-who','text',v.who,T('f3_who_refuah_ph'),' maxlength="120" required'),1)+fld('s-until',T('f3_until_opt'),inp('s-until','date',v.until,'',' min="'+today+'"'));
   else if(ty==='birthday')f=fld('s-who',T('f3_who_birthday'),inp('s-who','text',v.who,T('f3_who_birthday_ph'),' maxlength="120" required'),1)+hdateFields('birthday',v);
   return '<form class="send" id="send" novalidate><fieldset class="types"><legend>'+E(T('v3_what'))+'</legend><div class="tchips">'+SEND_TYPES.map(function(k){return '<button type="button" data-v3="stype" data-type="'+k+'" aria-pressed="'+(k===ty)+'">'+E(T('typ_'+k))+'</button>';}).join('')+'</div></fieldset>'+f+
-    '<div class="row2">'+fld('s-name',T('f3_name'),inp('s-name','text',v.name,'',' maxlength="80" autocomplete="name" required'),1)+fld('s-phone',T('f3_phone'),inp('s-phone','tel',v.phone,'',' maxlength="30" autocomplete="tel" dir="ltr" required'),1)+'</div>'+
+    '<div class="row2">'+fld('s-name',T('f3_name'),inp('s-name','text',v.name,'',' maxlength="80" autocomplete="name" required'),1)+fld('s-phone',T('f3_phone'),inp('s-phone','tel',v.phone,'',' maxlength="30" autocomplete="tel" dir="ltr"'))+'</div>'+
     '<label class="hp" aria-hidden="true">Website <input id="s-web" name="website" tabindex="-1" autocomplete="off"></label>'+
     '<p class="note">'+E(T('f3_privacy'))+'</p><p class="fine rc">'+A.rcNote()+'</p>'+(s.err?'<p class="err" role="alert">'+E(T(s.err))+'</p>':'')+
     '<button type="submit" class="btn-sun wide"'+(s.busy?' disabled':'')+'>'+E(T(s.busy?'f3_sending':'f3_submit'))+'</button></form>';
@@ -444,12 +444,13 @@ function gregToH(){
 var SENT_KEY='shul-v3-sent';
 function doSend(){
   var s=D.send;sendVals();var v=s.v,ty=s.type,web=document.getElementById('s-web');s.err='';
-  var need={mazal:['text'],simcha:['title','date'],yahrzeit:['who','hday','hmonth'],refuah:['who'],birthday:['who','hday','hmonth']}[ty].concat(['name','phone']);
+  var need={mazal:['text'],simcha:['title','date'],yahrzeit:['who','hday','hmonth'],refuah:['who'],birthday:['who','hday','hmonth']}[ty].concat(['name']);  /* the phone is optional (29 Nov); a number that is given must look like one */
   var miss=need.filter(function(k){return !String(v[k]||'').trim();});
   [].forEach.call(document.querySelectorAll('#send [aria-invalid]'),function(el){el.removeAttribute('aria-invalid');});
   miss.forEach(function(k){var el=document.getElementById('s-'+k);if(el)el.setAttribute('aria-invalid','true');});
   s.miss=miss;if(miss.length){s.err='f3_req';return refreshSend(miss[0]);}
-  if(!/^[0-9+() -]{9,30}$/.test(String(v.phone).trim())||String(v.phone).replace(/\D/g,'').length<9){s.err='f3_phone_bad';s.miss=['phone'];return refreshSend('phone');}
+  var ph=String(v.phone||'').trim();
+  if(ph&&(!/^[0-9+() -]{9,30}$/.test(ph)||ph.replace(/\D/g,'').length<9)){s.err='f3_phone_bad';s.miss=['phone'];return refreshSend('phone');}
   var last=0;try{last=+localStorage.getItem(SENT_KEY)||0;}catch(e){}
   if(Date.now()-last<60000){s.err='f3_wait';return refreshSend();}
   if(web&&web.value){s.done=true;return refreshSend();}
