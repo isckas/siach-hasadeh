@@ -99,6 +99,7 @@ html.mg-mode .btn.primary{background:var(--n1);border-color:var(--n1);color:#fff
 html.mg-mode .btn.primary:hover{background:var(--n2)}
 html.mg-mode .btn.danger{color:var(--danger);border-color:rgba(179,38,30,.35);background:transparent}
 html.mg-mode .btn.danger.armed{background:var(--danger);color:#fff;border-color:var(--danger)}
+html.mg-mode .btn[data-pact=dup].armed{background:var(--ochre);color:#fff;border-color:var(--ochre)}   /* v4.5: "click again: duplicate" */
 html.mg-mode .btn.publish{background:var(--sun);color:var(--sun-ink);border:0;font-weight:800;min-height:44px;padding:0 22px}
 html.mg-mode .btn.publish:hover{filter:brightness(1.05)}
 html.mg-mode .btn.publish[disabled]{background:transparent;color:var(--mute);border:1px solid var(--edge);filter:none}

@@ -412,6 +412,10 @@ section[id^="sec-"]{scroll-margin-top:88px}
 .pend-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .psub li{display:grid;grid-template-columns:7.5em 1fr;gap:8px;align-items:baseline}
 .psub li small{color:var(--muted,#667)}
+/* v4.5: a waiting item that looks like a duplicate says so in a warm flag above its buttons; the email note stays quiet */
+.pend-dup{margin:0;padding:6px 10px;border-inline-start:3px solid var(--ochre);background:var(--ochre-soft);color:var(--ochre);font-size:14px;font-weight:700;border-radius:4px}
+.pend-mail{margin-top:-4px}
+.pend.is-dup .btn[data-pact=dup]{border-color:var(--ochre);background:var(--ochre-soft);color:var(--ochre)}   /* the likely answer stands out, next to Approve */
 .mg-tabs .count.hot{background:var(--danger);color:#fff;border-radius:999px;padding:0 8px;min-width:22px;text-align:center;font-weight:700}
 
 /* reCAPTCHA (App Check) runs invisibly. Its badge shows on this website; on the TV and the admin page it is hidden and the admin page shows Google's notice instead. */

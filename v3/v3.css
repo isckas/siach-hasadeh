@@ -183,6 +183,7 @@ html.dr-open{overflow:hidden}
 .send [aria-invalid=true]{border-color:var(--danger);box-shadow:0 0 0 2px rgba(179,38,30,.15)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:.8fr 1.3fr 1fr;gap:10px}
+.f-mail{display:flex;flex-direction:column;gap:4px}.f-mail .fine{margin:0;font-size:13px}   /* v4.5: the optional email, with what it is for right under it */
 .hdate legend{font-size:15px;font-weight:800}
 .greg{margin-top:8px}.greg summary{cursor:pointer;color:var(--link);font-weight:700;font-size:14px}
 .greg .row2{margin-top:8px;align-items:end}

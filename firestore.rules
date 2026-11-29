@@ -67,16 +67,31 @@ service cloud.firestore {
         && (!('hyear' in d) || str(d.hyear, 6)) && (!('rel' in d) || str(d.rel, 80)) && (!('until' in d) || str(d.until, 10));
     }
     match /submissions/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['type','data','name','phone','lang','status','at'])
+      allow create: if request.resource.data.keys().hasOnly(['type','data','name','phone','email','lang','status','at'])
         && request.resource.data.type in ['mazal','simcha','yahrzeit','refuah','birthday']
         && request.resource.data.status == 'pending'
         && request.resource.data.at == request.time
         && request.resource.data.lang in ['he','en']
         && str(request.resource.data.name, 80) && request.resource.data.name.size() > 1
         && (!('phone' in request.resource.data) || (str(request.resource.data.phone, 30) && request.resource.data.phone.matches('^[0-9+() -]{9,30}$') && request.resource.data.phone.replace('[^0-9]', '').size() >= 9))
+        && (!('email' in request.resource.data) || (str(request.resource.data.email, 120) && request.resource.data.email.matches('^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$')))
         && request.resource.data.data is map && okData(request.resource.data.data) && okFormats(request.resource.data.data)
         && getAfter(/databases/$(database)/documents/meta/throttle).data.last == request.time;
       allow read, delete: if isAdmin();
+    }
+    // v4.5: when an admin publishes (or marks as a duplicate) a submission that has an email, the same write deletes the submission
+    // and leaves this short notice for the shul's mail script, which emails the sender and deletes it. Only an admin can leave one,
+    // only for a submission that exists, only to the address and in the language that submission gave, and only while deleting it.
+    match /notify/{id} {
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['email','lang','type','kind','at'])
+        && request.resource.data.kind in ['published','duplicate']
+        && request.resource.data.at == request.time
+        && exists(/databases/$(database)/documents/submissions/$(id))
+        && !existsAfter(/databases/$(database)/documents/submissions/$(id))
+        && get(/databases/$(database)/documents/submissions/$(id)).data.get('email', '') == request.resource.data.email
+        && get(/databases/$(database)/documents/submissions/$(id)).data.lang == request.resource.data.lang
+        && get(/databases/$(database)/documents/submissions/$(id)).data.type == request.resource.data.type;
     }
     // One shared stamp: a submission must update it in the same write, and it can move at most once every 20 seconds,
     // so a script can't flood the database or use up the daily write quota that publishing needs.

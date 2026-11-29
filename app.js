@@ -133,6 +133,13 @@ Object.assign(L,{
   another_admin:['מנהל אחר','another admin'], framed:['אפשר לפתוח את דף הניהול רק ישירות, לא בתוך אתר אחר.','The admin page only opens directly, not inside another site.'],
   pend_approve:['אישור ופרסום','Approve and publish'], pend_edit:['עריכה לפני אישור','Edit first'], pend_reject:['דחייה','Reject'], pend_reject2:['לחצו שוב לדחייה','Click again to reject'],
   pend_from:['נשלח על ידי','Sent by'], pend_approved:['אושר ופורסם באתר ובמסך','Approved and published'], pend_rejected:['נדחה ונמחק','Rejected and deleted'],
+  pend_mail_note:['כשתאשרו, מי ששלח יקבל על כך אימייל.','When you approve, the sender gets an email saying so.'],
+  pend_approved_mail:['אושר ופורסם. מי ששלח יקבל אימייל בדקות הקרובות.','Approved and published. The sender will get an email in the next few minutes.'],
+  pend_mail_fail:['אושר ופורסם, אבל האימייל למי ששלח לא נשלח.','Approved and published, but the email to the sender could not be sent.'],
+  pend_dup:['כפול','Duplicate'], pend_dup2:['לחצו שוב: כפול','Click again: duplicate'],
+  pend_dup_live:['נראה כפול: זה כבר מופיע באתר.','Looks like a duplicate: this is already on the website.'],
+  pend_dup_wait:['נראה כפול: דומה לשליחה אחרת שממתינה (נשלחה {w}).','Looks like a duplicate of another item waiting (sent {w}).'],
+  pend_duped:['נמחק ככפול','Removed as a duplicate'], pend_duped_mail:['נמחק ככפול. מי ששלח יקבל אימייל שזה כבר מופיע.','Removed as a duplicate. The sender will get an email saying it is already up.'],
   pend_moved:['הועבר לעריכה. בסיום לוחצים "שמירה ופרסום".','Moved into your edits. Press Save & publish when you are done.'], pend_fail:['הפעולה לא הצליחה ({c})','That didn\'t work ({c})'],
   ov_pending:['ממתינים לאישור','Waiting for approval'],
   typ_mazal:['מזל טוב','Mazal tov'], typ_simcha:['שמחה','Simcha'], typ_yahrzeit:['יארצייט','Yahrzeit'], typ_refuah:['רפואה שלמה','Refuah shleimah'], typ_birthday:['יום הולדת','Birthday'],
@@ -854,12 +861,41 @@ function subLines(x){
   add('rel',d.rel);add('start',d.start?fmtDate(d.start):'');add('end',d.end?fmtDate(d.end):'');add('until',d.until?fmtDate(d.until):'');
   return '<ul class="list psub">'+rows.join('')+'</ul>';
 }
+/* Duplicates: the same item sent twice, or sent again when it is already on the board. Items are compared on the words that identify
+   them (the mazal tov text; the simcha's title and date; the name, with the Hebrew date for yahrzeits and birthdays), ignoring case,
+   niqqud, punctuation and emoji. A mazal tov also counts when almost all of its words are the same. */
+function normKey(s){return String(s||'').toLowerCase().replace(/[\u0591-\u05C7]/g,'').replace(/[^0-9a-z\u05D0-\u05EA]+/g,' ').trim();}
+function subKey(type,d){d=d||{};var k=type==='mazal'?[d.text]:type==='simcha'?[d.title,d.date]:type==='refuah'?[d.who]:[d.who,d.hday,d.hmonth];return type+'|'+k.map(normKey).join('|');}
+function liveKeys(S,type){
+  var col=SUB_TYPES[type],today=jp().iso,out=[];if(!col)return out;
+  (S&&Array.isArray(S[col])?S[col]:[]).forEach(function(it){
+    if(!it||it.hidden)return;
+    if(type==='mazal'&&it.end&&it.end<today)return;if(type==='simcha'&&it.date&&it.date<today)return;if(type==='refuah'&&it.until&&it.until<today)return;
+    var names=type==='mazal'?[it.textHe,it.textEn]:type==='simcha'?[it.titleHe,it.titleEn]:(type==='refuah'||type==='birthday')?[it.name]:[it.nameHe,it.nameEn];
+    names.filter(Boolean).forEach(function(n){out.push(subKey(type,type==='mazal'?{text:n}:type==='simcha'?{title:n,date:it.date}:type==='refuah'?{who:n}:{who:n,hday:it.hday,hmonth:it.hmonth}));});
+  });
+  return out;
+}
+function nearSame(a,b){
+  var wa=normKey(a).split(' ').filter(function(w){return w.length>1;}),wb=normKey(b).split(' ').filter(function(w){return w.length>1;});
+  if(wa.length<3||wb.length<3)return false;var seen={},all={},n=0;wa.forEach(function(w){seen[w]=1;all[w]=1;});wb.forEach(function(w){all[w]=1;if(seen[w]===1){n++;seen[w]=2;}});
+  return n/Object.keys(all).length>=0.8;
+}
+function sameItem(type,k1,k2){if(k1===k2)return true;return type==='mazal'&&nearSame(k1.slice(6),k2.slice(6));}
+function dupNote(x){
+  var k=subKey(x.type,x.data);
+  if(liveKeys(state,x.type).some(function(l){return sameItem(x.type,k,l);}))return t('pend_dup_live');
+  var t0=x.at?x.at.getTime():Infinity,y=FB.pending.filter(function(o){return o.id!==x.id&&o.type===x.type&&(o.at?o.at.getTime():0)<t0&&sameItem(x.type,k,subKey(o.type,o.data));})[0];
+  return y?t('pend_dup_wait',{w:fmtWhen(y.at)}):'';
+}
 function pendingTab(){
   var list=FB.pending;
   return mgTitle('pending',t('pending_lead'))+(list.length>1?'<div class="ed-actions" style="justify-content:flex-start;margin-bottom:12px"><button class="btn sm danger" data-pdelall="1">'+esc(t('pend_delall',{n:list.length}))+'</button></div>':'')+(list.length?list.map(function(x){
-    return '<div class="panel pend" id="pend-'+esc(x.id)+'"><div class="pend-h"><span class="pill">'+esc(t('typ_'+x.type))+'</span><span class="muted small">'+esc(fmtWhen(x.at))+'</span></div>'+subLines(x)+
-      '<p class="muted small">'+esc(t('pend_from'))+': <b>'+esc(x.name)+'</b>'+(x.phone?' · <a href="tel:'+esc(x.phone.replace(/[^\d+]/g,''))+'" dir="ltr">'+esc(x.phone)+'</a>':' · '+esc(t('pend_nophone')))+'</p>'+
-      '<div class="ed-actions" style="justify-content:flex-start"><button class="btn primary sm" data-pact="approve" data-id="'+esc(x.id)+'">'+esc(t('pend_approve'))+'</button><button class="btn sm" data-pact="edit" data-id="'+esc(x.id)+'">'+esc(t('pend_edit'))+'</button><button class="btn sm danger" data-pact="reject" data-id="'+esc(x.id)+'">'+esc(t('pend_reject'))+'</button></div></div>';
+    var dup=dupNote(x);
+    return '<div class="panel pend'+(dup?' is-dup':'')+'" id="pend-'+esc(x.id)+'"><div class="pend-h"><span class="pill">'+esc(t('typ_'+x.type))+'</span><span class="muted small">'+esc(fmtWhen(x.at))+'</span></div>'+subLines(x)+
+      '<p class="muted small">'+esc(t('pend_from'))+': <b>'+esc(x.name)+'</b>'+(x.phone?' · <a href="tel:'+esc(x.phone.replace(/[^\d+]/g,''))+'" dir="ltr">'+esc(x.phone)+'</a>':' · '+esc(t('pend_nophone')))+(x.email?' · <span dir="ltr">'+esc(x.email)+'</span>':'')+'</p>'+
+      (x.email?'<p class="muted small pend-mail">'+esc(t('pend_mail_note'))+'</p>':'')+(dup?'<p class="pend-dup" role="note">'+esc(dup)+'</p>':'')+
+      '<div class="ed-actions" style="justify-content:flex-start"><button class="btn primary sm" data-pact="approve" data-id="'+esc(x.id)+'">'+esc(t('pend_approve'))+'</button><button class="btn sm" data-pact="edit" data-id="'+esc(x.id)+'">'+esc(t('pend_edit'))+'</button><button class="btn sm" data-pact="dup" data-id="'+esc(x.id)+'">'+esc(t('pend_dup'))+'</button><button class="btn sm danger" data-pact="reject" data-id="'+esc(x.id)+'">'+esc(t('pend_reject'))+'</button></div></div>';
   }).join(''):'<p class="empty">'+esc(t('pending_none'))+'</p>');
 }
 function rcNote(lg){var T2=function(k){return t(k,null,lg);};return esc(T2('rc_a'))+' <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">'+esc(T2('rc_priv'))+'</a> '+esc(T2('rc_and'))+(T2('rc_and')==='ו'?'':' ')+'<a href="https://policies.google.com/terms" target="_blank" rel="noopener">'+esc(T2('rc_terms'))+'</a>'+esc(T2('rc_end'));}
@@ -873,14 +909,25 @@ function approveSub(x){
     if(snap.exists)tx.update(ref,upd);else{var full=normalize(clone(draft));full[cv.col]=list;full.rev=upd.rev;full.updatedBy=FB.user.uid;full.updatedAt=upd.updatedAt;tx.set(ref,full);}
   });}).then(function(){
     FB.db.collection('log').add({by:FB.email,uid:FB.user.uid,at:firebase.firestore.FieldValue.serverTimestamp(),count:1,sections:[cv.col]}).catch(function(){});
-    return FB.db.collection('submissions').doc(x.id).delete();
+    return closeSub(x,'published');
   });
 }
-function clearMovedSubs(S){var m=ui.fromSub||{};Object.keys(m).forEach(function(itemId){var e=m[itemId];if(!pendById(e.sub)){delete m[itemId];return;}if((S[e.col]||[]).some(function(it){return it.id===itemId;})){FB.db.collection('submissions').doc(e.sub).delete().catch(function(){});delete m[itemId];}});}
-function submitItem(type,data,name,phone){
+/* A submission is closed by deleting it. When the sender left an email, the same write leaves a short notice (address, language, type and
+   what happened) for the shul's mail script, which sends the email within minutes and deletes the notice; so the address is kept only until then.
+   If the notice can't be written, the submission is still deleted and the caller hears 'nomail'. */
+function closeSub(x,kind){
+  var del=function(){return FB.db.collection('submissions').doc(x.id).delete();};
+  if(!x.email||!kind)return del();
+  var b=FB.db.batch();
+  b.set(FB.db.collection('notify').doc(x.id),{email:x.email,lang:x.lang==='en'?'en':'he',type:x.type,kind:kind,at:firebase.firestore.FieldValue.serverTimestamp()});
+  b.delete(FB.db.collection('submissions').doc(x.id));
+  return b.commit().then(function(){return 'mail';},function(){return del().then(function(){return 'nomail';});});
+}
+function clearMovedSubs(S){var m=ui.fromSub||{};Object.keys(m).forEach(function(itemId){var e=m[itemId];if(!pendById(e.sub)){delete m[itemId];return;}if((S[e.col]||[]).some(function(it){return it.id===itemId;})){closeSub(pendById(e.sub),'published').catch(function(){});delete m[itemId];}});}
+function submitItem(type,data,name,phone,email){
   if(!FB.db)return Promise.reject({code:'unavailable'});
   var once=function(){var ts=firebase.firestore.FieldValue.serverTimestamp(),b=FB.db.batch();
-    var doc={type:type,data:data,name:name,lang:lang,status:'pending',at:ts};if(phone)doc.phone=phone;  /* the phone is optional: left out when not given */
+    var doc={type:type,data:data,name:name,lang:lang,status:'pending',at:ts};if(phone)doc.phone=phone;if(email)doc.email=email;  /* the phone and email are optional: left out when not given */
     b.set(FB.db.collection('submissions').doc(),doc);
     b.set(FB.db.collection('meta').doc('throttle'),{last:ts});return b.commit();};
   return once().catch(function(e){if(!e||e.code!=='permission-denied')throw e;return new Promise(function(r){setTimeout(r,21000);}).then(once);});
@@ -904,7 +951,12 @@ $app.addEventListener('click',function(e){
   }
   var b=e.target.closest('[data-pact]');if(!b||!FB.role)return;var act=b.dataset.pact,x=pendById(b.dataset.id);if(!x)return;
   if(act!=='edit'&&!settled(e))return;
-  if(act==='approve'){b.disabled=true;approveSub(x).then(function(){toast(t('pend_approved'));},function(err){b.disabled=false;toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;}
+  if(act==='approve'){b.disabled=true;approveSub(x).then(function(r){toast(t(r==='mail'?'pend_approved_mail':r==='nomail'?'pend_mail_fail':'pend_approved'));},function(err){b.disabled=false;toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;}
+  if(act==='dup'){
+    if(ui.armed!==b){if(ui.armed)disarm();ui.armed=b;armNow(b);b.dataset.label=b.textContent;b.textContent=t('pend_dup2');b.classList.add('armed');b._t=setTimeout(disarm,3500);return;}
+    if(!armedLong(b))return;
+    clearTimeout(b._t);ui.armed=null;b.disabled=true;closeSub(x,'duplicate').then(function(r){toast(t(r==='mail'?'pend_duped_mail':'pend_duped'));},function(err){b.disabled=false;toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;
+  }
   if(act==='edit'){var cv=subToItem(x);draft[cv.col].unshift(cv.item);ui.open[cv.item.id]=1;ui.fromSub=ui.fromSub||{};ui.fromSub[cv.item.id]={col:cv.col,sub:x.id};ui.tab=SUB_TAB[cv.col]||'community';render();window.scrollTo(0,0);toast(t('pend_moved'));return;}
   if(act==='reject'){
     if(ui.armed!==b){if(ui.armed)disarm();ui.armed=b;armNow(b);b.dataset.label=b.textContent;b.textContent=t('pend_reject2');b.classList.add('armed');b._t=setTimeout(disarm,3500);return;}
@@ -1081,7 +1133,7 @@ function watchAdminData(){
     if(route()==='manage'&&ui.tab==='users')refreshPanel();},function(e){if(e&&e.code==='permission-denied'&&OWNERS.indexOf(FB.email)<0){FB.role='';rerenderAuth();}}));
   FB.subs.push(FB.db.collection('log').orderBy('at','desc').limit(8).onSnapshot(function(q){FB.log=q.docs.map(function(d){var x=d.data();return {by:x.by,uid:x.uid||'',at:x.at&&x.at.toDate?x.at.toDate():null,count:x.count,sections:x.sections};});
     if(route()==='manage'&&ui.tab==='overview')refreshPanel();},function(){}));
-  FB.subs.push(FB.db.collection('submissions').orderBy('at','desc').limit(100).onSnapshot(function(q){FB.pending=q.docs.map(function(d){var x=d.data();return {id:d.id,type:x.type,data:x.data||{},name:x.name||'',phone:x.phone||'',lang:x.lang||'he',at:x.at&&x.at.toDate?x.at.toDate():null};});
+  FB.subs.push(FB.db.collection('submissions').orderBy('at','desc').limit(100).onSnapshot(function(q){FB.pending=q.docs.map(function(d){var x=d.data();return {id:d.id,type:x.type,data:x.data||{},name:x.name||'',phone:x.phone||'',email:x.email||'',lang:x.lang||'he',at:x.at&&x.at.toDate?x.at.toDate():null};});
     if(route()==='manage'){var c=document.querySelector('[data-tab="pending"] .count');if(c){c.textContent=FB.pending.length;c.classList.toggle('hot',FB.pending.length>0);}if(ui.tab==='pending'||ui.tab==='overview')refreshPanel();}},function(){}));
 }
 function rerenderAuth(){if(!ui.ready)return;if(route()!=='display')render();}
@@ -1119,7 +1171,7 @@ var API={rcNote:rcNote,
   dayTimes:dayTimes,entryTime:entryTime,ruleText:ruleText,daysLabel:daysLabel,nextTefillah:nextTefillah,inText:inText,weekdayList:weekdayList,shabbatList:shabbatList,shiurList:shiurList,shiurimOn:shiurimOn,
   noticeOn:noticeOn,sponsorsFor:sponsorsFor,mazalFor:mazalFor,simchasFor:simchasFor,refuahFor:refuahFor,yahrzeitsFor:yahrzeitsFor,urgentText:urgentText,docsFor:docsFor,docHtml:docHtml,docLink:docLink,
   imgAttr:imgAttr,imgUrl:imgUrl,preload:preload,qrSvg:qrSvg,safeUrl:safeUrl,siteUrl:siteUrl,TSCALE:TSCALE,keepAwake:keepAwake,
-  HMONTHS:HMONTHS,yahrzeitIso:yahrzeitIso,birthdaysFor:birthdaysFor,memorialFor:memorialFor,memName:memName,hdateIn:hdateIn,isoOfH:isoOfH,civil:civil,submit:submitItem,get canSubmit(){return !!FB.db;},toast:toast
+  HMONTHS:HMONTHS,yahrzeitIso:yahrzeitIso,birthdaysFor:birthdaysFor,memorialFor:memorialFor,memName:memName,hdateIn:hdateIn,isoOfH:isoOfH,civil:civil,submit:submitItem,subKey:subKey,liveKeys:liveKeys,get canSubmit(){return !!FB.db;},toast:toast
 };
 window.SHUL_API=API;
 
