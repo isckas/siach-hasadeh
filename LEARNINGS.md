@@ -11,6 +11,8 @@ Every piece of feedback from the owner, newest first, with what changed because 
 - Anything security-related is done right away; features and fixes go out in one tested release.
 
 ## 2026-12-01
+- **A doc's name is separate from its heading** (owner, 01:03, with a screenshot of the card still reading "Siach HaSadeh v4.5 plan"): when v4.5 became v5 I changed the heading inside the plan but not the doc's name, which is what the cards show. Renamed to "Siach HaSadeh v5 plan". When something is renamed, rename the doc itself too.
+- **Weekly messages** (owner, 01:03): a short weekly summary email to the admins, Thursday night; and for the community, a ready-made message in the admin page to copy and paste into the shul's WhatsApp, not an email list (the shul's Gmail can send to only 100 recipients a day through the script).
 - **Answers on the v5 plan** (owner, 00:50): keep who sent in a yahrzeit (admins only); the relationship example becomes "father of Reuven Levi"; the community column keeps scrolling on Shabbat; Reject emails the sender with a reason the admin writes; all three proposals agreed. "Don't start the process yet": agreed items wait until he says go. Checked the same night that no idea since v4.4 was missed: every request is shipped in v4.4 or on the v5 list; the only v4 loose end is that the Facebook and X addresses were never filled in, so those links stay hidden.
 
 ## 2026-11-30
