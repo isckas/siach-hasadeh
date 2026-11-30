@@ -91,7 +91,7 @@ var L={
   screen_hint:['כדי להציג על הטלוויזיה: פתחו בדפדפן המסך (או ב-Yodeck כ"דף אינטרנט") את הכתובת הזו. המסך לא צריך כניסה, ומתעדכן לבד כששומרים שינויים.','To show on the TV, open this address in the screen\'s browser (or as a Yodeck "Web page"). The screen needs no sign-in and updates by itself when changes are saved.'],
   open_screen:['פתיחת תצוגת המסך','Open the screen view'], preview_edits:['תצוגה מקדימה של המסך עם השינויים','Preview the screen with my edits'], preview_on:['תצוגה מקדימה — לא פורסם','Preview — not published'], back_edit:['חזרה לעריכה','Back to editing'],
   ov_screen:['על המסך עכשיו','On the screen now'], ov_slides:['שקופיות','slides'], ov_notices:['הודעות פעילות','active notices'], ov_expiring:['מסתיימים השבוע','ending this week'], ov_quick:['פעולות מהירות','Quick actions'], ov_clean:['הסרת פריטים שפג תוקפם','Remove expired items'], ov_cleaned:['הוסרו {n} פריטים. לחצו "שמירה ופרסום".','Removed {n} items. Press "Save & publish".'], ov_nothing:['אין פריטים שפג תוקפם.','Nothing has expired.'], ov_setup:['חיבור המסך בבית הכנסת','Connecting the shul screen'], ov_link_missing:['הוסיפו את הקישור הציבורי בלשונית "פרטי בית הכנסת" כדי שיופיע קוד QR במסך.','Add the public link under "Shul details" so a QR code shows on the screen.'],
-  sub_mazal:['מזל טוב','Mazal Tov'], sub_refuah:['לרפואה שלמה','Refuah Shleima'], sub_yahrzeit:['יארצייט','Yahrzeits'], sub_simchas:['לוח שמחות','Simchas calendar'], simchas_hint:['שמחות קרובות מופיעות באתר לפי התאריך ויורדות לבד אחרי שהתאריך עבר. שמחות של השבוע מופיעות גם במסך.','Upcoming simchas show on the website by date and drop off by themselves once the date has passed. This week\'s also show on the screen.'], yahrzeit_hint:['היארצייט מחושב לפי התאריך העברי ומוצג אוטומטית בשבוע שבו הוא חל.','The yahrzeit is calculated from the Hebrew date and shows automatically in the week it falls.'],
+  sub_mazal:['מזל טוב','Mazal Tov'], sub_refuah:['לרפואה שלמה','Refuah Shleima'], sub_yahrzeit:['יארצייט','Yahrzeits'], sub_simchas:['לוח שמחות','Simchas calendar'], simchas_hint:['שמחות קרובות מופיעות באתר לפי התאריך ויורדות לבד אחרי שהתאריך עבר. שמחות של השבוע מופיעות גם במסך.','Upcoming simchas show on the website by date and drop off by themselves once the date has passed. This week\'s also show on the screen.'], yahrzeit_hint:['היארצייט מחושב לפי התאריך העברי ומוצג אוטומטית בשבוע שלפניו, עד היום עצמו. בכל כרטיס מופיעים התאריכים שבהם יוצג בפעם הבאה.','The yahrzeit is calculated from the Hebrew date and shows automatically for the week up to and including the day. Each card gives the dates it will show next.'],
   daily:['כל יום','Daily'], none:['—','—'],
   f_nstart:['מתאריך (לא חובה)','From (optional)'], f_nend:['תאריך הסרה (לא חובה — ריק = ללא הגבלה)','Take down after (optional — blank = no end date)'], f_mstart:['תאריך פרסום','Posted on'], f_mend:['יורד אוטומטית אחרי (שבועיים)','Comes down after (2 weeks)'],
   signin_title:['כניסת חברי ועד','Board sign-in'], signin_body:['הכניסה מיועדת למנהלי האתר בלבד. האתר הציבורי והמסך בבית הכנסת לא דורשים כניסה.','Sign-in is only for the site\'s admins. The public website and the shul screen need no login.'], signin_btn:['כניסה עם Google','Sign in with Google'], signout:['יציאה','Sign out'], other_account:['כניסה עם חשבון אחר','Use a different account'], signin_failed:['הכניסה נכשלה ({c}). נסו שוב.','Sign-in failed ({c}). Try again.'],
@@ -118,7 +118,7 @@ Object.assign(L,{
   pub_none:['הכל מפורסם','Everything is published'], preview_short:['תצוגה מקדימה','Preview'], pub_dirty1:['שינוי אחד עוד לא פורסם','1 change not published yet'], pub_dirty:['{n} שינויים עוד לא פורסמו','{n} changes not published yet'],
   ov_attn:['מה דורש תשומת לב','Needs attention'], ov_attn_none:['אין כרגע שום דבר שמחכה לך.','Nothing is waiting for you right now.'], ov_go:['לטיפול','Open'], ov_urgent_on:['הודעה דחופה מוצגת עכשיו באתר ובמסך','An urgent banner is showing on the site and screen'],
   tab_pending:['ממתינים לאישור','Pending'], tab_memorial:['לוח הזיכרון','Memorial wall'],
-  sub_birthdays:['ימי הולדת','Birthdays'], birthdays_hint:['לפי התאריך העברי, ומוצגים מחדש כל שנה בשבוע של יום ההולדת.','By the Hebrew date; shown again every year in the week of the birthday.'],
+  sub_birthdays:['ימי הולדת','Birthdays'], birthdays_hint:['לפי התאריך העברי, ומוצגים מחדש כל שנה בשבוע שלפני יום ההולדת, עד היום עצמו. בכל כרטיס מופיעים התאריכים שבהם יוצג בפעם הבאה.','By the Hebrew date; shown again every year for the week up to and including the birthday. Each card gives the dates it will show next.'],
   add_birthday:['הוספת יום הולדת','Add a birthday'], add_memorial:['הוספת הנצחה','Add a dedication'],
   memorial_hint:['הנצחות בתשלום, מוצגות במסך בלבד. מוסיפים אחרי שהמשפחה שילמה. התגיות "היום", "חודש הפטירה" ו"השנה הראשונה" מחושבות לבד מהתאריך.','Paid dedications, shown on the screen only. Add one once the family has paid. The "today", "month of passing" and "first year" labels are worked out from the date.'],
   f_bb:['בן / בת','Ben / bat'], bb_ben:['בן','ben'], bb_bat:['בת','bat'],
@@ -373,17 +373,18 @@ function mazalFor(S,iso){return S.mazal.filter(function(m){var e=mazalEnd(m);ret
 function simchasFor(S,iso,days){var last=days?isoAdd(iso,days):'';return S.simchas.filter(function(x){return !x.hidden&&typeof x.date==='string'&&ISO_RE.test(x.date)&&x.date>=iso&&(!last||x.date<=last);}).sort(function(a,b){return a.date<b.date?-1:1;});}
 function shiurimOn(S,dow){return S.times.filter(function(e){return !e.hidden&&e.group==='shiur'&&(dow==null||(e.days||[]).indexOf(dow)>=0);});}
 function refuahFor(S,iso){return S.refuah.filter(function(r){return !r.hidden&&(!r.until||r.until>=iso);});}
-function yahrzeitIso(y,fromIso){
+/* The yahrzeit that falls within `days` days from fromIso (7 by default: the board and website show it for the week up to and including the day). */
+function yahrzeitIso(y,fromIso,days){
   if(!H||!y.hday||!y.hmonth)return null;
   try{
     var mv=String(y.hmonth),month=mv==='12L'?12:+mv,leapRef=(mv==='12L'||mv==='13');
     var oy=+y.hyear||(leapRef?5784:5785);
     var orig=new H.HDate(+y.hday,month,oy);
     var cur=new H.HDate(civil(fromIso)).getFullYear();
-    for(var hy=cur-1;hy<=cur+1;hy++){
+    for(var hy=cur-1;hy<=cur+2;hy++){
       var a=H.HebrewCalendar.getYahrzeit(hy,orig);if(!a)continue;
       var g=a.greg(),iso=g.getFullYear()+'-'+String(g.getMonth()+1).padStart(2,'0')+'-'+String(g.getDate()).padStart(2,'0');
-      if(iso>=fromIso&&iso<=isoAdd(fromIso,6))return {iso:iso,hd:a};
+      if(iso>=fromIso&&iso<=isoAdd(fromIso,(days||7)-1))return {iso:iso,hd:a};
     }
   }catch(e){}
   return null;
@@ -704,12 +705,19 @@ function sumMazal(x,iso){var e=mazalEnd(x);return {title:pick(x,'text'),sub:x.st
 function sumDoc(x){return {title:pick(x,'title'),sub:x.date?fmtDate(x.date):'',st:x.hidden?['off','st_hidden']:null};}
 function sumSimcha(x,iso){return {title:pick(x,'title'),sub:(x.date?fmtDate(x.date):'')+(pick(x,'details')?' · '+pick(x,'details'):''),st:status({hidden:x.hidden,end:x.date},iso)};}
 function sumRefuah(x,iso){return {title:x.name,sub:x.until?t('until',{d:fmtShort(x.until)}):'',st:status({hidden:x.hidden,until:x.until},iso)};}
-function sumYz(x,iso){var m=HMONTHS.filter(function(h){return h[0]===String(x.hmonth);})[0];var r=yahrzeitIso(x,iso);return {title:pick(x,'name'),sub:(x.hday||'')+' '+(m?(lang==='he'?m[1]:m[2]):''),st:x.hidden?['off','st_hidden']:(r?['warn','this_week']:null)};}
+/* v4.5 (owner, 30 Nov): each yahrzeit and birthday card says when it is next shown (the seven days up to and including its date) and whether it is showing now. */
+/* The board's date: after sunset it already counts as tomorrow, as on the TV and the website (worked out once a minute). */
+var BIso={k:'',v:''};
+function boardIso(){var P=jp(),k=P.iso+Math.floor(Date.now()/60000);if(BIso.k!==k){var di=dayInfo(P.iso,draft.shul),sh=di&&di.zm&&di.zm.shkia;BIso={k:k,v:sh&&Date.now()>=sh.getTime()?isoAdd(P.iso,1):P.iso};}return BIso.v;}
+/* A date more than ten months off carries its year, so "13/12" a year away isn't read as next month. */
+function showWin(d,iso){if(!d)return null;var s=isoAdd(d,-6),far=s>isoAdd(iso,300),y=function(x){return fmtShort(x)+(far?'/'+x.slice(0,4):'');};return {txt:fmtShort(s)+'–'+y(d),st:iso>=s?['','st_on']:['warn','st_soon',{d:y(s)}]};}
+function sumYz(x){var iso=boardIso(),m=HMONTHS.filter(function(h){return h[0]===String(x.hmonth);})[0],r=yahrzeitIso(x,iso,400),w=showWin(r&&r.iso,iso);return {title:pick(x,'name'),sub:(x.hday||'')+' '+(m?(lang==='he'?m[1]:m[2]):'')+(w?' · '+w.txt:''),st:x.hidden?['off','st_hidden']:(w?w.st:null)};}
 
 function hmName(v){var m=HMONTHS.filter(function(h){return h[0]===String(v);})[0];return m?(lang==='he'?m[1]:m[2]):'';}
 function memName(x,lg){lg=lg||lang;var he=lg==='he'||!x.nameEn,n=he?(x.nameHe||x.nameEn):x.nameEn,p=he?(x.parentHe||x.parentEn):(x.parentEn||x.parentHe),bb=x.bb==='bat'?(he?'בת':'bat'):(he?'בן':'ben');return (n||'')+(p?' '+bb+' '+p:'')+(n?(he?' ז״ל':' z"l'):'');}
 function sumMem(x,iso){return {title:memName(x),sub:(x.hday||'')+' '+hmName(x.hmonth)+(x.hyear?' '+x.hyear:'')+(pick(x,'by')?' · '+pick(x,'by'):''),st:x.hidden?['off','st_hidden']:(x.start&&iso<x.start?['warn','st_soon',{d:fmtShort(x.start)}]:(x.end&&iso>x.end?['bad','st_past']:(x.end?['','st_on']:['','st_perm'])))};}
-function sumBday(x){return {title:x.name,sub:(x.hday||'')+' '+hmName(x.hmonth),st:x.hidden?['off','st_hidden']:null};}
+function bdayNext(b,iso){if(!H)return '';var cur=new H.HDate(civil(iso)).getFullYear();for(var hy=cur-1;hy<=cur+2;hy++){var hd=hdateIn(b.hday,b.hmonth,hy);if(!hd)continue;var i=isoOfH(hd);if(i>=iso)return i;}return '';}
+function sumBday(x){var iso=boardIso(),w=showWin(bdayNext(x,iso),iso);return {title:x.name,sub:(x.hday||'')+' '+hmName(x.hmonth)+(w?' · '+w.txt:''),st:x.hidden?['off','st_hidden']:(w?w.st:null)};}
 var DEFAULTS={
   times:function(){return {group:'weekday',nameHe:'',nameEn:'',days:[0,1,2,3,4],mode:'fixed',time:'',base:'sunset',offset:-15,round:'down5',noteHe:'',noteEn:'',teacherHe:'',teacherEn:'',hidden:false};},
   notices:function(){var i=jp().iso;return {kind:'timed',titleHe:'',titleEn:'',bodyHe:'',bodyEn:'',image:null,start:i,end:isoAdd(i,14),days:[],web:true,screen:true,shabbat:false,secs:'',hidden:false};},

@@ -291,6 +291,7 @@ html.tv-mode,html.tv-mode body{background:#000;overflow:hidden}
 .tcomm h2{margin:0;font-size:calc(32px*var(--ts));font-weight:800}
 .tscv{flex:1;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 28px),transparent 100%)}  /* the scrolling list fades at its edges instead of cutting a line in half */
 .tscv>div{padding-bottom:24px}
+.tscv.loop>div{padding-bottom:calc(56px*var(--ts))}  /* v4.5: a list that loops leaves a clear gap before it starts again, so the end and the start don't read as one group */
 .tcg{padding:10px 0}.tcg+.tcg{border-top:1px solid var(--line)}
 .tcg h3{margin:0;font-size:calc(19px*var(--ts));font-weight:800;color:var(--link2)}
 .tcg p{margin:4px 0 0;font-size:calc(23px*var(--ts));line-height:1.4}

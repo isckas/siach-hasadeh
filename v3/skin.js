@@ -6,7 +6,7 @@
 (function(){
 'use strict';
 var A=null,ART=window.SHUL_ART||{emblem:function(){return '';},chanukiah:function(){return '';},has:function(){return false;}};
-var D={dr:'',drArg:'',focusDr:false,ni:0,lastMin:-1,slide:0,slideT:null,scT:null,sc:{pos:0,dir:1,hold:90},halIdx:0,theme:null,
+var D={dr:'',drArg:'',focusDr:false,ni:0,lastMin:-1,slide:0,slideT:null,scT:null,sc:{pos:0,hold:90},theme:null,
   send:{type:'',done:false,err:'',busy:false,greg:false,v:{}}};
 function Hc(){return window.hebcal;}
 function LY(){return window.HebcalLeyning;}
@@ -207,7 +207,7 @@ function omerText(n,lg){
   if(rtl(lg)){var s=(n===1?'יום אחד':n+' יום');if(w)s+=', שהם '+(w===1?'שבוע אחד':w+' שבועות')+(d?(d===1?' ויום אחד':' ו־'+d+' ימים'):'');return s;}
   return 'Day '+n+(w?': '+w+' week'+(w>1?'s':'')+(d?' and '+d+' day'+(d>1?'s':''):''):'');
 }
-/* Halacha Yomit and today's daf, from Sefaria's daily learning calendar; kept for offline use. */
+/* Halacha Yomit and today's daf, from Sefaria's daily learning calendar; kept for offline use. The TV shows the portion's first se'if (v4.5). */
 var HAL_KEY='shul-v3-halacha',HAL_BUSY=false;
 function halRead(){try{return JSON.parse(localStorage.getItem(HAL_KEY)||'null');}catch(e){return null;}}
 function halToday(){var h=halRead(),iso=A.jp().iso;return h&&h.date===iso?h:null;}
@@ -609,8 +609,9 @@ function tSlides(S,c,still){
   var sp=A.sponsorsFor(S,iso);
   if(dsp.slSp!==false&&sp.length)out.push({cls:'sp',secs:secs,html:'<div class="fc s-sp">'+top(S,TLs(S,'v3_sp_title'),TLs(S,'v3_sp_thanks'))+'<div class="sp-l">'+sp.map(function(s){var by=TPs(S,s,'by'),fr=TPs(S,s,'for');return '<div class="spc"><span class="k">'+TLs(S,'sp_'+(s.type||'general'))+'</span><div><b>'+(by||'—')+'</b>'+(fr?'<span>'+fr+'</span>':'')+'</div></div>';}).join('')+'</div><p class="cta">'+TLs(S,'v3_sp_cta')+'</p></div>'});
   var h=halToday()||halRead();
-  if(!still&&dsp.slHal!==false&&h&&h.ref){var tx=h.text||[],i=tx.length?D.halIdx%tx.length:0,start=+(String(h.ref).match(/:(\d+)/)||[0,0])[1],url='https://www.sefaria.org/'+encodeURI(h.url||'')+'?lang=he';
-    out.push({cls:'hal',secs:Math.max(secs,20),hal:true,html:'<div class="fc s-hal">'+top(S,TLs(S,'v3_hal_title'),E(lg==='he'?h.he:h.en),tx.length>1&&start?E(T('v3_hal_seif',{s:lg==='he'?gem(start+i):start+i},lg)):'')+
+  /* v4.5 (owner, 30 Nov): one se'if a day, the first of the day's portion, every time the slide comes round; the code opens the whole day's halacha */
+  if(!still&&dsp.slHal!==false&&h&&h.ref){var tx=h.text||[],i=0,start=+(String(h.ref).match(/:(\d+)/)||[0,0])[1],url='https://www.sefaria.org/'+encodeURI(h.url||'')+'?lang=he';
+    out.push({cls:'hal',secs:Math.max(secs,20),html:'<div class="fc s-hal">'+top(S,TLs(S,'v3_hal_title'),E(lg==='he'?h.he:h.en),tx.length>1&&start?E(T('v3_hal_seif',{s:lg==='he'?gem(start+i):start+i},lg)):'')+
       '<div class="hal-b"><div class="hal-t" lang="he" dir="rtl">'+(tx.length?'<p>'+E(tx[i])+'</p>':'')+'<small>'+TLs(S,'v3_hal_src')+'</small></div><div class="hal-q"><div class="qr">'+A.qrSvg(url)+'</div><b>'+TLs(S,'v3_hal_full')+'</b><small>'+TLs(S,'v3_hal_scan')+'</small></div></div></div>'});}
   if(!out.length)out.push(still?{cls:'still',secs:secs,html:stillBoard(S,c)}:{cls:'welcome',secs:secs,html:'<div class="fc s-wel"><h2>'+TLs(S,'v3_welcome')+'</h2></div>'});
   return out;
@@ -680,10 +681,18 @@ function fitA(){
   /* Still too much for the column at the smallest size (very long names, the largest text, an urgent banner): the donation code moves to the middle of the footer, on its own with its label. */
   if(over()&&tv&&box.querySelector('.tgive')&&document.querySelector('#tf .tf-tz')){tv.classList.add('tz-out');run();}
 }
+/* v4.5 (owner, 30 Nov): a community list too long for column C scrolls up in a loop: after the last item a gap, then the list again from the top
+   (a second, hidden copy follows the first), pausing a moment each time it starts over. It never runs backwards. A list that fits stays still; so does a screen set to reduce motion. */
 function startScroll(){
-  clearInterval(D.scT);var v=document.getElementById('tscv');if(!v)return;var st=D.sc;v.scrollTop=st.pos;
-  if(v.scrollHeight-v.clientHeight<3){st.pos=0;v.scrollTop=0;return;}if(reduce())return;
-  D.scT=setInterval(function(){if(!v.isConnected){clearInterval(D.scT);return;}if(st.hold>0){st.hold--;return;}var max=v.scrollHeight-v.clientHeight;st.pos=Math.max(0,Math.min(max,st.pos+st.dir*(st.dir>0?1:3)));v.scrollTop=st.pos;if(st.dir>0&&st.pos>=max){st.dir=-1;st.hold=90;}else if(st.dir<0&&st.pos<=0){st.dir=1;st.hold=90;}},40);
+  clearInterval(D.scT);var v=document.getElementById('tscv');if(!v)return;var st=D.sc,old=v.querySelector('.tsc-dup');
+  var one=v.firstElementChild;if(old)old.remove();one.style.height='';v.classList.remove('loop');v.scrollTop=0;
+  if(v.scrollHeight-v.clientHeight<3||reduce()){st.pos=0;st.hold=90;return;}
+  /* each copy gets a whole-pixel height, so the second starts exactly one loop below the first and the wrap can't shift the text by a fraction */
+  v.classList.add('loop');one.style.height=Math.ceil(parseFloat(getComputedStyle(one).height)||0)+'px';var dup=one.cloneNode(true);dup.className='tsc-dup';dup.setAttribute('aria-hidden','true');v.appendChild(dup);
+  var per=dup.offsetTop-one.offsetTop;if(per<2){dup.remove();v.classList.remove('loop');return;}
+  st.pos=st.pos%per;v.scrollTop=st.pos;
+  /* while a full-width flyer hides the column, the list waits where it is */
+  D.scT=setInterval(function(){if(!v.isConnected){clearInterval(D.scT);return;}if(!v.clientHeight)return;if(st.hold>0)st.hold--;else{st.pos++;if(st.pos>=per){st.pos-=per;st.hold=90;}}v.scrollTop=st.pos;},40);
 }
 function fitFlyer(S,im){
   var tv=document.getElementById('tv3'),stage=document.getElementById('ts');if(!tv||!stage)return;
@@ -699,7 +708,7 @@ function startSlides(S){
   if(s.cls==='img')A.imgUrl(s.img).then(function(url){if(!url||!stage.contains(el)||still)return;var im=A.preload(url);if(im.complete&&im.naturalWidth)fitFlyer(S,im);else im.addEventListener('load',function(){if(stage.contains(el))fitFlyer(S,im);},{once:true});});
   else fitBox(el,'--fit',.4);
   list.forEach(function(x){if(x.img)A.imgUrl(x.img).then(function(u){if(u)A.preload(u);});});
-  D.slideT=setTimeout(function(){if(s.hal)D.halIdx++;D.slide=(D.slide+1)%Math.max(1,list.length);if(location.hash==='#display')startSlides(A.screenState());},s.secs*1000);
+  D.slideT=setTimeout(function(){D.slide=(D.slide+1)%Math.max(1,list.length);if(location.hash==='#display')startSlides(A.screenState());},s.secs*1000);
 }
 
 /* ---------- hooks the engine calls ---------- */
