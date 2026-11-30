@@ -49,7 +49,8 @@ var STR={
   f3_req:['צריך למלא את השדות המסומנים.','Please fill in the marked fields.'], f3_phone_bad:['מספר הטלפון לא נראה תקין.','That phone number doesn\'t look right.'], f3_email_bad:['כתובת האימייל לא נראית תקינה.','That email address doesn\'t look right.'],
   f3_dup_sent:['כבר שלחת את זה מהמכשיר הזה. זה יופיע אחרי שהגבאים יאשרו.','You\'ve already sent this from this device. It will appear once the gabbaim approve it.'],
   f3_dup_live:['זה כבר מופיע באתר, כך שאין צורך לשלוח שוב.','This is already on the website, so there\'s no need to send it again.'],
-  f3_wait:['שלחתם הרגע. אפשר לשלוח שוב בעוד דקה.','You just sent one. You can send another in a minute.'],
+  f3_name_short:['נא לכתוב שם מלא, לפחות שתי אותיות.','Please write your full name, at least two letters.'], f3_date_bad:['התאריך המסומן לא תקין. בדקו אותו ונסו שוב.','The marked date isn\'t valid. Check it and try again.'],
+  f3_refused:['השליחה לא התקבלה. נסו שוב בעוד דקה, ואם זה חוזר, ספרו לגבאי.','It didn\'t go through. Try again in a minute, and if it keeps happening, please tell the gabbai.'],
   f3_fail:['השליחה לא הצליחה. נסו שוב בעוד כמה דקות.','Sending didn\'t work. Try again in a few minutes.'], f3_offline:['אין חיבור לאינטרנט. נסו שוב כשיהיה חיבור.','You\'re offline. Try again when you\'re connected.'],
   f3_required:['חובה','required'],
   /* dates and TV */
@@ -465,7 +466,7 @@ function gregToH(){
     var sd=document.getElementById('s-hday'),sm=document.getElementById('s-hmonth'),sy=document.getElementById('s-hyear');if(sd)sd.value=String(hd.getDate());if(sm)sm.value=mv;if(sy)sy.value=String(hd.getFullYear());
     if(out)out.textContent=T('f3_greg_res',{d:hebLong(hd)});sendVals();}catch(e){}
 }
-var SENT_KEY='shul-v3-sent',SIGS_KEY='shul-v3-sigs';
+var SIGS_KEY='shul-v3-sigs';
 /* What this device has sent in the last 30 days, kept only as short fingerprints (never the text or names), to catch the same item sent twice */
 function sigOf(k){var salt='';try{salt=localStorage.getItem('shul-v3-salt')||'';if(!salt){salt=Math.random().toString(36).slice(2,12);localStorage.setItem('shul-v3-salt',salt);}}catch(e){}   /* a random salt per device, so the same item gives different fingerprints on different devices */
   k=salt+'|'+k;var h=5381,h2=52711;for(var i=0;i<k.length;i++){var c=k.charCodeAt(i);h=((h*33)^c)>>>0;h2=((h2*31)+c)>>>0;}return h.toString(36)+h2.toString(36);}
@@ -482,8 +483,11 @@ function doSend(){
   if(ph&&(!/^[0-9+() -]{9,30}$/.test(ph)||ph.replace(/\D/g,'').length<9)){s.err='f3_phone_bad';s.miss=['phone'];return refreshSend('phone');}
   var em=String(v.email||'').trim().toLowerCase();   /* the same test the database applies */
   if(em&&(em.length>120||!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(em))){s.err='f3_email_bad';s.miss=['email'];return refreshSend('email');}
-  var last=0;try{last=+localStorage.getItem(SENT_KEY)||0;}catch(e){}
-  if(Date.now()-last<60000){s.err='f3_wait';return refreshSend();}
+  /* v4.5 (owner, 30 Nov): no one-minute wait between two different items (the database's own 20-second limit is enough, and sending waits it out);
+     and the form checks everything the database checks, so a send is never refused for something the sender typed */
+  if(String(v.name||'').trim().length<2){s.err='f3_name_short';s.miss=['name'];return refreshSend('name');}
+  var badD=({mazal:['start','end'],simcha:['date'],refuah:['until']}[ty]||[]).filter(function(k){var x=String(v[k]||'').trim();return x&&!/^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/.test(x);});
+  if(badD.length){s.err='f3_date_bad';s.miss=badD;return refreshSend(badD[0]);}
   if(web&&web.value){s.done=true;return refreshSend();}
   if(navigator.onLine===false){s.err='f3_offline';return refreshSend();}
   var cut=function(x,n){return String(x||'').trim().slice(0,n);},data={};
@@ -498,7 +502,7 @@ function doSend(){
   if(A.liveKeys(A.state,ty).indexOf(key)>=0){s.err='f3_dup_live';return refreshSend();}
   if(!A.canSubmit){s.err='f3_fail';return refreshSend();}
   s.busy=true;refreshSend();
-  A.submit(ty,data,cut(v.name,80),cut(v.phone,30),em).then(function(){try{localStorage.setItem(SENT_KEY,String(Date.now()));localStorage.setItem(SIGS_KEY,JSON.stringify(sigs.concat([[sig,Date.now()]]).slice(-30)));}catch(e){}s.busy=false;s.done=true;s.doneMail=!!em;s.doneWho=ty==='yahrzeit'?cut(v.who,120):'';s.v={};refreshSend();},function(){s.busy=false;s.err='f3_fail';refreshSend();});
+  A.submit(ty,data,cut(v.name,80),cut(v.phone,30),em).then(function(){try{localStorage.setItem(SIGS_KEY,JSON.stringify(sigs.concat([[sig,Date.now()]]).slice(-30)));}catch(e){}s.busy=false;s.done=true;s.doneMail=!!em;s.doneWho=ty==='yahrzeit'?cut(v.who,120):'';s.v={};refreshSend();},function(e){s.busy=false;s.err=e&&e.code==='permission-denied'?'f3_refused':'f3_fail';refreshSend();});
 }
 function refreshSend(focusK){var b=document.getElementById('dr-b');if(!b||D.dr!=='send')return;b.innerHTML=dSend();if(D.send.err)(D.send.miss||[]).forEach(function(k){var x=document.getElementById('s-'+k);if(x)x.setAttribute('aria-invalid','true');});else D.send.miss=[];var el=focusK?document.getElementById('s-'+focusK):b.querySelector('.err,.sent h3');if(el){if(!el.hasAttribute('tabindex')&&!/INPUT|SELECT|TEXTAREA/.test(el.tagName))el.setAttribute('tabindex','-1');try{el.focus();}catch(e){}}}
 function openDr(k,arg){if(!DR[k])return false;D.dr=k;D.drArg=arg||'';D.focusDr=true;A.render();return true;}
