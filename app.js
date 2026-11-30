@@ -16,7 +16,7 @@ var draft=clone(state);        /* the board member's unsaved edits */
 var PV_KEY='shul-preview';
 var ui={tab:'overview',open:{},docLang:{},docOpen:{},previewDraft:false,publishing:false,ready:false,baseRev:0,zDate:'',slide:0,slideTimer:null,lastMinute:-1,stillFlag:null,armed:null,busy:{},uploaded:{}};
 /* Firebase: database, Google sign-in, admin role */
-var FB={app:null,db:null,auth:null,user:null,email:'',role:'',checked:false,hasDoc:false,meta:{rev:0,by:'',at:null},admins:[],log:[],subs:[],pending:[]};
+var FB={app:null,db:null,auth:null,user:null,email:'',role:'',checked:false,hasDoc:false,meta:{rev:0,by:'',at:null},admins:[],log:[],subs:[],pending:[],errors:[]};
 var OWNERS=(window.SHUL_OWNERS||[]).map(function(e){return String(e).toLowerCase();});
 function okLang(v){return v==='en'?'en':'he';}
 var lang=(function(){try{return okLang(localStorage.getItem('shul-lang')||state.shul.defaultLang);}catch(e){return okLang(state.shul.defaultLang);}})();
@@ -116,6 +116,11 @@ Object.assign(L,{
   mg_brand:['ניהול האתר והמסך','Site & screen manager'], mg_sections:['מדורים','Sections'], mg_close:['סגירה','Close'],
   grp_times:['תפילות ושיעורים','Prayers & shiurim'], grp_board:['לוח המודעות','Notice board'], grp_comm:['קהילה','Community'], grp_shul:['בית הכנסת','The shul'], grp_team:['צוות','Team'],
   pub_none:['הכל מפורסם','Everything is published'], preview_short:['תצוגה מקדימה','Preview'], pub_dirty1:['שינוי אחד עוד לא פורסם','1 change not published yet'], pub_dirty:['{n} שינויים עוד לא פורסמו','{n} changes not published yet'],
+  er_title:['תקלות שנרשמו','Problems recorded'], er_lead:['כשמשהו באתר, במסך או בדף הניהול לא עובד, נרשמת כאן שורה קצרה: מה, איפה ומתי. בלי שמות ובלי שום דבר שהוקלד.','When something on the website, the screen or this admin page fails, a short line is noted here: what, where and when. No names and nothing anyone typed.'],
+  er_none:['לא נרשמו תקלות ב-30 הימים האחרונים.','No problems recorded in the last 30 days.'], er_clear:['ניקוי הרשימה','Clear the list'], er_clear2:['לחצו שוב לניקוי','Click again to clear'], er_cleared:['הרשימה נוקתה','The list was cleared'],
+  er_w_site:['אתר','Website'], er_w_tv:['מסך','Screen'], er_w_admin:['דף הניהול','Admin page'], er_d_phone:['טלפון','phone'], er_d_tablet:['טאבלט','tablet'], er_d_computer:['מחשב','computer'], er_d_tv:['טלוויזיה','TV'],
+  er_send:['שליחת עדכון לקהילה','Sending a community update'], er_publish:['שמירה ופרסום','Save & publish'], er_script:['תקלה בדף','Page error'], er_load:['טעינת התוכן','Loading the content'], er_image:['העלאת תמונה','Image upload'], er_signin:['כניסה','Sign-in'],
+  ov_errs:['תקלות שנרשמו השבוע','Problems recorded this week'],
   ov_attn:['מה דורש תשומת לב','Needs attention'], ov_attn_none:['אין כרגע שום דבר שמחכה לך.','Nothing is waiting for you right now.'], ov_go:['לטיפול','Open'], ov_urgent_on:['הודעה דחופה מוצגת עכשיו באתר ובמסך','An urgent banner is showing on the site and screen'],
   tab_pending:['ממתינים לאישור','Pending'], tab_memorial:['לוח הזיכרון','Memorial wall'],
   sub_birthdays:['ימי הולדת','Birthdays'], birthdays_hint:['לפי התאריך העברי, ומוצגים מחדש כל שנה בשבוע שלפני יום ההולדת, עד היום עצמו. בכל כרטיס מופיעים התאריכים שבהם יוצג בפעם הבאה.','By the Hebrew date; shown again every year for the week up to and including the birthday. Each card gives the dates it will show next.'],
@@ -622,11 +627,19 @@ function overview(){
   if(FB.pending.length)attn.push(['hot',t('ov_pending')+': '+FB.pending.length,'pending']);
   if(D.urgent.on&&!(D.urgent.until&&iso>D.urgent.until))attn.push(['warn',t('ov_urgent_on'),'urgent']);
   if(exp)attn.push(['',t('ov_expiring')+': '+exp,'notices']);
-  var attnHtml='<div class="panel attn"><h3>'+esc(t('ov_attn'))+'</h3>'+(attn.length?'<ul class="attn-l">'+attn.map(function(a){return '<li class="'+a[0]+'"><span>'+esc(a[1])+'</span><button class="btn sm" data-act="tab" data-tab="'+a[2]+'">'+esc(t('ov_go'))+'</button></li>';}).join('')+'</ul>':'<p class="muted">'+esc(t('ov_attn_none'))+'</p>')+'</div>';
+  var wkErr=(FB.errors||[]).filter(function(x){return x.at&&x.at.getTime()>=Date.now()-7*864e5;}).length;if(wkErr)attn.push(['warn',t('ov_errs')+': '+wkErr,'']);
+  var attnHtml='<div class="panel attn"><h3>'+esc(t('ov_attn'))+'</h3>'+(attn.length?'<ul class="attn-l">'+attn.map(function(a){return '<li class="'+a[0]+'"><span>'+esc(a[1])+'</span>'+(a[2]?'<button class="btn sm" data-act="tab" data-tab="'+a[2]+'">'+esc(t('ov_go'))+'</button>':'<a class="btn sm" href="#errs">'+esc(t('ov_go'))+'</a>')+'</li>';}).join('')+'</ul>':'<p class="muted">'+esc(t('ov_attn_none'))+'</p>')+'</div>';
   return mgTitle('overview',t('m_lead'))+attnHtml+
     '<div class="stat"><div><b class="tn">'+slides+'</b><span>'+esc(t('ov_slides_now'))+'</span></div><div><b class="tn">'+act+'</b><span>'+esc(t('ov_notices'))+'</span></div><div><b class="tn">'+exp+'</b><span>'+esc(t('ov_expiring'))+'</span></div></div>'+
     '<div class="panel"><h3>'+esc(t('ov_quick'))+'</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="quick" data-col="notices">+ '+esc(t('add_notice'))+'</button><button class="btn" data-act="quick" data-col="sponsors">+ '+esc(t('add_sponsor'))+'</button><button class="btn" data-act="quick" data-col="mazal">+ '+esc(t('add_mazal'))+'</button><button class="btn" data-act="quick" data-col="simchas">+ '+esc(t('add_simcha'))+'</button><button class="btn" data-act="quick" data-col="times" data-group="shiur">+ '+esc(t('add_shiur'))+'</button><button class="btn" data-act="tab" data-tab="urgent">'+esc(t('tab_urgent'))+'</button><button class="btn" data-act="clean">'+esc(t('ov_clean'))+'</button><button class="btn" data-act="print">'+esc(t('pr_btn'))+'</button></div></div>'+
-    '<div class="panel"><h3>'+esc(t('ov_setup'))+'</h3><p style="margin-bottom:10px">'+esc(t('screen_hint'))+'</p>'+(url?copyRow(screenUrl(D)):'<p class="muted small">'+esc(t('ov_link_missing'))+'</p>')+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn" href="'+esc(BASE+'#display')+'" target="_blank" rel="noopener">'+esc(t('open_screen'))+'</a><button class="btn" data-act="preview">'+esc(t('preview_edits'))+'</button></div></div>'+metaPanel();
+    '<div class="panel"><h3>'+esc(t('ov_setup'))+'</h3><p style="margin-bottom:10px">'+esc(t('screen_hint'))+'</p>'+(url?copyRow(screenUrl(D)):'<p class="muted small">'+esc(t('ov_link_missing'))+'</p>')+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn" href="'+esc(BASE+'#display')+'" target="_blank" rel="noopener">'+esc(t('open_screen'))+'</a><button class="btn" data-act="preview">'+esc(t('preview_edits'))+'</button></div></div>'+errPanel()+metaPanel();
+}
+/* v4.5 (owner, 30 Nov): the problems the website, the screen and the admin page noted in the last 30 days (see logError) */
+function errPanel(){
+  var since=Date.now()-30*864e5,list=(FB.errors||[]).filter(function(x){return !x.at||x.at.getTime()>=since;});
+  return '<div class="panel" id="errs"><h3>'+esc(t('er_title'))+'</h3><p class="muted small" style="margin-bottom:10px">'+esc(t('er_lead'))+'</p>'+
+    (list.length?'<ul class="list">'+list.map(function(x){return '<li><span class="k">'+esc([fmtWhen(x.at),t('er_w_'+x.where),t('er_d_'+x.dev),x.ver].filter(Boolean).join(' · '))+'</span>'+esc(t('er_'+x.what))+(x.code?' <span class="muted">('+esc(x.code)+')</span>':'')+'</li>';}).join('')+'</ul>'+
+      '<div class="ed-actions" style="justify-content:flex-start;margin-top:12px"><button class="btn sm" data-errclear="1">'+esc(t('er_clear'))+'</button></div>':'<p class="muted">'+esc(t('er_none'))+'</p>')+'</div>';
 }
 
 /* field schemas */
@@ -813,7 +826,7 @@ function handleImage(el,obj,col,id,k){
     return FB.db.collection('images').doc(fid).set({data:r.data,w:r.w,h:r.h,by:FB.user.uid,at:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){
       IMGDATA[fid]=r.data;ui.uploaded[fid]=1;obj[k]={fid:fid,w:r.w,h:r.h};
     });
-  }).catch(function(err){toast(err&&err.message==='toobig'?t('img_toobig'):t('img_fail'));})
+  }).catch(function(err){if(!(err&&err.message==='toobig'))logError('image',err&&err.code);toast(err&&err.message==='toobig'?t('img_toobig'):t('img_fail'));})
   .then(function(){delete ui.busy[id];refreshCard(col,id,true);updateBar();});
 }
 function toast(msg){var el=document.getElementById('toast');if(!el)return;el.textContent=msg;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(function(){el.hidden=true;},5200);}
@@ -838,6 +851,7 @@ function publish(){
     toast(t('published'));clearMovedSubs(S);try{sessionStorage.removeItem(PV_KEY);}catch(e){}
   }).catch(function(err){
     var c=err&&err.code;
+    if(c!=='conflict'&&c!=='aborted')logError('publish',c);
     toast(c==='conflict'||c==='aborted'?t('conflict'):(c==='permission-denied'?t('perm_denied'):t('save_failed')));
   }).then(function(){ui.publishing=false;updateBar();});
 }
@@ -932,6 +946,22 @@ function closeSub(x,kind){
   return b.commit().then(function(){return 'mail';},function(){return del().then(function(){return 'nomail';});});
 }
 function clearMovedSubs(S){var m=ui.fromSub||{};Object.keys(m).forEach(function(itemId){var e=m[itemId];if(!pendById(e.sub)){delete m[itemId];return;}if((S[e.col]||[]).some(function(it){return it.id===itemId;})){closeSub(pendById(e.sub),'published').then(function(r){if(r==='nomail')setTimeout(function(){toast(t('pend_mail_fail'));},1800);},function(){});delete m[itemId];}});}
+/* v4.5 (owner, 30 Nov): an error log. When something fails, a short note goes to errors/: what failed, where (website, screen, admin page),
+   an error code, the version and the kind of device. Never names, phones or anything typed. Each kind is noted once per page load,
+   and the database lets in one note a minute, site-wide, so it can't be flooded. Only admins can read the notes (the overview lists them). */
+var ERR_SEEN={};
+function logError(what,code){
+  try{
+    if(!FB.db||['send','publish','script','load','image','signin'].indexOf(what)<0)return;
+    code=String(code||'error').replace(/[^A-Za-z0-9 ._:\/()-]/g,'').slice(0,40);
+    var k=what+'|'+code;if(ERR_SEEN[k])return;ERR_SEEN[k]=1;
+    var r=route(),adm=r==='manage'||/\/admin\//.test(location.pathname),where=adm?'admin':(r==='display'?'tv':'site'),w=window.innerWidth||0;
+    var dev=where==='tv'?'tv':(w<700?'phone':(w<1100?'tablet':'computer')),ts=firebase.firestore.FieldValue.serverTimestamp(),b=FB.db.batch();
+    b.set(FB.db.collection('errors').doc(),{what:what,where:where,code:code,ver:VERSION,dev:dev,at:ts});
+    b.set(FB.db.collection('meta').doc('errthrottle'),{last:ts});
+    b.commit().catch(function(){});
+  }catch(e){}
+}
 function submitItem(type,data,name,phone,email){
   if(!FB.db)return Promise.reject({code:'unavailable'});
   var once=function(){var ts=firebase.firestore.FieldValue.serverTimestamp(),b=FB.db.batch();
@@ -949,6 +979,14 @@ function settled(e){return !!(e&&e.isTrusted)&&Date.now()-calmAt>700;}
 function armNow(b){b._armAt=Date.now();}
 function armedLong(b){return Date.now()-(b._armAt||0)>=500;}
 $app.addEventListener('click',function(e){
+  var ec=e.target.closest('[data-errclear]');
+  if(ec&&FB.role){
+    if(!settled(e))return;
+    if(ui.armed!==ec){if(ui.armed)disarm();ui.armed=ec;armNow(ec);ec.dataset.label=ec.textContent;ec.textContent=t('er_clear2');ec.classList.add('armed');ec._t=setTimeout(disarm,3500);return;}
+    if(!armedLong(ec))return;
+    clearTimeout(ec._t);ui.armed=null;ec.disabled=true;var eb=FB.db.batch();FB.errors.forEach(function(x){eb.delete(FB.db.collection('errors').doc(x.id));});
+    eb.commit().then(function(){toast(t('er_cleared'));},function(err){ec.disabled=false;toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;
+  }
   var da=e.target.closest('[data-pdelall]');
   if(da&&FB.role){
     if(!settled(e))return;
@@ -1100,9 +1138,11 @@ function fbInit(){
   FB.db=firebase.firestore();FB.auth=firebase.auth();
   if(window.SHUL_EMULATOR){FB.db.useEmulator(SHUL_EMULATOR.host,SHUL_EMULATOR.firestore);FB.auth.useEmulator('http://'+SHUL_EMULATOR.host+':'+SHUL_EMULATOR.auth,{disableWarnings:true});}
   else if(route()!=='manage'){FB.persist=true;FB.db.enablePersistence({synchronizeTabs:true}).catch(function(){FB.persist=false;});}
-  FB.db.collection('site').doc('state').onSnapshot(onState,function(){loadSeed().then(function(sd){if(!ui.ready){state=normalize(clone(sd));base=clone(state);draft=clone(state);ready();}});});
+  FB.db.collection('site').doc('state').onSnapshot(onState,function(e){logError('load',e&&e.code);loadSeed().then(function(sd){if(!ui.ready){state=normalize(clone(sd));base=clone(state);draft=clone(state);ready();}});});
   FB.auth.onAuthStateChanged(onUser);
-  FB.auth.getRedirectResult().catch(function(e){if(e&&e.code)toast(t('signin_failed',{c:e.code}));});
+  FB.auth.getRedirectResult().catch(function(e){if(e&&e.code){logError('signin',e.code);toast(t('signin_failed',{c:e.code}));}});
+  /* script errors from this site's own files (not from browser add-ons), noted as file:line */
+  window.addEventListener('error',function(e){var f=e&&e.filename||'';if(f.indexOf(location.origin+'/')===0)logError('script',(f.split('/').pop()||'').split('?')[0]+':'+(e.lineno||0));});
 }
 function loadSeed(){if(SEED)return Promise.resolve(SEED);return fetch(BASE+'seed/state.json',{cache:'no-cache'}).then(function(r){return r.json();}).catch(function(){return {};}).then(function(j){SEED=j||{};return SEED;});}
 function ready(){if(ui.ready)return;ui.ready=true;if(ui.restored)setTimeout(function(){toast(t('pv_restored'));},400);if(SKIN&&route()==='display')loadPreview();try{lang=okLang(localStorage.getItem('shul-lang')||state.shul.defaultLang);}catch(e){lang=okLang(state.shul.defaultLang);}render();jumpToHash();}
@@ -1141,6 +1181,9 @@ function watchAdminData(){
     if(route()==='manage'&&ui.tab==='users')refreshPanel();},function(e){if(e&&e.code==='permission-denied'&&OWNERS.indexOf(FB.email)<0){FB.role='';rerenderAuth();}}));
   FB.subs.push(FB.db.collection('log').orderBy('at','desc').limit(8).onSnapshot(function(q){FB.log=q.docs.map(function(d){var x=d.data();return {by:x.by,uid:x.uid||'',at:x.at&&x.at.toDate?x.at.toDate():null,count:x.count,sections:x.sections};});
     if(route()==='manage'&&ui.tab==='overview')refreshPanel();},function(){}));
+  FB.subs.push(FB.db.collection('errors').orderBy('at','desc').limit(30).onSnapshot(function(q){FB.errors=q.docs.map(function(d){var x=d.data();return {id:d.id,what:x.what||'',where:x.where||'',code:x.code||'',ver:x.ver||'',dev:x.dev||'',at:x.at&&x.at.toDate?x.at.toDate():null};});
+    if(route()==='manage'&&ui.tab==='overview')refreshPanel();},function(){}));
+  FB.db.collection('errors').where('at','<',new Date(Date.now()-30*864e5)).limit(100).get().then(function(q){if(q.empty)return;var bt=FB.db.batch();q.docs.forEach(function(d){bt.delete(d.ref);});return bt.commit();}).catch(function(){});
   FB.subs.push(FB.db.collection('submissions').orderBy('at','desc').limit(100).onSnapshot(function(q){FB.pending=q.docs.map(function(d){var x=d.data();return {id:d.id,type:x.type,data:x.data||{},name:x.name||'',phone:x.phone||'',email:x.email||'',lang:x.lang||'he',at:x.at&&x.at.toDate?x.at.toDate():null};});
     if(route()==='manage'){var c=document.querySelector('[data-tab="pending"] .count');if(c){c.textContent=FB.pending.length;c.classList.toggle('hot',FB.pending.length>0);}if(ui.tab==='pending'||ui.tab==='overview')refreshPanel();}},function(){}));
 }
@@ -1151,7 +1194,7 @@ function signIn(choose){
   var go=function(){return FB.auth.signInWithPopup(p).catch(function(e){
     var c=e&&e.code||'error';
     if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')return FB.auth.signInWithRedirect(p);
-    if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')toast(t('signin_failed',{c:c}));
+    if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request'){logError('signin',c);toast(t('signin_failed',{c:c}));}
   });};
   if(choose&&FB.user)FB.auth.signOut().then(go);else go();
 }
@@ -1179,7 +1222,7 @@ var API={rcNote:rcNote,
   dayTimes:dayTimes,entryTime:entryTime,ruleText:ruleText,daysLabel:daysLabel,nextTefillah:nextTefillah,inText:inText,weekdayList:weekdayList,shabbatList:shabbatList,shiurList:shiurList,shiurimOn:shiurimOn,
   noticeOn:noticeOn,sponsorsFor:sponsorsFor,mazalFor:mazalFor,simchasFor:simchasFor,refuahFor:refuahFor,yahrzeitsFor:yahrzeitsFor,urgentText:urgentText,docsFor:docsFor,docHtml:docHtml,docLink:docLink,
   imgAttr:imgAttr,imgUrl:imgUrl,preload:preload,qrSvg:qrSvg,safeUrl:safeUrl,siteUrl:siteUrl,TSCALE:TSCALE,keepAwake:keepAwake,
-  HMONTHS:HMONTHS,yahrzeitIso:yahrzeitIso,birthdaysFor:birthdaysFor,memorialFor:memorialFor,memName:memName,hdateIn:hdateIn,isoOfH:isoOfH,civil:civil,submit:submitItem,subKey:subKey,liveKeys:liveKeys,get canSubmit(){return !!FB.db;},toast:toast
+  HMONTHS:HMONTHS,yahrzeitIso:yahrzeitIso,birthdaysFor:birthdaysFor,memorialFor:memorialFor,memName:memName,hdateIn:hdateIn,isoOfH:isoOfH,civil:civil,submit:submitItem,logError:logError,subKey:subKey,liveKeys:liveKeys,get canSubmit(){return !!FB.db;},toast:toast
 };
 window.SHUL_API=API;
 
