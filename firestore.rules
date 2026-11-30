@@ -66,6 +66,15 @@ service cloud.firestore {
         && (!('who' in d) || str(d.who, 120)) && (!('hday' in d) || str(d.hday, 2)) && (!('hmonth' in d) || str(d.hmonth, 3))
         && (!('hyear' in d) || str(d.hyear, 6)) && (!('rel' in d) || str(d.rel, 80)) && (!('until' in d) || str(d.until, 10));
     }
+    // v4.5 (owner, 30 Nov): the fields the form requires are required here too, so nothing reaches the gabbaim that can't be published:
+    // a yahrzeit or birthday needs the name and its Hebrew day and month; a simcha its title and date; a mazal tov its text; a refuah its name.
+    function filled(d, k) { return d.get(k, '') is string && d.get(k, '').size() > 0; }
+    function needs(t, d) {
+      return (t == 'mazal' && filled(d, 'text'))
+        || (t == 'simcha' && filled(d, 'title') && filled(d, 'date'))
+        || (t == 'refuah' && filled(d, 'who'))
+        || ((t == 'yahrzeit' || t == 'birthday') && filled(d, 'who') && filled(d, 'hday') && filled(d, 'hmonth'));
+    }
     match /submissions/{id} {
       // Only the ids the website makes (20 letters and digits), so an id can't carry characters that mean something else further on.
       allow create: if id.matches('^[A-Za-z0-9]{20}$')
@@ -78,6 +87,7 @@ service cloud.firestore {
         && (!('phone' in request.resource.data) || (str(request.resource.data.phone, 30) && request.resource.data.phone.matches('^[0-9+() -]{9,30}$') && request.resource.data.phone.replace('[^0-9]', '').size() >= 9))
         && (!('email' in request.resource.data) || (str(request.resource.data.email, 120) && request.resource.data.email.matches('^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$')))
         && request.resource.data.data is map && okData(request.resource.data.data) && okFormats(request.resource.data.data)
+        && needs(request.resource.data.type, request.resource.data.data)
         && getAfter(/databases/$(database)/documents/meta/throttle).data.last == request.time;
       allow read, delete: if isAdmin();
     }

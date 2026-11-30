@@ -10,6 +10,9 @@ Every piece of feedback from the owner, newest first, with what changed because 
 - Use APIs where they are reachable; don't ask for secret tokens to be pasted into chat for one-off setup.
 - Anything security-related is done right away; features and fixes go out in one tested release.
 
+## 2026-11-30
+- **"A yahrzeit has to have a date, otherwise we can't accept it"** (owner, 14:39, asking whether that is how it works now). Checked before answering, with screenshots: the website form already refuses a yahrzeit or birthday without the Hebrew day and month, in both languages, and marks the missing fields; the year is optional. The gap was behind the form: the database accepted one without a date, and an admin could approve it into a yahrzeit that never shows. Closed in v4.5 for every type's required fields. Lesson: whatever the form requires, the database requires too.
+
 ## 2026-11-29
 - **v4.5 security review of the sender emails** (independent review, 21:50): one serious finding and a few smaller ones, all fixed and re-checked before release; the details are in the private notes. The form now says the shul's mailbox keeps a copy of the email we send, and the "Duplicate" email says "we already have this" (true even before the first copy is approved). Lessons: an id a visitor can choose is input like any other, and anything that sends email needs a per-address limit.
 - **v5 idea: members send in shiurim** (owner, 21:30, "to be explored"): on the V4.md list under v5 with the questions to explore.
