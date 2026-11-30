@@ -113,6 +113,27 @@ service cloud.firestore {
       allow update: if request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time
         && request.time > resource.data.last + duration.value(20, 's');
     }
+    // v4.5 error log (owner, 30 Nov): the website, the screen and the admin page leave a short note when something fails.
+    // Only what failed, where, an error code, the version and the kind of device: no names, phones or typed text. Only admins read or clear them.
+    match /errors/{id} {
+      allow create: if id.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['what','where','code','ver','dev','at'])
+        && request.resource.data.keys().hasAll(['what','where','code','ver','dev','at'])
+        && request.resource.data.what in ['send','publish','script','load','image','signin']
+        && request.resource.data.where in ['site','tv','admin']
+        && request.resource.data.dev in ['phone','tablet','computer','tv']
+        && request.resource.data.code is string && request.resource.data.code.size() <= 40 && request.resource.data.code.matches('^[A-Za-z0-9 ._:/()-]*$')
+        && request.resource.data.ver is string && request.resource.data.ver.matches('^[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{1,2}$')
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/meta/errthrottle).data.last == request.time;
+      allow read, delete: if isAdmin();
+    }
+    // The error log's own stamp: one note a minute, site-wide, so it can't be flooded or use up the daily write allowance.
+    match /meta/errthrottle {
+      allow create: if request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time;
+      allow update: if request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time
+        && request.time > resource.data.last + duration.value(60, 's');
+    }
     match /log/{id} {
       allow read: if isAdmin();
       allow create: if isAdmin() && request.resource.data.by == myEmail() && request.resource.data.at == request.time;
