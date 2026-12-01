@@ -94,7 +94,9 @@ service cloud.firestore {
         && (!('email' in request.resource.data) || (str(request.resource.data.email, 120) && request.resource.data.email.matches('^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$')))
         && request.resource.data.data is map && okData(request.resource.data.data) && okFormats(request.resource.data.data)
         && needs(request.resource.data.type, request.resource.data.data)
-        && getAfter(/databases/$(database)/documents/meta/throttle).data.last == request.time;
+        // the shared stamp must have moved in this same write and name this submission: one stamp, one submission (v5 review)
+        && getAfter(/databases/$(database)/documents/meta/throttle).data.last == request.time
+        && getAfter(/databases/$(database)/documents/meta/throttle).data.get('id', '') == id;
       allow read, delete: if isAdmin();
     }
     // v4.5: when an admin publishes (or marks as a duplicate) a submission that has an email, the same write deletes the submission
@@ -126,7 +128,8 @@ service cloud.firestore {
       function sub() { return get(/databases/$(database)/documents/submissions/$(request.resource.data.sub)).data; }
       allow read, delete: if isAdmin();
       allow create: if isAdmin() && itemId.matches('^[A-Za-z0-9_-]{1,40}$')
-        && request.resource.data.keys().hasOnly(['name','phone','email','remind','lang','sub','at'])
+        && request.resource.data.keys().hasOnly(['name','phone','email','remind','asked','lang','sub','at'])
+        && request.resource.data.asked == (sub().get('remind', false) == true)
         && request.resource.data.sub is string && request.resource.data.sub.matches('^[A-Za-z0-9]{20}$')
         && exists(/databases/$(database)/documents/submissions/$(request.resource.data.sub))
         && !existsAfter(/databases/$(database)/documents/submissions/$(request.resource.data.sub))
@@ -138,14 +141,22 @@ service cloud.firestore {
         && request.resource.data.lang == sub().lang
         && request.resource.data.at == request.time;
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['remind'])
-        && request.resource.data.remind is bool && (request.resource.data.remind == false || resource.data.get('email', '') != '');
+        && request.resource.data.remind is bool
+        && (request.resource.data.remind == false || (resource.data.get('asked', false) == true && resource.data.get('email', '') != ''));
     }
     // One shared stamp: a submission must update it in the same write, and it can move at most once every 20 seconds,
     // so a script can't flood the database or use up the daily write quota that publishing needs.
+    // v5 (security review, 1 Dec): the stamp names the one new submission written with it, so a single write can't carry many
+    // submissions under one stamp, and the stamp can't be moved without a submission (which would block everyone's sends).
     match /meta/throttle {
-      allow create: if request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time;
-      allow update: if request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time
-        && request.time > resource.data.last + duration.value(20, 's');
+      function okStamp() {
+        return request.resource.data.keys().hasOnly(['last','id']) && request.resource.data.last == request.time
+          && request.resource.data.id is string && request.resource.data.id.matches('^[A-Za-z0-9]{20}$')
+          && !exists(/databases/$(database)/documents/submissions/$(request.resource.data.id))
+          && existsAfter(/databases/$(database)/documents/submissions/$(request.resource.data.id));
+      }
+      allow create: if okStamp();
+      allow update: if okStamp() && request.time > resource.data.last + duration.value(20, 's');
     }
     // v4.5 error log (owner, 30 Nov): the website, the screen and the admin page leave a short note when something fails.
     // Only what failed, where, an error code, the version and the kind of device: no names, phones or typed text. Only admins read or clear them.
@@ -159,35 +170,57 @@ service cloud.firestore {
         && request.resource.data.code is string && request.resource.data.code.size() <= 40 && request.resource.data.code.matches('^[A-Za-z0-9 ._:/()-]*$')
         && request.resource.data.ver is string && request.resource.data.ver.matches('^[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{1,2}$')
         && request.resource.data.at == request.time
-        && getAfter(/databases/$(database)/documents/meta/errthrottle).data.last == request.time;
+        && getAfter(/databases/$(database)/documents/meta/errthrottle).data.last == request.time
+        && getAfter(/databases/$(database)/documents/meta/errthrottle).data.get('id', '') == id;
       allow read, delete: if isAdmin();
     }
     // The error log's own stamp: one note a minute, site-wide, so it can't be flooded or use up the daily write allowance.
+    // It names the one new note written with it (as the submissions' stamp does).
     match /meta/errthrottle {
-      allow create: if request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time;
-      allow update: if request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time
-        && request.time > resource.data.last + duration.value(60, 's');
+      function okStamp() {
+        return request.resource.data.keys().hasOnly(['last','id']) && request.resource.data.last == request.time
+          && request.resource.data.id is string && request.resource.data.id.matches('^[A-Za-z0-9]{20}$')
+          && !exists(/databases/$(database)/documents/errors/$(request.resource.data.id))
+          && existsAfter(/databases/$(database)/documents/errors/$(request.resource.data.id));
+      }
+      allow create: if okStamp();
+      allow update: if okStamp() && request.time > resource.data.last + duration.value(60, 's');
     }
     // v5 (owner, 1 Dec): each screen reports in every 15 minutes with its own random id and the version it runs, so the admins can see one
     // that is off or offline. A screen may only move its own time and version (at most every 5 minutes); only an admin may name it, read or remove it.
     function ver(v) { return v is string && v.matches('^[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{1,2}$'); }
     match /screens/{sid} {
+      // every check-in, a new screen's first one included, moves the shared stamp, which names this screen (v5 review)
+      function stamped() {
+        return getAfter(/databases/$(database)/documents/meta/scrthrottle).data.last == request.time
+          && getAfter(/databases/$(database)/documents/meta/scrthrottle).data.get('id', '') == sid;
+      }
       allow read, delete: if isAdmin();
       allow create: if sid.matches('^[A-Za-z0-9]{20}$')
         && request.resource.data.keys().hasOnly(['ver','at']) && ver(request.resource.data.ver)
         && request.resource.data.at == request.time
-        && getAfter(/databases/$(database)/documents/meta/scrthrottle).data.last == request.time;
+        && stamped();
       allow update: if (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ver','at'])
           && ver(request.resource.data.ver) && request.resource.data.at == request.time
-          && request.time > resource.data.at + duration.value(5, 'm'))
+          && request.time > resource.data.at + duration.value(5, 'm')
+          && stamped())
         || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
           && request.resource.data.name is string && request.resource.data.name.size() <= 40);
     }
-    // The screens' shared stamp: a new screen can appear at most every 30 seconds, site-wide.
+    // The screens' shared stamp: one check-in every 30 seconds, site-wide, naming the screen written with it; and a new screen
+    // at most every 10 minutes (lastNew), so nobody can fill the list or the daily write allowance with made-up screens.
     match /meta/scrthrottle {
-      allow create: if request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time;
-      allow update: if request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time
-        && request.time > resource.data.last + duration.value(30, 's');
+      function okStamp() {
+        return request.resource.data.keys().hasOnly(['last','id','lastNew']) && request.resource.data.last == request.time
+          && request.resource.data.id is string && request.resource.data.id.matches('^[A-Za-z0-9]{20}$')
+          && existsAfter(/databases/$(database)/documents/screens/$(request.resource.data.id))
+          && (exists(/databases/$(database)/documents/screens/$(request.resource.data.id))
+                ? request.resource.data.get('lastNew', null) == (resource == null ? null : resource.data.get('lastNew', null))
+                : (request.resource.data.get('lastNew', null) == request.time
+                    && (resource == null || request.time > resource.data.get('lastNew', timestamp.value(0)) + duration.value(10, 'm'))));
+      }
+      allow create: if okStamp();
+      allow update: if okStamp() && request.time > resource.data.last + duration.value(30, 's');
     }
     match /log/{id} {
       allow read: if isAdmin();

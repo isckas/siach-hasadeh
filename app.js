@@ -123,7 +123,7 @@ Object.assign(L,{
   ov_errs:['תקלות שנרשמו השבוע','Problems recorded this week'],
   wa_btn:['הודעה לוואטסאפ','WhatsApp message'], wa_title:['ההודעה של השבוע לוואטסאפ','This week\'s WhatsApp message'], wa_lead:['נבנית מהאתר ומכילה רק מה שכבר מופיע בו. מעתיקים ומדביקים בקבוצה של בית הכנסת, או שולחים ישר.','Built from the website, with only what\'s already on it. Copy it and paste it into the shul\'s group, or send it straight.'],
   wa_prayers:['תפילות בשבת','Shabbat prayers'], wa_comm:['השבוע בקהילה','This week in the community'], wa_notices:['הודעות','Notices'], wa_yz:['יארצייט','Yahrzeit'], wa_bd:['יום הולדת','Birthday'], wa_refuah:['רפואה שלמה','Refuah shleimah'], wa_more:['כל הזמנים והעדכונים','All times and updates'], wa_kid:['קידוש','Kiddush'],
-  scr_title:['מסכים','Screens'], scr_lead:['כל מסך מדווח כל רבע שעה. מסך שלא דיווח יותר מחצי שעה מסומן באדום.','Each screen reports in every 15 minutes. One that hasn\'t for over half an hour is marked in red.'], scr_none:['עוד לא דיווח אף מסך. מסך מדווח מאז שהוא רץ בגרסה 5.','No screen has reported in yet. A screen reports once it runs version 5.'],
+  scr_title:['מסכים','Screens'], scr_lead:['כל מסך מדווח כל רבע שעה, ומסך שלא דיווח יותר מחצי שעה מסומן באדום. תנו שם לכל אחד ממסכי בית הכנסת: רק מסך עם שם מופיע ב«מה דורש תשומת לב». מסך שלא מוכר לכם אפשר להסיר.','Each screen reports in every 15 minutes; one that hasn\'t for over half an hour is marked in red. Give each of the shul\'s screens a name: only named screens show under «Needs attention». A screen you don\'t recognise can be removed.'], scr_del:['הסרה','Remove'], scr_deleted:['המסך הוסר. אם זה אחד ממסכי בית הכנסת, הוא יחזור בדיווח הבא שלו.','Screen removed. If it\'s one of the shul\'s screens, it comes back at its next report.'], scr_none:['עוד לא דיווח אף מסך. מסך מדווח מאז שהוא רץ בגרסה 5.','No screen has reported in yet. A screen reports once it runs version 5.'],
   scr_name:['שם המסך','Screen name'], scr_name_ph:['למשל: אולם ראשי','e.g. Main hall'], scr_on:['מחובר · דיווח לפני {m} דק׳','Online · reported {m} min ago'], scr_off:['לא דיווח מאז {w}','Not seen since {w}'], scr_ver:['גרסה {v}','version {v}'], scr_old:['יתעדכן לבד בשעה הקרובה','will update itself within the hour'],
   ov_scr_off:['מסך שלא מדווח','A screen isn\'t reporting in'],
   ov_attn:['מה דורש תשומת לב','Needs attention'], ov_attn_none:['אין כרגע שום דבר שמחכה לך.','Nothing is waiting for you right now.'], ov_go:['לטיפול','Open'], ov_urgent_on:['הודעה דחופה מוצגת עכשיו באתר ובמסך','An urgent banner is showing on the site and screen'],
@@ -637,12 +637,12 @@ function overview(){
   if(FB.pending.length)attn.push(['hot',t('ov_pending')+': '+FB.pending.length,'pending']);
   if(D.urgent.on&&!(D.urgent.until&&iso>D.urgent.until))attn.push(['warn',t('ov_urgent_on'),'urgent']);
   if(exp)attn.push(['',t('ov_expiring')+': '+exp,'notices']);
-  var scrOff=(FB.screens||[]).filter(function(x){var a=x.at&&x.at.getTime();return a&&Date.now()-a>30*60e3&&Date.now()-a<7*864e5;}).length;if(scrOff)attn.push(['warn',t('ov_scr_off')+(scrOff>1?': '+scrOff:''),'#scr']);
+  var scrOff=(FB.screens||[]).filter(function(x){var a=x.at&&x.at.getTime();return x.name&&a&&Date.now()-a>30*60e3&&Date.now()-a<7*864e5;}).length;   /* named screens only: the shul's own */if(scrOff)attn.push(['warn',t('ov_scr_off')+(scrOff>1?': '+scrOff:''),'#scr']);
   var wkErr=(FB.errors||[]).filter(function(x){return x.at&&x.at.getTime()>=Date.now()-7*864e5;}).length;if(wkErr)attn.push(['warn',t('ov_errs')+': '+wkErr,'']);
   var attnHtml='<div class="panel attn"><h3>'+esc(t('ov_attn'))+'</h3>'+(attn.length?'<ul class="attn-l">'+attn.map(function(a){return '<li class="'+a[0]+'"><span>'+esc(a[1])+'</span>'+(a[2]&&a[2].charAt(0)!=='#'?'<button class="btn sm" data-act="tab" data-tab="'+a[2]+'">'+esc(t('ov_go'))+'</button>':'<a class="btn sm" href="'+(a[2]&&a[2].charAt(0)==='#'?a[2]:'#errs')+'">'+esc(t('ov_go'))+'</a>')+'</li>';}).join('')+'</ul>':'<p class="muted">'+esc(t('ov_attn_none'))+'</p>')+'</div>';
   return mgTitle('overview',t('m_lead'))+attnHtml+
     '<div class="stat"><div><b class="tn">'+slides+'</b><span>'+esc(t('ov_slides_now'))+'</span></div><div><b class="tn">'+act+'</b><span>'+esc(t('ov_notices'))+'</span></div><div><b class="tn">'+exp+'</b><span>'+esc(t('ov_expiring'))+'</span></div></div>'+
-    '<div class="panel"><h3>'+esc(t('ov_quick'))+'</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="quick" data-col="notices">+ '+esc(t('add_notice'))+'</button><button class="btn" data-act="quick" data-col="sponsors">+ '+esc(t('add_sponsor'))+'</button><button class="btn" data-act="quick" data-col="mazal">+ '+esc(t('add_mazal'))+'</button><button class="btn" data-act="quick" data-col="simchas">+ '+esc(t('add_simcha'))+'</button><button class="btn" data-act="quick" data-col="times" data-group="shiur">+ '+esc(t('add_shiur'))+'</button><button class="btn" data-act="tab" data-tab="urgent">'+esc(t('tab_urgent'))+'</button><button class="btn" data-act="clean">'+esc(t('ov_clean'))+'</button><button class="btn" data-act="print">'+esc(t('pr_btn'))+'</button><button class="btn" data-act="wa" aria-expanded="'+(!!ui.waOpen)+'">'+esc(t('wa_btn'))+'</button></div></div>'+(ui.waOpen?waPanel(D):'')+scrPanel()+
+    '<div class="panel"><h3>'+esc(t('ov_quick'))+'</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="quick" data-col="notices">+ '+esc(t('add_notice'))+'</button><button class="btn" data-act="quick" data-col="sponsors">+ '+esc(t('add_sponsor'))+'</button><button class="btn" data-act="quick" data-col="mazal">+ '+esc(t('add_mazal'))+'</button><button class="btn" data-act="quick" data-col="simchas">+ '+esc(t('add_simcha'))+'</button><button class="btn" data-act="quick" data-col="times" data-group="shiur">+ '+esc(t('add_shiur'))+'</button><button class="btn" data-act="tab" data-tab="urgent">'+esc(t('tab_urgent'))+'</button><button class="btn" data-act="clean">'+esc(t('ov_clean'))+'</button><button class="btn" data-act="print">'+esc(t('pr_btn'))+'</button><button class="btn" data-act="wa" aria-expanded="'+(!!ui.waOpen)+'">'+esc(t('wa_btn'))+'</button></div></div>'+(ui.waOpen?waPanel(state):'')+scrPanel()+
     '<div class="panel"><h3>'+esc(t('ov_setup'))+'</h3><p style="margin-bottom:10px">'+esc(t('screen_hint'))+'</p>'+(url?copyRow(screenUrl(D)):'<p class="muted small">'+esc(t('ov_link_missing'))+'</p>')+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn" href="'+esc(BASE+'#display')+'" target="_blank" rel="noopener">'+esc(t('open_screen'))+'</a><button class="btn" data-act="preview">'+esc(t('preview_edits'))+'</button></div></div>'+errPanel()+metaPanel();
 }
 /* v5 (owner, 1 Dec): this week's message for the shul's WhatsApp, built from what the website shows (nothing else), in Hebrew or English.
@@ -681,14 +681,20 @@ function waPanel(S){var lg=ui.waLang||(lang==='en'?'en':'he'),txt=waText(S,lg);
 /* v5 (owner, 1 Dec): each screen reports in every 15 minutes (a random id kept on the device, and the version it runs); the overview shows when each was last seen */
 var SCR_KEY='shul-screen-id';
 function screenId(){var id='';try{id=localStorage.getItem(SCR_KEY)||'';if(!/^[A-Za-z0-9]{20}$/.test(id)){id=FB.db.collection('screens').doc().id;localStorage.setItem(SCR_KEY,id);if(localStorage.getItem(SCR_KEY)!==id)id='';}}catch(e){id='';}return id;}
-function screenPing(){var id=screenId();if(!id)return;var ts=firebase.firestore.FieldValue.serverTimestamp(),b=FB.db.batch();
-  b.set(FB.db.collection('screens').doc(id),{ver:VERSION,at:ts},{merge:true});b.set(FB.db.collection('meta').doc('scrthrottle'),{last:ts});
-  b.commit().catch(function(){ui.scrAt=Date.now()-14*60e3;});}   /* busy or too soon: try again in a minute */
+function screenPing(){var id=screenId();if(!id)return;var ts=firebase.firestore.FieldValue.serverTimestamp(),b=FB.db.batch(),OK=SCR_KEY+'-ok',known=false;
+  try{known=localStorage.getItem(OK)===id;}catch(e){}
+  var st={last:ts,id:id};if(!known)st.lastNew=ts;   /* a screen's first check-in also moves the new-screen stamp */
+  b.set(FB.db.collection('screens').doc(id),{ver:VERSION,at:ts},{merge:true});b.set(FB.db.collection('meta').doc('scrthrottle'),st,{merge:true});
+  b.commit().then(function(){try{localStorage.setItem(OK,id);}catch(e){}},function(){
+    ui.scrAt=Date.now()-14*60e3;   /* busy or too soon: try again in a minute, */
+    try{if(known)localStorage.removeItem(OK);else localStorage.setItem(OK,id);}catch(e){}   /* guessing the other way next time (the screen may have been removed, or be there already) */
+  });}
 function scrPanel(){var now=Date.now(),list=(FB.screens||[]).filter(function(x){return x.at&&now-x.at.getTime()<30*864e5;});
   return '<div class="panel" id="scr"><h3>'+esc(t('scr_title'))+'</h3><p class="muted small" style="margin-bottom:10px">'+esc(t('scr_lead'))+'</p>'+
     (list.length?'<ul class="scr-l">'+list.map(function(x){var m=Math.max(0,Math.round((now-x.at.getTime())/60e3)),on=m<=30;
       return '<li class="'+(on?'on':'off')+'"><span class="dot" aria-hidden="true"></span><input type="text" data-scrname="'+esc(x.id)+'" value="'+esc(x.name||'')+'" maxlength="40" placeholder="'+esc(t('scr_name_ph'))+'" aria-label="'+esc(t('scr_name'))+'">'+
-        '<span class="small">'+esc(on?t('scr_on',{m:m}):t('scr_off',{w:fmtWhen(x.at)}))+' · '+esc(t('scr_ver',{v:x.ver||'?'}))+(x.ver&&x.ver!==VERSION?' ('+esc(t('scr_old'))+')':'')+'</span></li>';}).join('')+'</ul>':'<p class="muted">'+esc(t('scr_none'))+'</p>')+'</div>';}
+        '<span class="small">'+esc(on?t('scr_on',{m:m}):t('scr_off',{w:fmtWhen(x.at)}))+' · '+esc(t('scr_ver',{v:x.ver||'?'}))+(x.ver&&x.ver!==VERSION?' ('+esc(t('scr_old'))+')':'')+'</span>'+
+        '<button class="btn sm" data-act="scrdel" data-id="'+esc(x.id)+'" aria-label="'+esc(t('scr_del')+': '+(x.name||t('scr_name_ph')))+'">'+esc(t('scr_del'))+'</button></li>';}).join('')+'</ul>':'<p class="muted">'+esc(t('scr_none'))+'</p>')+'</div>';}
 /* v4.5 (owner, 30 Nov): the problems the website, the screen and the admin page noted in the last 30 days (see logError) */
 function errPanel(){
   var since=Date.now()-30*864e5,list=(FB.errors||[]).filter(function(x){return !x.at||x.at.getTime()>=since;});
@@ -995,7 +1001,7 @@ function rejBox(x){var v=(ui.rejText||{})[x.id]||'';
     '<div class="ed-actions" style="justify-content:flex-start"><button class="btn sm danger" data-pact="reject-go" data-id="'+esc(x.id)+'">'+esc(t('pend_reject'))+'</button><button class="btn sm" data-pact="reject-cancel" data-id="'+esc(x.id)+'">'+esc(t('pend_rej_cancel'))+'</button></div></div>';}
 function contactLine(id){var c=FB.contacts[id];if(!c)return '';
   return '<div class="contact"><p class="muted small">'+esc(t('ct_from'))+': <b>'+esc(c.name||'')+'</b>'+(c.phone?' · <a href="tel:'+esc(String(c.phone).replace(/[^\d+]/g,''))+'" dir="ltr">'+esc(c.phone)+'</a>':'')+(c.email?' · <span dir="ltr">'+esc(c.email)+'</span>':'')+'</p>'+
-    (c.email?'<label class="f toggle"><input type="checkbox" data-remind="'+esc(id)+'"'+(c.remind?' checked':'')+'><span style="color:var(--ink);font-weight:500;font-size:.92rem">'+esc(t('ct_remind'))+'</span></label>':'')+'</div>';}
+    (c.email&&c.asked?'<label class="f toggle"><input type="checkbox" data-remind="'+esc(id)+'"'+(c.remind?' checked':'')+'><span style="color:var(--ink);font-weight:500;font-size:.92rem">'+esc(t('ct_remind'))+'</span></label>':'')+'</div>';}
 function rcNote(lg){var T2=function(k){return t(k,null,lg);};return esc(T2('rc_a'))+' <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">'+esc(T2('rc_priv'))+'</a> '+esc(T2('rc_and'))+(T2('rc_and')==='ו'?'':' ')+'<a href="https://policies.google.com/terms" target="_blank" rel="noopener">'+esc(T2('rc_terms'))+'</a>'+esc(T2('rc_end'));}
 function whoIs(by){if(!by)return '';if(by.indexOf('@')>0)return by;if(FB.user&&by===FB.user.uid)return FB.email;var l=FB.log.filter(function(x){return x.uid===by;})[0];return l?l.by:t('another_admin');}
 function pendById(id){return FB.pending.filter(function(x){return x.id===id;})[0];}
@@ -1017,7 +1023,7 @@ function approveSub(x){
    written in the same batch that deletes the submission; a rejection carries the admin's reason for the email. */
 function closeSub(x,kind,itemId,reason){
   var del=function(){return FB.db.collection('submissions').doc(x.id).delete();},ts=firebase.firestore.FieldValue.serverTimestamp();
-  var contact=null;if(kind==='published'&&itemId&&x.type==='yahrzeit'){contact={name:x.name,lang:x.lang==='en'?'en':'he',sub:x.id,at:ts};if(x.phone)contact.phone=x.phone;if(x.email)contact.email=x.email;if(x.remind)contact.remind=true;}
+  var contact=null;if(kind==='published'&&itemId&&x.type==='yahrzeit'){contact={name:x.name,lang:x.lang==='en'?'en':'he',sub:x.id,asked:x.remind===true,at:ts};if(x.phone)contact.phone=x.phone;if(x.email)contact.email=x.email;if(x.remind)contact.remind=true;}
   var batch=function(withMail){var b=FB.db.batch();
     if(withMail){var n={email:x.email,lang:x.lang==='en'?'en':'he',type:x.type,kind:kind,at:ts};if(kind==='rejected')n.reason=reason;if(contact&&contact.remind&&contact.email)n.remind=true;b.set(FB.db.collection('notify').doc(x.id),n);}
     if(contact)b.set(FB.db.collection('contacts').doc(itemId),contact);
@@ -1041,8 +1047,8 @@ function logError(what,code){
     var k=what+'|'+code;if(ERR_SEEN[k])return;ERR_SEEN[k]=1;
     var r=route(),adm=r==='manage'||/\/admin\//.test(location.pathname),where=adm?'admin':(r==='display'?'tv':'site'),w=window.innerWidth||0;
     var dev=where==='tv'?'tv':(w<700?'phone':(w<1100?'tablet':'computer')),ts=firebase.firestore.FieldValue.serverTimestamp(),b=FB.db.batch();
-    b.set(FB.db.collection('errors').doc(),{what:what,where:where,code:code,ver:VERSION,dev:dev,at:ts});
-    b.set(FB.db.collection('meta').doc('errthrottle'),{last:ts});
+    var ref=FB.db.collection('errors').doc();b.set(ref,{what:what,where:where,code:code,ver:VERSION,dev:dev,at:ts});
+    b.set(FB.db.collection('meta').doc('errthrottle'),{last:ts,id:ref.id});
     b.commit().catch(function(){});
   }catch(e){}
 }
@@ -1050,8 +1056,8 @@ function submitItem(type,data,name,phone,email,remind){
   if(!FB.db)return Promise.reject({code:'unavailable'});
   var once=function(){var ts=firebase.firestore.FieldValue.serverTimestamp(),b=FB.db.batch();
     var doc={type:type,data:data,name:name,lang:lang,status:'pending',at:ts};if(phone)doc.phone=phone;if(email)doc.email=email;if(remind&&email&&type==='yahrzeit')doc.remind=true;  /* the phone and email are optional: left out when not given; v5: a yahrzeit's sender can ask for a yearly reminder */
-    b.set(FB.db.collection('submissions').doc(),doc);
-    b.set(FB.db.collection('meta').doc('throttle'),{last:ts});return b.commit();};
+    var ref=FB.db.collection('submissions').doc();b.set(ref,doc);
+    b.set(FB.db.collection('meta').doc('throttle'),{last:ts,id:ref.id});return b.commit();};   /* v5: the shared stamp names the one submission written with it */
   return once().catch(function(e){if(!e||e.code!=='permission-denied')throw e;return new Promise(function(r){setTimeout(r,21000);}).then(once);});
 }
 /* Click-jacking guard for actions that change live data (approve, reject, delete all, publish, admin changes): a click right after the page
@@ -1115,6 +1121,7 @@ $app.addEventListener('click',function(e){
   if(act==='doclang'){var id=b.dataset.id,lg=b.dataset.lang,box=document.getElementById('doc-'+id);ui.docLang[id]=lg;if(box){[].forEach.call(box.querySelectorAll('[data-doclang]'),function(el){el.hidden=el.dataset.doclang!==lg;});[].forEach.call(box.querySelectorAll('[data-act=doclang]'),function(x){x.setAttribute('aria-pressed',String(x.dataset.lang===lg));});}return;}
   if(act==='print'){printSchedule(state);return;}
   if(act==='wa'){ui.waOpen=!ui.waOpen;refreshPanel();if(ui.waOpen){var w=document.getElementById('wa');if(w)w.scrollIntoView({block:'nearest'});}return;}
+  if(act==='scrdel'){var sid=b.dataset.id;if(/^[A-Za-z0-9]{20}$/.test(sid||''))FB.db.collection('screens').doc(sid).delete().then(function(){toast(t('scr_deleted'));},function(err){toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;}
   if(act==='walang'){ui.waLang=b.dataset.lg==='en'?'en':'he';refreshPanel();return;}
   if(act==='go'){var s=document.getElementById(b.dataset.to);if(s)s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return;}
   if(act==='nav'){ui.previewDraft=false;if(b.dataset.to){location.hash=b.dataset.to;}else{history.replaceState(null,'',location.pathname+location.search);render();window.scrollTo(0,0);}return;}
@@ -1197,7 +1204,8 @@ setInterval(function(){
     var S=screenState();
     if(P.hh===3&&P.mm===30&&P.ss<2&&!ui.previewDraft&&navigator.onLine!==false&&!isShabbatNow(S.shul)){location.reload();return;}
     if(P.mm===7&&ui.relHour!==P.hh){ui.relHour=P.hh;checkRelease(S);}
-    if(FB.db&&!ui.previewDraft&&(!ui.scrAt||Date.now()-ui.scrAt>=15*60e3)){ui.scrAt=Date.now();screenPing();}
+    if(!ui.scrAt)ui.scrAt=Date.now()-14*60e3;   /* the first check-in a minute after loading, once sign-in is known */
+    if(FB.db&&!ui.previewDraft&&!FB.user&&Date.now()-ui.scrAt>=15*60e3){ui.scrAt=Date.now();screenPing();}   /* an admin opening the screen view isn't a screen */
     if(!clockOk()!==!!document.querySelector('.tv-clockbad,.tv3.bad')){render();return;}
     var still=S.display.shabbatMode==='still'&&isShabbatNow(S.shul);
     if(still!==ui.stillFlag){render();return;}
@@ -1269,7 +1277,7 @@ function watchAdminData(){
     if(route()==='manage'&&ui.tab==='users')refreshPanel();},function(e){if(e&&e.code==='permission-denied'&&OWNERS.indexOf(FB.email)<0){FB.role='';rerenderAuth();}}));
   FB.subs.push(FB.db.collection('log').orderBy('at','desc').limit(8).onSnapshot(function(q){FB.log=q.docs.map(function(d){var x=d.data();return {by:x.by,uid:x.uid||'',at:x.at&&x.at.toDate?x.at.toDate():null,count:x.count,sections:x.sections};});
     if(route()==='manage'&&ui.tab==='overview')refreshPanel();},function(){}));
-  FB.subs.push(FB.db.collection('screens').onSnapshot(function(q){FB.screens=q.docs.map(function(d){var x=d.data();return {id:d.id,name:x.name||'',ver:x.ver||'',at:x.at&&x.at.toDate?x.at.toDate():null};}).sort(function(a,b){return (a.name||'~')<(b.name||'~')?-1:1;});
+  FB.subs.push(FB.db.collection('screens').orderBy('at','desc').limit(50).onSnapshot(function(q){FB.screens=q.docs.map(function(d){var x=d.data();return {id:d.id,name:x.name||'',ver:x.ver||'',at:x.at&&x.at.toDate?x.at.toDate():null};}).sort(function(a,b){return (a.name||'~')<(b.name||'~')?-1:1;});
     if(route()==='manage'&&ui.tab==='overview'&&!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.scrname))refreshPanel();},function(){}));
   FB.db.collection('screens').where('at','<',new Date(Date.now()-30*864e5)).limit(50).get().then(function(q){if(q.empty)return;var bt=FB.db.batch();q.docs.forEach(function(d){bt.delete(d.ref);});return bt.commit();}).catch(function(){});
   FB.subs.push(FB.db.collection('contacts').onSnapshot(function(q){var m={};q.docs.forEach(function(d){m[d.id]=d.data();});FB.contacts=m;if(route()==='manage'&&ui.tab==='community')refreshPanel();},function(){}));
