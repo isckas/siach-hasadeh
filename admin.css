@@ -165,14 +165,29 @@ html.mg-mode .gbtn{min-height:48px;padding:0 20px;background:var(--n1);border-co
 /* Sponsors: the Kiddush invitation, one row per coming Shabbat (Automatic / Show / Don't show). */
 html.mg-mode .panel.kd{margin-bottom:14px}
 html.mg-mode .kd-list{display:grid;margin-top:8px}
-html.mg-mode .kd-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--edge2)}
-html.mg-mode .kd-row:first-child{border-top:0}
+/* v5.1: each Shabbat with its sponsors (the gold bar of the TV's sponsor cards) and "Sponsor this Shabbat" */
+html.mg-mode .kd-row{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--edge)}
+html.mg-mode .kd-row:first-child{border-top:0;padding-top:6px}
+html.mg-mode .kd-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 html.mg-mode .kd-d{display:flex;flex-direction:column;min-width:0}
 html.mg-mode .kd-d b{font-weight:700}
 html.mg-mode .kd-d small{color:var(--mute);font-size:13px}
-html.mg-mode .kd-row select{flex:0 0 auto;min-width:12.5em;background:var(--field);border:1px solid rgba(27,37,70,.2);border-radius:10px;min-height:44px;font-size:16px;color:var(--ink);padding:0 10px;font-family:inherit}
+html.mg-mode .kd-inv{flex:0 0 17.5em;display:flex;flex-direction:column;gap:3px}
+html.mg-mode .kd-inv>span{font-size:12px;font-weight:700;color:var(--mute)}
+html.mg-mode .kd-row select{width:100%;min-width:0;background:var(--field);border:1px solid rgba(27,37,70,.2);border-radius:10px;min-height:44px;font-size:16px;color:var(--ink);padding:0 10px;font-family:inherit}
 html.mg-mode .kd-row select:focus{border-color:var(--link);outline:2px solid rgba(43,75,169,.25);outline-offset:0}
-@media (max-width:520px){html.mg-mode .kd-row{flex-wrap:wrap;gap:6px}html.mg-mode .kd-row select{width:100%}}
+html.mg-mode .kd-sp{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+html.mg-mode .kd-sp li{display:flex;align-items:center;gap:14px;background:var(--field);border:1px solid var(--edge2);border-inline-start:3px solid var(--sun);border-radius:8px;padding:8px 10px;padding-inline-start:14px}
+html.mg-mode .kd-sp li.off{opacity:.6}
+html.mg-mode .kd-sp .k{flex:0 0 auto;min-width:7.5em;font-size:13px;font-weight:800;color:#7A4A00}
+html.mg-mode .kd-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+html.mg-mode .kd-who b{font-weight:700;overflow-wrap:anywhere}
+html.mg-mode .kd-who span{font-size:14px;color:var(--mute);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.mg-mode .kd-who em{font-style:normal;font-size:12px;font-weight:700;color:var(--mute)}
+html.mg-mode .kd-sp .btn{flex:0 0 auto}
+html.mg-mode .kd-add{justify-self:start}
+@media (max-width:520px){html.mg-mode .kd-top{flex-wrap:wrap;gap:6px}html.mg-mode .kd-inv{flex:1 1 100%}html.mg-mode .kd-row select{width:100%}
+  html.mg-mode .kd-sp li{flex-wrap:wrap;gap:4px 10px}html.mg-mode .kd-sp .k{min-width:0;flex:1 1 100%}}
 /* Team: the welcome message for a new admin, ready to send from the owner's own email or WhatsApp */
 html.mg-mode .panel.wl{margin-bottom:14px;border-color:rgba(43,75,169,.35)}
 html.mg-mode .wl-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}

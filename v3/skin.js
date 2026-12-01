@@ -691,7 +691,7 @@ function stillBoard(S,c){
 /* ---- fitting and scaling ---- */
 function scaleTv(){var c=document.getElementById('tv3-c');if(!c)return;var k=Math.min(window.innerWidth/1920,window.innerHeight/1080);c.style.transform='translate(-50%,-50%) scale('+k.toFixed(4)+')';}
 function fitBox(el,prop,min){
-  if(!el)return;var boxes=[el].concat([].slice.call(el.querySelectorAll('.fc,.cards>div')));
+  if(!el)return;var boxes=[el].concat([].slice.call(el.querySelectorAll('.fc,.cards>div,.spc')));   /* v5.1: each sponsor card too, so a long message shrinks the slide instead of spilling */
   var over=function(){for(var i=0;i<boxes.length;i++){if(boxes[i].scrollHeight>boxes[i].clientHeight+2||boxes[i].scrollWidth>boxes[i].clientWidth+2)return true;}return false;};
   var f=1;el.style.setProperty(prop,'1');while(f>min&&over()){f-=.03;el.style.setProperty(prop,f.toFixed(2));}
 }

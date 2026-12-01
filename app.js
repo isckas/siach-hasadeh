@@ -6,7 +6,7 @@ if(location.protocol==='http:'&&/(^|\.)siachhasadeh\.org$/.test(location.hostnam
 var TZ='Asia/Jerusalem';
 var H=window.hebcal||null;
 var BASE=window.SHUL_BASE||'';  /* path back to the site root when a second design lives in a subfolder (v2/) */
-var VERSION='5.0.0'; /* the release number; each release also gets a stable-vN branch in git and a line in LEARNINGS.md */
+var VERSION='5.1.0'; /* the release number; each release also gets a stable-vN branch in git and a line in LEARNINGS.md */
 var SKIN=window.SHUL_SKIN||null; /* a second design can draw the website and TV board itself */
 var $app=document.getElementById('app');
 var SEED=null;                 /* starting content shipped with the site (seed/state.json) */
@@ -68,7 +68,8 @@ var L={
   pr_btn:['הדפסת לוח הזמנים','Print the schedule'], pr_title:['לוח זמנים לשבת {p}','Schedule for Shabbat {p}'], pr_title0:['לוח זמנים לשבת','Shabbat schedule'], pr_week:['תפילות בימי החול, {a}–{b}','Weekday prayers, {a}–{b}'],
   pr_events:['השבוע בקהילה','This week in the community'], pr_printed:['הודפס {d}','Printed {d}'], pr_fail:['לא הצלחנו להכין את הדף להדפסה. נסו שוב.','The schedule could not be prepared for printing. Try again.'],
   pend_nophone:['לא נמסר טלפון','No phone given'],
-  kd_title:['הזמנה להקדשת קידוש באתר','Kiddush invitation on the website'], kd_hint:['ההזמנה מופיעה באתר רק כל עוד הקידוש לא הוקדש. כברירת מחדל היא מופיעה בשבת מברכים; כאן אפשר להוסיף שבת או להוריד אותה.','The invitation shows on the website only while the Kiddush is not yet sponsored. By default it appears on Shabbat Mevarchim; here you can add a Shabbat or take one off.'],
+  kd_title:['השבתות הקרובות','Upcoming Shabbatot'], kd_hint:['מי הקדיש כל שבת, והאם האתר מזמין להקדיש את הקידוש. ההקדשות מופיעות במסך ובאתר בשבוע של אותה שבת. ההזמנה לקידוש מופיעה רק כל עוד הקידוש לא הוקדש, וכברירת מחדל בשבת מברכים.','Who sponsored each Shabbat, and whether the website invites people to sponsor the Kiddush. Sponsors show on the screen and the website during that Shabbat\'s week. The Kiddush invitation shows only while the Kiddush isn\'t sponsored, and by default on Shabbat Mevarchim.'],
+  kd_inv:['הזמנה לקידוש באתר','Kiddush invitation'], kd_add:['הוספת הקדשה לשבת זו','Sponsor this Shabbat'], kd_edit:['עריכה','Edit'], kd_auto_spon:['אוטומטי: לא מוצגת (הוקדש)','Automatic: not shown (sponsored)'],
   kd_auto_yes:['אוטומטי: מוצגת','Automatic: shown'], kd_auto_no:['אוטומטי: לא מוצגת','Automatic: not shown'], kd_yes:['להציג את ההזמנה','Show the invitation'], kd_no:['לא להציג','Don\'t show'], kd_mev:['שבת מברכים','Shabbat Mevarchim'], kd_sponsored:['הקידוש הוקדש','Kiddush sponsored'], f_nameHe:['שם (עברית)','Name (Hebrew)'], f_nameEn:['שם (אנגלית)','Name (English)'], f_group:['סוג','Type'], f_days:['ימים','Days'], f_mode:['שעה','Time'], f_time:['שעה קבועה','Fixed time'], f_base:['ביחס ל','Relative to'], f_offset:['דקות (+ אחרי / − לפני)','Minutes (+ after / − before)'], f_round:['עיגול','Rounding'], f_teacherHe:['מוסר השיעור (עברית)','Teacher (Hebrew)'], f_teacherEn:['מוסר השיעור (אנגלית)','Teacher (English)'], f_noteHe:['הערה (עברית)','Note (Hebrew)'], f_noteEn:['הערה (אנגלית)','Note (English)'], f_hidden:['להסתיר זמנית','Hide for now'],
   g_weekday:['תפילה — ימי חול','Tefillah — weekday'], g_shabbat:['תפילה — שבת','Tefillah — Shabbat'], g_shiur:['שיעור','Shiur'],
   md_fixed:['שעה קבועה','Fixed time'], md_rel:['לפי זמן היום','Tied to a zman'],
@@ -602,12 +603,16 @@ function saveBar(){
 function sbSig(n,dirty){return [n,dirty?1:0,ui.publishing?1:0,okLang(lang)].join('-');}
 /* Only redraw the bar when what it says changes: redrawing it on every keystroke or blur would swallow a click on its buttons. */
 function updateBar(){var b=document.getElementById('savebar');if(!b)return;var n=changeCount();if(b.dataset.sig===sbSig(n,n>0||!FB.hasDoc))return;b.outerHTML=saveBar();}
-/* The next Shabbatot, each with Automatic / Show / Don't show for the website's Kiddush invitation. */
+/* The next Shabbatot (v5.1, owner 1 Dec): each with its sponsors (Edit opens the sponsor below), "Sponsor this Shabbat" (a new sponsor
+   already set to that Shabbat), and Automatic / Show / Don't show for the website's Kiddush invitation. */
 function kiddushPanel(D){var sat=weekInfo(jp().iso,D.shul).sat,rows='';
   for(var i=0;i<8;i++){var d=isoAdd(sat,7*i),wk=weekInfo(d,D.shul),pt=parshaText(wk),v=(D.kiddush||{})[d]||'',mev=isMevarchim(d,D.shul),fid='f-kiddush-'+d,
-    spon=D.sponsors.some(function(s){return !s.hidden&&s.type==='kiddush'&&overlaps(s,isoAdd(d,-1),d);});
-    rows+='<label class="kd-row" for="'+fid+'"><span class="kd-d"><b>'+esc(pt||t('shabbat'))+'</b><small>'+esc(fmtShort(d))+(mev?' · '+esc(t('kd_mev')):'')+(spon?' · '+esc(t('kd_sponsored')):'')+'</small></span>'+
-      '<select id="'+fid+'" data-col="kiddush" data-id="" data-k="'+d+'"><option value=""'+(v===''?' selected':'')+'>'+esc(t(mev?'kd_auto_yes':'kd_auto_no'))+'</option><option value="yes"'+(v==='yes'?' selected':'')+'>'+esc(t('kd_yes'))+'</option><option value="no"'+(v==='no'?' selected':'')+'>'+esc(t('kd_no'))+'</option></select></label>';}
+    sps=D.sponsors.filter(function(s){return overlaps(s,isoAdd(d,-1),d);}),
+    spon=sps.some(function(s){return !s.hidden&&s.type==='kiddush';});
+    rows+='<div class="kd-row"><div class="kd-top"><span class="kd-d"><b>'+esc(pt||t('shabbat'))+'</b><small>'+esc(fmtShort(d))+(mev?' · '+esc(t('kd_mev')):'')+'</small></span>'+
+      '<label class="kd-inv" for="'+fid+'"><span>'+esc(t('kd_inv'))+'</span><select id="'+fid+'" data-col="kiddush" data-id="" data-k="'+d+'"><option value=""'+(v===''?' selected':'')+'>'+esc(t(spon?'kd_auto_spon':(mev?'kd_auto_yes':'kd_auto_no')))+'</option><option value="yes"'+(v==='yes'?' selected':'')+'>'+esc(t('kd_yes'))+'</option><option value="no"'+(v==='no'?' selected':'')+'>'+esc(t('kd_no'))+'</option></select></label></div>'+
+      (sps.length?'<ul class="kd-sp">'+sps.map(function(x){var by=pick(x,'by'),fr=pick(x,'for');return '<li'+(x.hidden?' class="off"':'')+'><span class="k">'+esc(t('sp_'+(x.type||'general')))+'</span><span class="kd-who">'+(by?'<b>'+esc(by)+'</b>':'')+(fr?'<span>'+esc(fr)+'</span>':'')+(x.hidden?'<em>'+esc(t('st_hidden'))+'</em>':'')+(!by&&!fr?'<span>—</span>':'')+'</span><button type="button" class="btn sm" data-act="spedit" data-id="'+esc(x.id)+'">'+esc(t('kd_edit'))+'</button></li>';}).join('')+'</ul>':'')+
+      '<button type="button" class="btn sm kd-add" data-act="spadd" data-d="'+d+'">+ '+esc(t('kd_add'))+'</button></div>';}
   return '<div class="panel kd"><h3>'+esc(t('kd_title'))+'</h3><p class="muted small">'+esc(t('kd_hint'))+'</p><div class="kd-list">'+rows+'</div></div>';}
 function mgTitle(k,lead){return '<div class="mg-title"><div><h2>'+esc(t('tab_'+k))+'</h2>'+(lead?'<p>'+esc(lead)+'</p>':'')+'</div></div>';}
 function tabBody(){
@@ -732,7 +737,7 @@ var NOTICE_F=[
 ];
 var SPONSOR_F=[
   {k:'type',type:'select',opts:['kiddush','seudah','learning','tefillot','general'].map(function(x){return [x,'sp_'+x];}),full:1},
-  {k:'byHe',type:'text'},{k:'byEn',type:'text'},{k:'forHe',type:'text'},{k:'forEn',type:'text'},
+  {k:'byHe',type:'text'},{k:'byEn',type:'text'},{k:'forHe',type:'textarea'},{k:'forEn',type:'textarea'},   /* v5.1: room for a longer message */
   {k:'start',type:'date'},{k:'end',type:'date'},{k:'hidden',type:'check',full:1}
 ];
 var DOC_F=[{k:'titleHe',type:'text'},{k:'titleEn',type:'text'},{k:'date',type:'date'},{k:'link',type:'text',full:1},{k:'bodyHe',type:'textarea',tall:1},{k:'bodyEn',type:'textarea',tall:1},{k:'hidden',type:'check',full:1}];
@@ -862,8 +867,10 @@ function onField(e){
   if(col==='mazal'&&k==='start'&&/^\d{4}-\d{2}-\d{2}$/.test(v)){obj.end=isoAdd(v,MAZAL_DAYS);var ef=document.getElementById('f-mazal-'+id+'-end');if(ef)ef.value=obj.end;}
   if(id)refreshCard(col,id,el.dataset.re==='1'&&e.type==='change');
   else if(el.dataset.re==='1'&&e.type==='change')refreshPanel();
+  if(col==='sponsors'&&e.type==='change')refreshKd();   /* v5.1: the Shabbat list above shows the sponsor as edited */
   updateBar();
 }
+function refreshKd(){var p=document.querySelector('.panel.kd');if(p&&draft)p.outerHTML=kiddushPanel(draft);}
 /* Compress to a JPEG data URL that fits in one Firestore document (under ~1 MB), as sharp as possible. */
 function encodeImage(file){
   return new Promise(function(res,rej){
@@ -1139,6 +1146,10 @@ $app.addEventListener('click',function(e){
   if(act==='endpreview'){ui.previewDraft=false;location.href=BASE+'admin/#manage'+(ui.previewTab?'/'+ui.previewTab:'');return;}  /* straight to the admin page (a hash change here would drop the preview copy before the admin page could take it back) */
   if(act==='tab'){ui.tab=b.dataset.tab;ui.navOpen=false;render();window.scrollTo(0,0);return;}
   if(act==='mgnav'){ui.navOpen=!ui.navOpen;render();if(ui.navOpen){var f=document.querySelector('.mg-tabs [aria-current="true"]');if(f)f.focus();}return;}
+  if(act==='spadd'||act==='spedit'){   /* v5.1: from a Shabbat in "Upcoming Shabbatot" to its sponsor, opened, with the cursor in "Sponsored by" */
+    var sid=b.dataset.id;if(act==='spadd'){var ns=DEFAULTS.sponsors();ns.id=uid('s');ns.start=b.dataset.d;ns.end=b.dataset.d;draft.sponsors.unshift(ns);sid=ns.id;updateBar();}
+    ui.open[sid]=1;render();var det=document.querySelector('details.ed[data-col="sponsors"][data-id="'+sid+'"]');if(det){det.open=true;det.scrollIntoView({block:'start'});var inp=document.getElementById('f-sponsors-'+sid+'-'+(lang==='en'?'byEn':'byHe'));if(inp)try{inp.focus({preventScroll:true});}catch(e){inp.focus();}}return;
+  }
   if(act==='add'||act==='quick'){var col=b.dataset.col,it=DEFAULTS[col]();it.id=uid(col.charAt(0));if(b.dataset.group){it.group=b.dataset.group;if(it.group==='shiur'){it.days=[0,1,2,3,4];it.nameHe='';it.nameEn='';}}draft[col].unshift(it);ui.open[it.id]=1;if(act==='quick')ui.tab=(col==='mazal'||col==='simchas'?'community':(it.group==='shiur'?'shiurim':col));render();if(act==='quick')window.scrollTo(0,0);return;}
   if(act==='dup'){var c2=b.dataset.col,src=target(c2,b.dataset.id);if(!src)return;var cp=clone(src);cp.id=uid(c2.charAt(0));var arr=draft[c2];arr.splice(arr.indexOf(src)+1,0,cp);ui.open[cp.id]=1;refreshPanel();updateBar();return;}
   if(act==='del'||act==='discard'){
