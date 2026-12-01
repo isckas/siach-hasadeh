@@ -10,6 +10,9 @@ Every piece of feedback from the owner, newest first, with what changed because 
 - Use APIs where they are reachable; don't ask for secret tokens to be pasted into chat for one-off setup.
 - Anything security-related is done right away; features and fixes go out in one tested release.
 
+## 2026-12-01
+- **4.4.1: a security fix found by the independent review of v5** (1 Dec, overnight). The shared 20-second stamp that limits members' sends counted writes, not submissions: one write could carry dozens of submissions under a single stamp (tested: 60 went in at once), and the stamp could be moved on its own to block everyone's sends. Fixed: the stamp names the one submission written with it, and can't move without it; the website writes the stamp that way. Rules and website change together, so they go out back to back. Waiting for the owner's OK to publish the rules (each rules change needs it); v5 carries the same fix for its error log and screens. Lesson: a throttle has to bind to the thing it counts.
+
 ## 2026-11-29
 - **Standing rule: every idea goes onto the upcoming version, and nothing is deployed until its plan is reviewed** (owner, 18:37). Written into CLAUDE.md. It came up while a quick follow-up release was being prepared: the TV community lines (no bullets) and the community box changes were built and tested, and were held back from the push to wait for the v4.4 plan review.
 - **TV community column: lines yes, bullets no** (owner, 18:28, with a photo of the live board): "remove the bullet points and keep the lines in between, to keep the spacing as optimal as possible". On the TV, space for the text comes first; a divider alone is enough there. The website keeps its gold markers. (v4.4)

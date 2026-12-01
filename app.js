@@ -6,7 +6,7 @@ if(location.protocol==='http:'&&/(^|\.)siachhasadeh\.org$/.test(location.hostnam
 var TZ='Asia/Jerusalem';
 var H=window.hebcal||null;
 var BASE=window.SHUL_BASE||'';  /* path back to the site root when a second design lives in a subfolder (v2/) */
-var VERSION='4.4.0'; /* the release number; each release also gets a stable-vN branch in git and a line in LEARNINGS.md */
+var VERSION='4.4.1'; /* the release number; each release also gets a stable-vN branch in git and a line in LEARNINGS.md */
 var SKIN=window.SHUL_SKIN||null; /* a second design can draw the website and TV board itself */
 var $app=document.getElementById('app');
 var SEED=null;                 /* starting content shipped with the site (seed/state.json) */
@@ -881,8 +881,8 @@ function submitItem(type,data,name,phone){
   if(!FB.db)return Promise.reject({code:'unavailable'});
   var once=function(){var ts=firebase.firestore.FieldValue.serverTimestamp(),b=FB.db.batch();
     var doc={type:type,data:data,name:name,lang:lang,status:'pending',at:ts};if(phone)doc.phone=phone;  /* the phone is optional: left out when not given */
-    b.set(FB.db.collection('submissions').doc(),doc);
-    b.set(FB.db.collection('meta').doc('throttle'),{last:ts});return b.commit();};
+    var ref=FB.db.collection('submissions').doc();b.set(ref,doc);
+    b.set(FB.db.collection('meta').doc('throttle'),{last:ts,id:ref.id});return b.commit();};   /* 4.4.1: the shared stamp names the one submission written with it */
   return once().catch(function(e){if(!e||e.code!=='permission-denied')throw e;return new Promise(function(r){setTimeout(r,21000);}).then(once);});
 }
 /* Click-jacking guard for actions that change live data (approve, reject, delete all, publish, admin changes): a click right after the page
