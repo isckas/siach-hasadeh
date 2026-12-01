@@ -214,6 +214,8 @@ service cloud.firestore {
         return request.resource.data.keys().hasOnly(['last','id','lastNew']) && request.resource.data.last == request.time
           && request.resource.data.id is string && request.resource.data.id.matches('^[A-Za-z0-9]{20}$')
           && existsAfter(/databases/$(database)/documents/screens/$(request.resource.data.id))
+          // the named screen checks in in this same write (release review, 1 Dec): the stamp can't be moved on its own to block the TVs
+          && getAfter(/databases/$(database)/documents/screens/$(request.resource.data.id)).data.at == request.time
           && (exists(/databases/$(database)/documents/screens/$(request.resource.data.id))
                 ? request.resource.data.get('lastNew', null) == (resource == null ? null : resource.data.get('lastNew', null))
                 : (request.resource.data.get('lastNew', null) == request.time

@@ -144,6 +144,8 @@ Object.assign(L,{
   pend_approve:['אישור ופרסום','Approve and publish'], pend_edit:['עריכה לפני אישור','Edit first'], pend_reject:['דחייה','Reject'], pend_reject2:['לחצו שוב לדחייה','Click again to reject'],
   pend_rej_label:['הסיבה (נשלחת לשולח באימייל)','Reason (sent to the sender by email)'], pend_rej_ph:['למשל: כבר יש באתר ברכה דומה מאותה משפחה השבוע','e.g. A similar mazal tov from the same family is already up this week'],
   pend_rej_nomail:['לשולח אין אימייל, ולכן לא יישלח דבר.','The sender left no email, so nothing is sent.'], pend_rej_need:['כתבו את הסיבה: היא נשלחת לשולח.','Please write the reason: it goes to the sender.'], pend_rej_cancel:['ביטול','Cancel'],
+  pend_rej_quiet:['מחיקה בלי אימייל (ספאם)','Delete without emailing (spam)'], pend_rej_quiet2:['לחצו שוב למחיקה','Click again to delete'], pend_quiet_done:['נמחק, בלי אימייל','Deleted, no email sent'],
+  pend_remind_note:['מי ששלח ביקש גם תזכורת שנתית לפני היארצייט.','They also asked for a yearly reminder before the yahrzeit.'],
   pend_rejected_mail:['נדחה. השולח יקבל אימייל עם הסיבה בדקות הקרובות.','Rejected. The sender will get an email with the reason in the next few minutes.'], pend_next:['יוצג בלוח {d}','On the board {d}'],
   ct_from:['נשלח על ידי','Sent in by'], ct_fail:['פורסם, אבל לא נשמר מי שלח את היארצייט.','Published, but who sent the yahrzeit wasn\'t saved.'], ct_remind:['תזכורת שנתית באימייל','Remind each year by email'],
   pend_from:['נשלח על ידי','Sent by'], pend_approved:['אושר ופורסם באתר ובמסך','Approved and published'], pend_rejected:['נדחה ונמחק','Rejected and deleted'],
@@ -989,7 +991,7 @@ function pendingTab(){
     var nx=pendNext(x),rj=ui.rejOpen&&ui.rejOpen[x.id];
     return '<div class="panel pend'+(dup?' is-dup':'')+'" id="pend-'+esc(x.id)+'"><div class="pend-h"><span class="pill">'+esc(t('typ_'+x.type))+'</span><span class="muted small">'+esc(fmtWhen(x.at))+'</span></div>'+subLines(x)+(nx?'<p class="pend-next">'+esc(t('pend_next',{d:nx}))+'</p>':'')+
       '<p class="muted small">'+esc(t('pend_from'))+': <b>'+esc(x.name)+'</b>'+(x.phone?' · <a href="tel:'+esc(x.phone.replace(/[^\d+]/g,''))+'" dir="ltr">'+esc(x.phone)+'</a>':' · '+esc(t('pend_nophone')))+(x.email?' · <span dir="ltr">'+esc(x.email)+'</span>':'')+'</p>'+
-      (x.email?'<p class="muted small pend-mail">'+esc(t('pend_mail_note'))+'</p>':'')+(dup?'<p class="pend-dup" role="note">'+esc(dup)+'</p>':'')+
+      (x.email?'<p class="muted small pend-mail">'+esc(t('pend_mail_note'))+(x.remind===true&&x.type==='yahrzeit'?' '+esc(t('pend_remind_note')):'')+'</p>':'')+(dup?'<p class="pend-dup" role="note">'+esc(dup)+'</p>':'')+
       '<div class="ed-actions" style="justify-content:flex-start"><button class="btn primary sm" data-pact="approve" data-id="'+esc(x.id)+'">'+esc(t('pend_approve'))+'</button><button class="btn sm" data-pact="edit" data-id="'+esc(x.id)+'">'+esc(t('pend_edit'))+'</button><button class="btn sm" data-pact="dup" data-id="'+esc(x.id)+'">'+esc(t('pend_dup'))+'</button><button class="btn sm danger" data-pact="reject" data-id="'+esc(x.id)+'"'+(rj?' aria-expanded="true"':'')+'>'+esc(t('pend_reject'))+'</button></div>'+(rj?rejBox(x):'')+'</div>';
   }).join(''):'<p class="empty">'+esc(t('pending_none'))+'</p>');
 }
@@ -998,7 +1000,8 @@ function pendNext(x){if(x.type!=='yahrzeit'&&x.type!=='birthday')return '';var d
 function rejBox(x){var v=(ui.rejText||{})[x.id]||'';
   return '<div class="pend-rej">'+(x.email?'<label class="f" for="rej-'+esc(x.id)+'"><span>'+esc(t('pend_rej_label'))+'</span><textarea id="rej-'+esc(x.id)+'" data-rej="'+esc(x.id)+'" rows="2" maxlength="300" placeholder="'+esc(t('pend_rej_ph'))+'">'+esc(v)+'</textarea></label>':'<p class="muted small">'+esc(t('pend_rej_nomail'))+'</p>')+
     ((ui.rejErr||{})[x.id]?'<p class="err" role="alert">'+esc(t('pend_rej_need'))+'</p>':'')+
-    '<div class="ed-actions" style="justify-content:flex-start"><button class="btn sm danger" data-pact="reject-go" data-id="'+esc(x.id)+'">'+esc(t('pend_reject'))+'</button><button class="btn sm" data-pact="reject-cancel" data-id="'+esc(x.id)+'">'+esc(t('pend_rej_cancel'))+'</button></div></div>';}
+    '<div class="ed-actions" style="justify-content:flex-start"><button class="btn sm danger" data-pact="reject-go" data-id="'+esc(x.id)+'">'+esc(t('pend_reject'))+'</button><button class="btn sm" data-pact="reject-cancel" data-id="'+esc(x.id)+'">'+esc(t('pend_rej_cancel'))+'</button>'+
+    (x.email?'<button class="btn sm danger pend-quiet" data-pact="reject-quiet" data-id="'+esc(x.id)+'">'+esc(t('pend_rej_quiet'))+'</button>':'')+'</div></div>';}   /* release review (1 Dec): spam with a stranger's address can go without emailing them */
 function contactLine(id){var c=FB.contacts[id];if(!c)return '';
   return '<div class="contact"><p class="muted small">'+esc(t('ct_from'))+': <b>'+esc(c.name||'')+'</b>'+(c.phone?' · <a href="tel:'+esc(String(c.phone).replace(/[^\d+]/g,''))+'" dir="ltr">'+esc(c.phone)+'</a>':'')+(c.email?' · <span dir="ltr">'+esc(c.email)+'</span>':'')+'</p>'+
     (c.email&&c.asked?'<label class="f toggle"><input type="checkbox" data-remind="'+esc(id)+'"'+(c.remind?' checked':'')+'><span style="color:var(--ink);font-weight:500;font-size:.92rem">'+esc(t('ct_remind'))+'</span></label>':'')+'</div>';}
@@ -1095,6 +1098,11 @@ $app.addEventListener('click',function(e){
   }
   if(act==='edit'){var cv=subToItem(x);draft[cv.col].unshift(cv.item);ui.open[cv.item.id]=1;ui.fromSub=ui.fromSub||{};ui.fromSub[cv.item.id]={col:cv.col,sub:x.id};ui.tab=SUB_TAB[cv.col]||'community';render();window.scrollTo(0,0);toast(t('pend_moved'));return;}
   if(act==='reject'){ui.rejOpen=ui.rejOpen||{};ui.rejOpen[x.id]=!ui.rejOpen[x.id];refreshPanel();var ta=document.getElementById('rej-'+x.id);if(ta)try{ta.focus();}catch(e2){}return;}
+  if(act==='reject-quiet'){
+    if(ui.armed!==b){if(ui.armed)disarm();ui.armed=b;armNow(b);b.dataset.label=b.textContent;b.textContent=t('pend_rej_quiet2');b.classList.add('armed');b._t=setTimeout(disarm,3500);return;}
+    if(!armedLong(b))return;
+    clearTimeout(b._t);ui.armed=null;b.disabled=true;closeSub(x,null).then(function(){if(ui.rejOpen)delete ui.rejOpen[x.id];if(ui.rejText)delete ui.rejText[x.id];if(ui.rejErr)delete ui.rejErr[x.id];toast(t('pend_quiet_done'));},function(err){b.disabled=false;toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;
+  }
   if(act==='reject-cancel'){if(ui.rejOpen)delete ui.rejOpen[x.id];if(ui.rejErr)delete ui.rejErr[x.id];refreshPanel();return;}
   if(act==='reject-go'){var why=String((ui.rejText||{})[x.id]||'').trim().slice(0,300);ui.rejErr=ui.rejErr||{};
     if(x.email&&!why){ui.rejErr[x.id]=1;refreshPanel();var t2=document.getElementById('rej-'+x.id);if(t2)try{t2.focus();}catch(e3){}return;}

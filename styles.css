@@ -421,6 +421,7 @@ section[id^="sec-"]{scroll-margin-top:88px}
 .pend-rej{display:grid;gap:8px;margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
 .pend-rej textarea{width:100%;min-height:64px}
 .pend-rej .err{margin:0;color:var(--danger,#b3261e);font-weight:700;font-size:14px}
+.pend-rej .pend-quiet{margin-inline-start:auto}   /* release review (1 Dec): set apart from Reject, at the far end of the row */
 .contact{grid-column:1/-1;display:grid;gap:4px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .contact p{margin:0}
 .mg-tabs .count.hot{background:var(--danger);color:#fff;border-radius:999px;padding:0 8px;min-width:22px;text-align:center;font-weight:700}
