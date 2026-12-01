@@ -37,11 +37,17 @@ var STR={
   f3_hdate_yahrzeit:['תאריך הפטירה העברי','Hebrew date of passing'], f3_hdate_birthday:['יום ההולדת העברי','Hebrew birthday'],
   f3_hday:['יום','Day'], f3_hmonth:['חודש','Month'], f3_hyear:['שנה (לא חובה)','Year (optional)'], f3_hyear_ph:['למשל: תשמ״ח','e.g. 5748'],
   f3_greg_q:['יודעים רק את התאריך הלועזי?','Only know the regular date?'], f3_greg:['התאריך הלועזי','Regular date'], f3_after:['אחרי השקיעה','After sunset'], f3_greg_res:['התאריך העברי: {d}','Hebrew date: {d}'],
-  f3_rel:['קרבה (לא חובה)','Relationship (optional)'], f3_rel_ph:['למשל: אבי','e.g. my father'],
+  f3_rel:['קרבה (לא חובה)','Relationship (optional)'], f3_rel_ph:['למשל: אביו של ראובן לוי','e.g. father of Reuven Levi'],
   f3_who_refuah:['שם לרפואה','Name for a refuah'], f3_who_refuah_ph:['למשל: יעקב בן שרה','e.g. Yaakov ben Sarah'], f3_until_opt:['עד תאריך (לא חובה)','Until (optional)'],
   f3_who_birthday:['של מי יום ההולדת','Whose birthday'], f3_who_birthday_ph:['למשל: שירה כהן','e.g. Shira Cohen'],
   f3_name:['השם שלך','Your name'], f3_phone:['הטלפון שלך (לא חובה)','Your phone (optional)'],
   f3_email:['האימייל שלך (לא חובה)','Your email (optional)'], f3_email_hint:['נכתוב לך כשזה יאושר. עותק של ההודעה נשמר בתיבת הדואר של בית הכנסת.','We\'ll email you once it\'s approved. The shul\'s mailbox keeps a copy of that email.'],
+  f3_privacy_yz:['היארצייט יופיע באתר ובמסך בית הכנסת אחרי אישור הגבאים. השם, הטלפון והאימייל שלך לא מוצגים: רק הגבאים רואים אותם. הם נשמרים עם היארצייט, כדי שהגבאים יידעו למי לפנות ויוכלו לשלוח תזכורת אם ביקשת, ונמחקים כשהיארצייט יורד מהרשימה.','The yahrzeit appears on the website and the shul screen once the gabbaim approve it. Your name, phone and email are not shown: only the gabbaim see them. They\'re kept with the yahrzeit, so the gabbaim know whom to contact and can send the reminder if you asked for one, and they\'re deleted when the yahrzeit is taken off the list.'],
+  f3_sh_title:['נושא השיעור','Topic'], f3_sh_title_ph:['למשל: הלכות שבת','e.g. Hilchot Shabbat'], f3_sh_who:['מי מעביר','Who gives it'], f3_sh_who_ph:['למשל: הרב משה כהן','e.g. Rabbi Moshe Cohen'],
+  f3_sh_when:['מתי','When'], f3_sh_weekly:['כל שבוע','Every week'], f3_sh_once:['פעם אחת','Once'], f3_sh_days:['באילו ימים','Which days'], f3_sh_date:['תאריך','Date'], f3_sh_time:['שעה','Time'],
+  f3_sh_where:['מקום ופרטים (לא חובה)','Place and details (optional)'], f3_sh_where_ph:['למשל: בבית המדרש, לנשים','e.g. In the beit midrash, for women'],
+  f3_sh_dnames:[['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],['Sun','Mon','Tue','Wed','Thu','Fri','Sat']],
+  f3_remind:['שלחו לי תזכורת באימייל שבוע לפני היארצייט, בכל שנה','Email me a reminder a week before the yahrzeit, every year'], f3_remind_mail:['כדי לקבל תזכורת, צריך למלא אימייל.','To get the reminder, please add your email.'],
   f3_privacy:['זה יופיע באתר ובמסך בית הכנסת אחרי אישור הגבאים. השם, הטלפון והאימייל שלך לא מוצגים: רק הגבאים רואים אותם, והם נמחקים מהאתר אחרי שהגבאים מטפלים בשליחה.','This appears on the website and the shul screen once the gabbaim approve it. Your name, phone and email are not shown: only the gabbaim see them, and they are deleted from the site once the gabbaim have dealt with it.'],
   f3_submit:['שליחה לאישור','Send for approval'], f3_sending:['שולח…','Sending…'],
   f3_done_t:['תודה, קיבלנו','Thank you, we have it'], f3_done:['זה יופיע באתר ובמסך אחרי שהגבאים יאשרו.','It will appear on the website and the screen once the gabbaim approve it.'], f3_another:['שליחה נוספת','Send another'],
@@ -421,7 +427,7 @@ function dGive(S){
   return (D.drArg==='kiddush'?how:'')+'<p class="fine top pre">'+E(A.pick(d,'lead')||T('donate_lead'))+'</p>'+(blocks||'<p class="empty">'+E(T('no_donate'))+'</p>')+(A.pick(d,'note')?'<p class="fine">'+E(A.pick(d,'note'))+'</p>':'')+(D.drArg==='kiddush'?'':how);
 }
 /* the "send one in" form */
-var SEND_TYPES=['mazal','simcha','birthday','yahrzeit','refuah'];
+var SEND_TYPES=['mazal','simcha','birthday','yahrzeit','refuah','shiur'];   /* v5: members can send in a shiur */
 function hmonthOpts(sel){return '<option value="">—</option>'+A.HMONTHS.map(function(m){return '<option value="'+m[0]+'"'+(String(sel)===m[0]?' selected':'')+'>'+E(rtl()?m[1]:m[2])+'</option>';}).join('');}
 function dayOpts(sel){var o='<option value="">—</option>';for(var i=1;i<=30;i++)o+='<option value="'+i+'"'+(String(sel)===String(i)?' selected':'')+'>'+(rtl()?gem(i):i)+'</option>';return o;}
 function fld(id,label,input,req){return '<label class="f" for="'+id+'"><span>'+E(label)+(req?' <em aria-hidden="true">*</em>':'')+'</span>'+input+'</label>';}
@@ -434,7 +440,15 @@ function hdateFields(kind,v){
     '<details class="greg"'+(D.send.greg?' open':'')+'><summary>'+E(T('f3_greg_q'))+'</summary><div class="row2"><label class="f" for="s-greg"><span>'+E(T('f3_greg'))+'</span>'+inp('s-greg','date',v.greg,'',' max="'+A.jp().iso+'"')+'</label><label class="chk"><input type="checkbox" id="s-after"'+(v.after?' checked':'')+'> '+E(T('f3_after'))+'</label></div><p class="fine" id="s-greg-res" aria-live="polite"></p></details></fieldset>';
 }
 /* After a mazal tov, simcha, birthday, refuah or yahrzeit is sent: one gentle line for the occasion and the payment buttons, each going straight to PayBox or Bit. Easy to skip. */
+/* v5 (owner, 1 Dec): a member suggests a shiur: the topic, who gives it, every week (on which days) or once (on a date), the time, and where */
+function shiurFields(v,today){var once=v['sfreq-once']===true,dn=T('f3_sh_dnames');if(!Array.isArray(dn))dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return fld('s-title',T('f3_sh_title'),inp('s-title','text',v.title,T('f3_sh_title_ph'),' maxlength="160" required'),1)+fld('s-who',T('f3_sh_who'),inp('s-who','text',v.who,T('f3_sh_who_ph'),' maxlength="120" required'),1)+
+    '<fieldset class="f sfreq"><legend>'+E(T('f3_sh_when'))+' <em aria-hidden="true">*</em></legend><div class="dchk"><label class="chk"><input type="radio" name="s-freq" id="s-sfreq-weekly" data-v3="sfreq"'+(once?'':' checked')+'> '+E(T('f3_sh_weekly'))+'</label><label class="chk"><input type="radio" name="s-freq" id="s-sfreq-once" data-v3="sfreq"'+(once?' checked':'')+'> '+E(T('f3_sh_once'))+'</label></div></fieldset>'+
+    (once?fld('s-date',T('f3_sh_date'),inp('s-date','date',v.date,'',' min="'+today+'" required'),1):
+      '<fieldset class="f" id="s-days" tabindex="-1"><legend>'+E(T('f3_sh_days'))+' <em aria-hidden="true">*</em></legend><div class="dchk">'+[0,1,2,3,4,5,6].map(function(i){return '<label class="chk"><input type="checkbox" id="s-day'+i+'"'+(v['day'+i]===true?' checked':'')+'> '+E(dn[i])+'</label>';}).join('')+'</div></fieldset>')+
+    fld('s-time',T('f3_sh_time'),inp('s-time','time',v.time,'',' required'),1)+fld('s-details',T('f3_sh_where'),inp('s-details','text',v.details,T('f3_sh_where_ph'),' maxlength="200"'));}
 function sentGive(S,ty,who){
+  if(ty==='shiur')return '';   /* no donation line after suggesting a shiur */
   var d=S.donate||{},pb=A.safeUrl(d.payboxLink),bit=A.safeUrl(d.bitLink);if(!pb&&!bit)return '';
   var line=ty==='refuah'?T('v4_give_refuah'):ty==='yahrzeit'?(who?T('v4_give_yz_n',{n:who}):T('v4_give_yz')):T('v4_give_simcha');
   return '<div class="sent-give"><p>'+E(line)+'</p><div class="btns">'+(pb?'<a class="btn-sun" href="'+E(pb)+'" target="_blank" rel="noopener">'+E(T('pay_paybox'))+'</a>':'')+(bit?'<a class="btn-sun" href="'+E(bit)+'" target="_blank" rel="noopener">'+E(T('pay_bit'))+'</a>':'')+'</div></div>';
@@ -451,14 +465,15 @@ function dSend(){
   else if(ty==='yahrzeit')f=fld('s-who',T('f3_who_yahrzeit'),inp('s-who','text',v.who,T('f3_who_yahrzeit_ph'),' maxlength="120" required'),1)+hdateFields('yahrzeit',v)+fld('s-rel',T('f3_rel'),inp('s-rel','text',v.rel,T('f3_rel_ph'),' maxlength="80"'));
   else if(ty==='refuah')f=fld('s-who',T('f3_who_refuah'),inp('s-who','text',v.who,T('f3_who_refuah_ph'),' maxlength="120" required'),1)+fld('s-until',T('f3_until_opt'),inp('s-until','date',v.until,'',' min="'+today+'"'));
   else if(ty==='birthday')f=fld('s-who',T('f3_who_birthday'),inp('s-who','text',v.who,T('f3_who_birthday_ph'),' maxlength="120" required'),1)+hdateFields('birthday',v);
+  else if(ty==='shiur')f=shiurFields(v,today);
   return '<form class="send" id="send" novalidate>'+chooser+f+
     '<div class="row2">'+fld('s-name',T('f3_name'),inp('s-name','text',v.name,'',' maxlength="80" autocomplete="name" required'),1)+fld('s-phone',T('f3_phone'),inp('s-phone','tel',v.phone,'',' maxlength="30" autocomplete="tel" dir="ltr"'))+'</div>'+
-    '<div class="f-mail">'+fld('s-email',T('f3_email'),inp('s-email','email',v.email,'',' maxlength="120" autocomplete="email" inputmode="email" dir="ltr" aria-describedby="s-email-h"'))+'<p class="fine" id="s-email-h">'+E(T('f3_email_hint'))+'</p></div>'+
+    '<div class="f-mail">'+fld('s-email',T('f3_email'),inp('s-email','email',v.email,'',' maxlength="120" autocomplete="email" inputmode="email" dir="ltr" aria-describedby="s-email-h"'))+'<p class="fine" id="s-email-h">'+E(T('f3_email_hint'))+'</p>'+(ty==='yahrzeit'?'<label class="chk"><input type="checkbox" id="s-remind"'+(v.remind?' checked':'')+'> '+E(T('f3_remind'))+'</label>':'')+'</div>'+
     '<label class="hp" aria-hidden="true">Website <input id="s-web" name="website" tabindex="-1" autocomplete="off"></label>'+
-    '<p class="note">'+E(T('f3_privacy'))+'</p><p class="fine rc">'+A.rcNote()+'</p>'+(s.err?'<p class="err" role="alert">'+E(T(s.err))+'</p>':'')+
+    '<p class="note">'+E(T(ty==='yahrzeit'?'f3_privacy_yz':'f3_privacy'))+'</p><p class="fine rc">'+A.rcNote()+'</p>'+(s.err?'<p class="err" role="alert">'+E(T(s.err))+'</p>':'')+
     '<button type="submit" class="btn-sun wide"'+(s.busy?' disabled':'')+'>'+E(T(s.busy?'f3_sending':'f3_submit'))+'</button></form>';
 }
-function sendVals(){var f=document.getElementById('send');if(!f)return;var v=D.send.v;[].forEach.call(f.querySelectorAll('input,textarea,select'),function(el){if(!el.id||el.id==='s-web')return;var k=el.id.slice(2);v[k]=el.type==='checkbox'?el.checked:el.value;});}
+function sendVals(){var f=document.getElementById('send');if(!f)return;var v=D.send.v;[].forEach.call(f.querySelectorAll('input,textarea,select'),function(el){if(!el.id||el.id==='s-web')return;var k=el.id.slice(2);v[k]=(el.type==='checkbox'||el.type==='radio')?el.checked:el.value;});}
 function hyearNum(s){s=String(s||'').trim();if(!s)return '';var n;if(/^\d+$/.test(s))n=+s;else{try{n=Hc().gematriyaStrToNum(s.replace(/[״"׳']/g,''));}catch(e){n=0;}}if(n&&n<1000)n+=5000;return n>=5000&&n<6000?String(n):'';}
 function gregToH(){
   var g=document.getElementById('s-greg'),af=document.getElementById('s-after'),out=document.getElementById('s-greg-res'),H=Hc();if(!g||!g.value||!H)return;
@@ -474,8 +489,9 @@ function sentSigs(){var a=[];try{a=JSON.parse(localStorage.getItem(SIGS_KEY)||'[
 function doSend(){
   var s=D.send;sendVals();var v=s.v,ty=s.type,web=document.getElementById('s-web');s.err='';
   if(SEND_TYPES.indexOf(ty)<0)return;   /* nothing chosen yet: there is nothing to send */
-  var need={mazal:['text'],simcha:['title','date'],yahrzeit:['who','hday','hmonth'],refuah:['who'],birthday:['who','hday','hmonth']}[ty].concat(['name']);  /* the phone is optional (29 Nov); a number that is given must look like one */
-  var miss=need.filter(function(k){return !String(v[k]||'').trim();});
+  var shOnce=ty==='shiur'&&v['sfreq-once']===true,shDays=[0,1,2,3,4,5,6].filter(function(i){return v['day'+i]===true;});
+  var need={mazal:['text'],simcha:['title','date'],yahrzeit:['who','hday','hmonth'],refuah:['who'],birthday:['who','hday','hmonth'],shiur:['title','who','time'].concat(shOnce?['date']:[])}[ty].concat(['name']);  /* the phone is optional (29 Nov); a number that is given must look like one */
+  var miss=need.filter(function(k){return !String(v[k]||'').trim();});if(ty==='shiur'&&!shOnce&&!shDays.length)miss.splice(Math.min(2,miss.length),0,'days');   /* a weekly shiur needs at least one day */
   [].forEach.call(document.querySelectorAll('#send [aria-invalid]'),function(el){el.removeAttribute('aria-invalid');});
   miss.forEach(function(k){var el=document.getElementById('s-'+k);if(el)el.setAttribute('aria-invalid','true');});
   s.miss=miss;if(miss.length){s.err='f3_req';return refreshSend(miss[0]);}
@@ -483,10 +499,11 @@ function doSend(){
   if(ph&&(!/^[0-9+() -]{9,30}$/.test(ph)||ph.replace(/\D/g,'').length<9)){s.err='f3_phone_bad';s.miss=['phone'];return refreshSend('phone');}
   var em=String(v.email||'').trim().toLowerCase();   /* the same test the database applies */
   if(em&&(em.length>120||!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(em))){s.err='f3_email_bad';s.miss=['email'];return refreshSend('email');}
+  var remind=ty==='yahrzeit'&&v.remind===true;if(remind&&!em){s.err='f3_remind_mail';s.miss=['email'];return refreshSend('email');}   /* v5: the yearly reminder needs an email */
   /* v4.5 (owner, 30 Nov): no one-minute wait between two different items (the database's own 20-second limit is enough, and sending waits it out);
      and the form checks everything the database checks, so a send is never refused for something the sender typed */
   if(String(v.name||'').trim().length<2){s.err='f3_name_short';s.miss=['name'];return refreshSend('name');}
-  var badD=({mazal:['start','end'],simcha:['date'],refuah:['until']}[ty]||[]).filter(function(k){var x=String(v[k]||'').trim();return x&&!/^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/.test(x);});
+  var badD=({mazal:['start','end'],simcha:['date'],refuah:['until'],shiur:shOnce?['date']:[]}[ty]||[]).filter(function(k){var x=String(v[k]||'').trim();return x&&!/^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/.test(x);});
   if(badD.length){s.err='f3_date_bad';s.miss=badD;return refreshSend(badD[0]);}
   if(web&&web.value){s.done=true;return refreshSend();}
   if(navigator.onLine===false){s.err='f3_offline';return refreshSend();}
@@ -494,6 +511,7 @@ function doSend(){
   if(ty==='mazal'){data.text=cut(v.text,600);data.start=cut(v.start,10);data.end=cut(v.end,10);}
   else if(ty==='simcha'){data.title=cut(v.title,160);data.date=cut(v.date,10);data.details=cut(v.details,200);}
   else if(ty==='refuah'){data.who=cut(v.who,120);data.until=cut(v.until,10);}
+  else if(ty==='shiur'){data.title=cut(v.title,160);data.who=cut(v.who,120);data.time=cut(v.time,5);data.details=cut(v.details,200);if(shOnce)data.date=cut(v.date,10);else data.days=shDays.join(',');}
   else{data.who=cut(v.who,120);data.hday=cut(v.hday,2);data.hmonth=cut(v.hmonth,3);if(ty==='yahrzeit'){data.hyear=hyearNum(v.hyear);data.rel=cut(v.rel,80);}}
   Object.keys(data).forEach(function(k){if(data[k]==='')delete data[k];});
   /* v4.5 (owner): no duplicates. The same item sent again from this device, or one already on the website, is caught here (the admins also see a flag) */
@@ -502,7 +520,7 @@ function doSend(){
   if(A.liveKeys(A.state,ty).indexOf(key)>=0){s.err='f3_dup_live';return refreshSend();}
   if(!A.canSubmit){s.err='f3_fail';return refreshSend();}
   s.busy=true;refreshSend();
-  A.submit(ty,data,cut(v.name,80),cut(v.phone,30),em).then(function(){try{localStorage.setItem(SIGS_KEY,JSON.stringify(sigs.concat([[sig,Date.now()]]).slice(-30)));}catch(e){}s.busy=false;s.done=true;s.doneMail=!!em;s.doneWho=ty==='yahrzeit'?cut(v.who,120):'';s.v={};refreshSend();},function(e){s.busy=false;s.err=e&&e.code==='permission-denied'?'f3_refused':'f3_fail';if(A.logError)A.logError('send',e&&e.code);refreshSend();});
+  A.submit(ty,data,cut(v.name,80),cut(v.phone,30),em,remind).then(function(){try{localStorage.setItem(SIGS_KEY,JSON.stringify(sigs.concat([[sig,Date.now()]]).slice(-30)));}catch(e){}s.busy=false;s.done=true;s.doneMail=!!em;s.doneWho=ty==='yahrzeit'?cut(v.who,120):'';s.v={};refreshSend();},function(e){s.busy=false;s.err=e&&e.code==='permission-denied'?'f3_refused':'f3_fail';if(A.logError)A.logError('send',e&&e.code);refreshSend();});
 }
 function refreshSend(focusK){var b=document.getElementById('dr-b');if(!b||D.dr!=='send')return;b.innerHTML=dSend();if(D.send.err)(D.send.miss||[]).forEach(function(k){var x=document.getElementById('s-'+k);if(x)x.setAttribute('aria-invalid','true');});else D.send.miss=[];var el=focusK?document.getElementById('s-'+focusK):b.querySelector('.err,.sent h3');if(el){if(!el.hasAttribute('tabindex')&&!/INPUT|SELECT|TEXTAREA/.test(el.tagName))el.setAttribute('tabindex','-1');try{el.focus();}catch(e){}}}
 function openDr(k,arg){if(!DR[k])return false;D.dr=k;D.drArg=arg||'';D.focusDr=true;A.render();return true;}
@@ -765,6 +783,7 @@ document.addEventListener('click',function(e){
   if(act==='fly-x'){closeFly();return;}
   if(act==='go'){var t=document.getElementById(b.getAttribute('data-to'));if(t){t.scrollIntoView({behavior:reduce()?'auto':'smooth',block:'start'});var h=t.querySelector('h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(x){}}}return;}
   if(act==='send'){e.preventDefault();var ty=b.getAttribute('data-type');sendVals();D.send.type=SEND_TYPES.indexOf(ty)>=0?ty:'';D.send.done=false;D.send.err='';if(D.dr==='send'){refreshSend();}else openDr('send');return;}
+  if(act==='sfreq'){sendVals();D.send.v['sfreq-once']=b.id==='s-sfreq-once';refreshSend();var r=document.getElementById(b.id);if(r)try{r.focus();}catch(x){}return;}
   if(act==='stype'){sendVals();D.send.type=b.getAttribute('data-type');D.send.err='';refreshSend();var p=document.querySelector('[data-v3="stype"][aria-pressed="true"]');if(p)try{p.focus();}catch(x){}return;}
   if(act==='send-again'){D.send.done=false;D.send.err='';refreshSend('text');return;}
 });

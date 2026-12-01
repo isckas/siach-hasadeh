@@ -14,7 +14,7 @@ One small static site with three views:
 
 There are no regular user accounts. Sign-in exists only for admins.
 
-* **Owner**: edits content and manages the admin list (Users tab). `isaac.kass@gmail.com` is the built-in owner and can never be locked out.
+* **Owner**: edits content and manages the admin list (Users tab). The built-in owner (the address in `firebase-config.js` and `firestore.rules`) can never be locked out.
 * **Admin**: edits content.
 * Anyone else who signs in with Google sees "This account isn't on the admin list" and can't change anything. This is enforced on the server by `firestore.rules`, not only in the page.
 

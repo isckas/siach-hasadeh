@@ -60,11 +60,13 @@ service cloud.firestore {
         && (!('hyear' in d) || (d.hyear is string && d.hyear.matches('^5[0-9]{3}$')));
     }
     function okData(d) {
-      return d.keys().hasOnly(['text','start','end','date','title','details','who','hday','hmonth','hyear','rel','until'])
+      return d.keys().hasOnly(['text','start','end','date','title','details','who','hday','hmonth','hyear','rel','until','time','days'])
         && (!('text' in d) || str(d.text, 600)) && (!('start' in d) || str(d.start, 10)) && (!('end' in d) || str(d.end, 10))
         && (!('date' in d) || str(d.date, 10)) && (!('title' in d) || str(d.title, 160)) && (!('details' in d) || str(d.details, 200))
         && (!('who' in d) || str(d.who, 120)) && (!('hday' in d) || str(d.hday, 2)) && (!('hmonth' in d) || str(d.hmonth, 3))
-        && (!('hyear' in d) || str(d.hyear, 6)) && (!('rel' in d) || str(d.rel, 80)) && (!('until' in d) || str(d.until, 10));
+        && (!('hyear' in d) || str(d.hyear, 6)) && (!('rel' in d) || str(d.rel, 80)) && (!('until' in d) || str(d.until, 10))
+        && (!('time' in d) || (d.time is string && d.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')))
+        && (!('days' in d) || (d.days is string && d.days.matches('^[0-6](,[0-6]){0,6}$')));
     }
     // v4.5 (owner, 30 Nov): the fields the form requires are required here too, so nothing reaches the gabbaim that can't be published:
     // a yahrzeit or birthday needs the name and its Hebrew day and month; a simcha its title and date; a mazal tov its text; a refuah its name.
@@ -73,13 +75,17 @@ service cloud.firestore {
       return (t == 'mazal' && filled(d, 'text'))
         || (t == 'simcha' && filled(d, 'title') && filled(d, 'date'))
         || (t == 'refuah' && filled(d, 'who'))
-        || ((t == 'yahrzeit' || t == 'birthday') && filled(d, 'who') && filled(d, 'hday') && filled(d, 'hmonth'));
+        || ((t == 'yahrzeit' || t == 'birthday') && filled(d, 'who') && filled(d, 'hday') && filled(d, 'hmonth'))
+        // v5: a shiur needs its topic, who gives it and the time, and either its days (every week) or its date (once), not both
+        || (t == 'shiur' && filled(d, 'title') && filled(d, 'who') && filled(d, 'time') && (filled(d, 'days') != filled(d, 'date')));
     }
     match /submissions/{id} {
       // Only the ids the website makes (20 letters and digits), so an id can't carry characters that mean something else further on.
       allow create: if id.matches('^[A-Za-z0-9]{20}$')
-        && request.resource.data.keys().hasOnly(['type','data','name','phone','email','lang','status','at'])
-        && request.resource.data.type in ['mazal','simcha','yahrzeit','refuah','birthday']
+        && request.resource.data.keys().hasOnly(['type','data','name','phone','email','lang','status','at','remind'])
+        // v5: a yahrzeit's sender who left an email can ask for a yearly reminder
+        && (!('remind' in request.resource.data) || (request.resource.data.remind == true && request.resource.data.type == 'yahrzeit' && 'email' in request.resource.data))
+        && request.resource.data.type in ['mazal','simcha','yahrzeit','refuah','birthday','shiur']
         && request.resource.data.status == 'pending'
         && request.resource.data.at == request.time
         && request.resource.data.lang in ['he','en']
@@ -96,15 +102,43 @@ service cloud.firestore {
     // only for a submission that exists, only to the address and in the language that submission gave, and only while deleting it.
     match /notify/{id} {
       allow create: if isAdmin() && id.matches('^[A-Za-z0-9]{20}$')
-        && request.resource.data.keys().hasOnly(['email','lang','type','kind','at'])
+        && request.resource.data.keys().hasOnly(['email','lang','type','kind','at','reason','remind'])
         && request.resource.data.email is string && request.resource.data.email.size() > 0
-        && request.resource.data.kind in ['published','duplicate']
+        && request.resource.data.kind in ['published','duplicate','rejected']
+        // v5: a rejection carries the admin's reason (it goes into the email); nothing else does
+        && (request.resource.data.kind == 'rejected'
+              ? (request.resource.data.reason is string && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() <= 300)
+              : !('reason' in request.resource.data))
+        // v5: a published yahrzeit's email says a yearly reminder will come, only when the sender asked for one
+        && (!('remind' in request.resource.data)
+              || (request.resource.data.remind == true && request.resource.data.kind == 'published' && request.resource.data.type == 'yahrzeit'
+                  && get(/databases/$(database)/documents/submissions/$(id)).data.get('remind', false) == true))
         && request.resource.data.at == request.time
         && exists(/databases/$(database)/documents/submissions/$(id))
         && !existsAfter(/databases/$(database)/documents/submissions/$(id))
         && get(/databases/$(database)/documents/submissions/$(id)).data.get('email', '') == request.resource.data.email
         && get(/databases/$(database)/documents/submissions/$(id)).data.lang == request.resource.data.lang
         && get(/databases/$(database)/documents/submissions/$(id)).data.type == request.resource.data.type;
+    }
+    // v5 (owner, 1 Dec): a published yahrzeit keeps who sent it, readable by admins only. It can only be written in the same batch
+    // that deletes the yahrzeit submission, copying exactly what the sender gave; afterwards an admin may only switch the reminder on or off.
+    match /contacts/{itemId} {
+      function sub() { return get(/databases/$(database)/documents/submissions/$(request.resource.data.sub)).data; }
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin() && itemId.matches('^[A-Za-z0-9_-]{1,40}$')
+        && request.resource.data.keys().hasOnly(['name','phone','email','remind','lang','sub','at'])
+        && request.resource.data.sub is string && request.resource.data.sub.matches('^[A-Za-z0-9]{20}$')
+        && exists(/databases/$(database)/documents/submissions/$(request.resource.data.sub))
+        && !existsAfter(/databases/$(database)/documents/submissions/$(request.resource.data.sub))
+        && sub().type == 'yahrzeit'
+        && request.resource.data.name == sub().name
+        && request.resource.data.get('phone', '') == sub().get('phone', '')
+        && request.resource.data.get('email', '') == sub().get('email', '')
+        && request.resource.data.get('remind', false) == sub().get('remind', false)
+        && request.resource.data.lang == sub().lang
+        && request.resource.data.at == request.time;
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['remind'])
+        && request.resource.data.remind is bool && (request.resource.data.remind == false || resource.data.get('email', '') != '');
     }
     // One shared stamp: a submission must update it in the same write, and it can move at most once every 20 seconds,
     // so a script can't flood the database or use up the daily write quota that publishing needs.
@@ -133,6 +167,27 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time;
       allow update: if request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time
         && request.time > resource.data.last + duration.value(60, 's');
+    }
+    // v5 (owner, 1 Dec): each screen reports in every 15 minutes with its own random id and the version it runs, so the admins can see one
+    // that is off or offline. A screen may only move its own time and version (at most every 5 minutes); only an admin may name it, read or remove it.
+    function ver(v) { return v is string && v.matches('^[0-9]{1,2}[.][0-9]{1,2}[.][0-9]{1,2}$'); }
+    match /screens/{sid} {
+      allow read, delete: if isAdmin();
+      allow create: if sid.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['ver','at']) && ver(request.resource.data.ver)
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/meta/scrthrottle).data.last == request.time;
+      allow update: if (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ver','at'])
+          && ver(request.resource.data.ver) && request.resource.data.at == request.time
+          && request.time > resource.data.at + duration.value(5, 'm'))
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40);
+    }
+    // The screens' shared stamp: a new screen can appear at most every 30 seconds, site-wide.
+    match /meta/scrthrottle {
+      allow create: if request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time;
+      allow update: if request.resource.data.keys().hasOnly(['last']) && request.resource.data.last == request.time
+        && request.time > resource.data.last + duration.value(30, 's');
     }
     match /log/{id} {
       allow read: if isAdmin();

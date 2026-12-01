@@ -416,6 +416,13 @@ section[id^="sec-"]{scroll-margin-top:88px}
 .pend-dup{margin:0;padding:6px 10px;border-inline-start:3px solid var(--ochre);background:var(--ochre-soft);color:var(--ochre);font-size:14px;font-weight:700;border-radius:4px}
 .pend-mail{margin-top:-4px}
 .pend.is-dup .btn[data-pact=dup]{border-color:var(--ochre);background:var(--ochre-soft);color:var(--ochre)}   /* the likely answer stands out, next to Approve */
+/* v5: when a waiting yahrzeit or birthday will show; Reject opens a box for the reason; a yahrzeit's card shows who sent it */
+.pend-next{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
+.pend-rej{display:grid;gap:8px;margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
+.pend-rej textarea{width:100%;min-height:64px}
+.pend-rej .err{margin:0;color:var(--danger,#b3261e);font-weight:700;font-size:14px}
+.contact{grid-column:1/-1;display:grid;gap:4px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.contact p{margin:0}
 .mg-tabs .count.hot{background:var(--danger);color:#fff;border-radius:999px;padding:0 8px;min-width:22px;text-align:center;font-weight:700}
 
 /* reCAPTCHA (App Check) runs invisibly. Its badge shows on this website; on the TV and the admin page it is hidden and the admin page shows Google's notice instead. */

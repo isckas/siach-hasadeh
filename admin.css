@@ -175,8 +175,17 @@ html.mg-mode .kd-row select:focus{border-color:var(--link);outline:2px solid rgb
 @media (max-width:520px){html.mg-mode .kd-row{flex-wrap:wrap;gap:6px}html.mg-mode .kd-row select{width:100%}}
 /* Team: the welcome message for a new admin, ready to send from the owner's own email or WhatsApp */
 html.mg-mode .panel.wl{margin-bottom:14px;border-color:rgba(43,75,169,.35)}
-html.mg-mode .wl-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html.mg-mode .wl-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
 html.mg-mode .wl-h h3{margin:0;min-width:0;overflow-wrap:anywhere}
 html.mg-mode .wl-msg{margin:10px 0 12px;padding:12px 14px;background:var(--field);border:1px solid var(--edge);border-radius:10px;font-family:inherit;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 html.mg-mode .wl-a{display:flex;flex-wrap:wrap;gap:8px}
+/* v5: the WhatsApp message's language switch, and the screens list (a dot for online or not, the name to edit, when last seen) */
+html.mg-mode .wl .lang button[aria-pressed="true"]{background:var(--n1);color:#fff}
+html.mg-mode .scr-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+html.mg-mode .scr-l li{display:grid;grid-template-columns:auto minmax(0,14em) minmax(0,1fr);align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--edge);border-radius:10px;background:var(--field)}
+html.mg-mode .scr-l .dot{width:10px;height:10px;border-radius:50%;background:#2e7d4f}
+html.mg-mode .scr-l li.off .dot{background:var(--danger,#b3261e)}
+html.mg-mode .scr-l li.off .small{color:var(--danger,#b3261e);font-weight:700}
+html.mg-mode .scr-l input{width:100%;min-height:36px;padding:4px 10px;border:1px solid var(--edge);border-radius:8px;background:var(--paper,#fff);font:inherit}
+@media (max-width:560px){html.mg-mode .scr-l li{grid-template-columns:auto minmax(0,1fr)}html.mg-mode .scr-l li .small{grid-column:1/-1}}
 html.mg-mode .urow .s-side{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}

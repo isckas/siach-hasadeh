@@ -51,7 +51,7 @@ Keep going until it works live; don't stop at "pushed".
 ## Never
 - Type passwords, bank, card or account numbers into any field.
 - Install the Claude GitHub app on the shul's GitHub account.
-- Put a member's name or phone number into site/state. Submissions keep them, readable by admins only, and approval removes them.
+- Put a member's name or phone number into site/state. Submissions keep them, readable by admins only, and approval removes them. The one exception (owner, 1 Dec 2026, from v5): a yahrzeit's sender (name, phone, email and whether they asked for a yearly reminder) is kept with the yahrzeit where only admins can read it, and deleted with the yahrzeit; the send form says so.
 
 ## Calendar notes
 - Israel (il) calendar, Dati Leumi customs: Hallel with a bracha and no Tachanun on Yom HaAtzmaut and Yom Yerushalayim.

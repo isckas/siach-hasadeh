@@ -16,7 +16,7 @@ var draft=clone(state);        /* the board member's unsaved edits */
 var PV_KEY='shul-preview';
 var ui={tab:'overview',open:{},docLang:{},docOpen:{},previewDraft:false,publishing:false,ready:false,baseRev:0,zDate:'',slide:0,slideTimer:null,lastMinute:-1,stillFlag:null,armed:null,busy:{},uploaded:{}};
 /* Firebase: database, Google sign-in, admin role */
-var FB={app:null,db:null,auth:null,user:null,email:'',role:'',checked:false,hasDoc:false,meta:{rev:0,by:'',at:null},admins:[],log:[],subs:[],pending:[],errors:[]};
+var FB={app:null,db:null,auth:null,user:null,email:'',role:'',checked:false,hasDoc:false,meta:{rev:0,by:'',at:null},admins:[],log:[],subs:[],pending:[],errors:[],contacts:{},screens:[]};
 var OWNERS=(window.SHUL_OWNERS||[]).map(function(e){return String(e).toLowerCase();});
 function okLang(v){return v==='en'?'en':'he';}
 var lang=(function(){try{return okLang(localStorage.getItem('shul-lang')||state.shul.defaultLang);}catch(e){return okLang(state.shul.defaultLang);}})();
@@ -116,11 +116,16 @@ Object.assign(L,{
   mg_brand:['ניהול האתר והמסך','Site & screen manager'], mg_sections:['מדורים','Sections'], mg_close:['סגירה','Close'],
   grp_times:['תפילות ושיעורים','Prayers & shiurim'], grp_board:['לוח המודעות','Notice board'], grp_comm:['קהילה','Community'], grp_shul:['בית הכנסת','The shul'], grp_team:['צוות','Team'],
   pub_none:['הכל מפורסם','Everything is published'], preview_short:['תצוגה מקדימה','Preview'], pub_dirty1:['שינוי אחד עוד לא פורסם','1 change not published yet'], pub_dirty:['{n} שינויים עוד לא פורסמו','{n} changes not published yet'],
-  er_title:['תקלות שנרשמו','Problems recorded'], er_lead:['כשמשהו באתר, במסך או בדף הניהול לא עובד, נרשמת כאן שורה קצרה: מה, איפה ומתי. בלי שמות ובלי שום דבר שהוקלד.','When something on the website, the screen or this admin page fails, a short line is noted here: what, where and when. No names and nothing anyone typed.'],
+  er_title:['תקלות שנרשמו','Problems recorded'], er_lead:['כשמשהו באתר, במסך, בדף הניהול או בסקריפט האימייל לא עובד, נרשמת כאן שורה קצרה: מה, איפה ומתי. בלי שמות ובלי שום דבר שהוקלד.','When something on the website, the screen, this admin page or the email script fails, a short line is noted here: what, where and when. No names and nothing anyone typed.'],
   er_none:['לא נרשמו תקלות ב-30 הימים האחרונים.','No problems recorded in the last 30 days.'], er_clear:['ניקוי הרשימה','Clear the list'], er_clear2:['לחצו שוב לניקוי','Click again to clear'], er_cleared:['הרשימה נוקתה','The list was cleared'],
-  er_w_site:['אתר','Website'], er_w_tv:['מסך','Screen'], er_w_admin:['דף הניהול','Admin page'], er_d_phone:['טלפון','phone'], er_d_tablet:['טאבלט','tablet'], er_d_computer:['מחשב','computer'], er_d_tv:['טלוויזיה','TV'],
-  er_send:['שליחת עדכון לקהילה','Sending a community update'], er_publish:['שמירה ופרסום','Save & publish'], er_script:['תקלה בדף','Page error'], er_load:['טעינת התוכן','Loading the content'], er_image:['העלאת תמונה','Image upload'], er_signin:['כניסה','Sign-in'],
+  er_w_site:['אתר','Website'], er_w_tv:['מסך','Screen'], er_w_admin:['דף הניהול','Admin page'], er_w_mail:['סקריפט האימייל','Email script'], er_d_phone:['טלפון','phone'], er_d_tablet:['טאבלט','tablet'], er_d_computer:['מחשב','computer'], er_d_tv:['טלוויזיה','TV'],
+  er_send:['שליחת עדכון לקהילה','Sending a community update'], er_publish:['שמירה ופרסום','Save & publish'], er_script:['תקלה בדף','Page error'], er_load:['טעינת התוכן','Loading the content'], er_image:['העלאת תמונה','Image upload'], er_signin:['כניסה','Sign-in'], er_mail:['שליחת אימייל','Sending an email'], er_backup:['הגיבוי היומי','The daily backup'], er_remind:['תזכורות היארצייט','Yahrzeit reminders'], er_summary:['הסיכום של יום חמישי','The Thursday summary'],
   ov_errs:['תקלות שנרשמו השבוע','Problems recorded this week'],
+  wa_btn:['הודעה לוואטסאפ','WhatsApp message'], wa_title:['ההודעה של השבוע לוואטסאפ','This week\'s WhatsApp message'], wa_lead:['נבנית מהאתר ומכילה רק מה שכבר מופיע בו. מעתיקים ומדביקים בקבוצה של בית הכנסת, או שולחים ישר.','Built from the website, with only what\'s already on it. Copy it and paste it into the shul\'s group, or send it straight.'],
+  wa_prayers:['תפילות בשבת','Shabbat prayers'], wa_comm:['השבוע בקהילה','This week in the community'], wa_notices:['הודעות','Notices'], wa_yz:['יארצייט','Yahrzeit'], wa_bd:['יום הולדת','Birthday'], wa_refuah:['רפואה שלמה','Refuah shleimah'], wa_more:['כל הזמנים והעדכונים','All times and updates'], wa_kid:['קידוש','Kiddush'],
+  scr_title:['מסכים','Screens'], scr_lead:['כל מסך מדווח כל רבע שעה. מסך שלא דיווח יותר מחצי שעה מסומן באדום.','Each screen reports in every 15 minutes. One that hasn\'t for over half an hour is marked in red.'], scr_none:['עוד לא דיווח אף מסך. מסך מדווח מאז שהוא רץ בגרסה 5.','No screen has reported in yet. A screen reports once it runs version 5.'],
+  scr_name:['שם המסך','Screen name'], scr_name_ph:['למשל: אולם ראשי','e.g. Main hall'], scr_on:['מחובר · דיווח לפני {m} דק׳','Online · reported {m} min ago'], scr_off:['לא דיווח מאז {w}','Not seen since {w}'], scr_ver:['גרסה {v}','version {v}'], scr_old:['יתעדכן לבד בשעה הקרובה','will update itself within the hour'],
+  ov_scr_off:['מסך שלא מדווח','A screen isn\'t reporting in'],
   ov_attn:['מה דורש תשומת לב','Needs attention'], ov_attn_none:['אין כרגע שום דבר שמחכה לך.','Nothing is waiting for you right now.'], ov_go:['לטיפול','Open'], ov_urgent_on:['הודעה דחופה מוצגת עכשיו באתר ובמסך','An urgent banner is showing on the site and screen'],
   tab_pending:['ממתינים לאישור','Pending'], tab_memorial:['לוח הזיכרון','Memorial wall'],
   sub_birthdays:['ימי הולדת','Birthdays'], birthdays_hint:['לפי התאריך העברי, ומוצגים מחדש כל שנה בשבוע שלפני יום ההולדת, עד היום עצמו. בכל כרטיס מופיעים התאריכים שבהם יוצג בפעם הבאה.','By the Hebrew date; shown again every year for the week up to and including the birthday. Each card gives the dates it will show next.'],
@@ -137,6 +142,10 @@ Object.assign(L,{
   pend_delall:['מחיקת כל {n} הממתינים','Delete all {n} waiting'], pend_delall2:['לחצו שוב למחיקת הכול','Click again to delete all'], pend_delall_done:['נמחקו {n} שליחות','Deleted {n} items'],
   another_admin:['מנהל אחר','another admin'], framed:['אפשר לפתוח את דף הניהול רק ישירות, לא בתוך אתר אחר.','The admin page only opens directly, not inside another site.'],
   pend_approve:['אישור ופרסום','Approve and publish'], pend_edit:['עריכה לפני אישור','Edit first'], pend_reject:['דחייה','Reject'], pend_reject2:['לחצו שוב לדחייה','Click again to reject'],
+  pend_rej_label:['הסיבה (נשלחת לשולח באימייל)','Reason (sent to the sender by email)'], pend_rej_ph:['למשל: כבר יש באתר ברכה דומה מאותה משפחה השבוע','e.g. A similar mazal tov from the same family is already up this week'],
+  pend_rej_nomail:['לשולח אין אימייל, ולכן לא יישלח דבר.','The sender left no email, so nothing is sent.'], pend_rej_need:['כתבו את הסיבה: היא נשלחת לשולח.','Please write the reason: it goes to the sender.'], pend_rej_cancel:['ביטול','Cancel'],
+  pend_rejected_mail:['נדחה. השולח יקבל אימייל עם הסיבה בדקות הקרובות.','Rejected. The sender will get an email with the reason in the next few minutes.'], pend_next:['יוצג בלוח {d}','On the board {d}'],
+  ct_from:['נשלח על ידי','Sent in by'], ct_fail:['פורסם, אבל לא נשמר מי שלח את היארצייט.','Published, but who sent the yahrzeit wasn\'t saved.'], ct_remind:['תזכורת שנתית באימייל','Remind each year by email'],
   pend_from:['נשלח על ידי','Sent by'], pend_approved:['אושר ופורסם באתר ובמסך','Approved and published'], pend_rejected:['נדחה ונמחק','Rejected and deleted'],
   pend_mail_note:['כשתאשרו, מי ששלח יקבל על כך אימייל.','When you approve, the sender gets an email saying so.'],
   pend_approved_mail:['אושר ופורסם. מי ששלח יקבל אימייל בדקות הקרובות.','Approved and published. The sender will get an email in the next few minutes.'],
@@ -147,12 +156,13 @@ Object.assign(L,{
   pend_duped:['נמחק ככפול','Removed as a duplicate'], pend_duped_mail:['נמחק ככפול. מי ששלח יקבל אימייל שזה כבר אצלנו.','Removed as a duplicate. The sender will get an email saying we already have it.'], pend_duped_nomail:['נמחק ככפול, אבל האימייל למי ששלח לא נשלח.','Removed as a duplicate, but the email to the sender could not be sent.'],
   pend_moved:['הועבר לעריכה. בסיום לוחצים "שמירה ופרסום".','Moved into your edits. Press Save & publish when you are done.'], pend_fail:['הפעולה לא הצליחה ({c})','That didn\'t work ({c})'],
   ov_pending:['ממתינים לאישור','Waiting for approval'],
-  typ_mazal:['מזל טוב','Mazal tov'], typ_simcha:['שמחה','Simcha'], typ_yahrzeit:['יארצייט','Yahrzeit'], typ_refuah:['רפואה שלמה','Refuah shleimah'], typ_birthday:['יום הולדת','Birthday'],
-  pk_text:['נוסח','Message'], pk_start:['מתאריך','From'], pk_end:['עד תאריך','Until'], pk_date:['תאריך','Date'], pk_title:['מה','What'], pk_details:['שעה ומקום','Time and place'], pk_who:['שם','Name'], pk_hdate:['תאריך עברי','Hebrew date'], pk_rel:['קרבה','Relationship'], pk_until:['עד תאריך','Until'],
+  typ_mazal:['מזל טוב','Mazal tov'], typ_simcha:['שמחה','Simcha'], typ_yahrzeit:['יארצייט','Yahrzeit'], typ_refuah:['רפואה שלמה','Refuah shleimah'], typ_birthday:['יום הולדת','Birthday'], typ_shiur:['שיעור','Shiur'],
+  pk_text:['נוסח','Message'], pk_start:['מתאריך','From'], pk_end:['עד תאריך','Until'], pk_date:['תאריך','Date'], pk_title:['מה','What'], pk_details:['שעה ומקום','Time and place'], pk_who:['שם','Name'], pk_hdate:['תאריך עברי','Hebrew date'], pk_rel:['קרבה','Relationship'], pk_time:['שעה','Time'], pk_days:['ימים','Days'], pk_topic:['נושא','Topic'], pk_gives:['מעביר','Given by'], pk_place:['מקום ופרטים','Place and details'], pk_until:['עד תאריך','Until'],
   f_slYz:['שקופית "יארצייט השבוע"','"This week\'s yahrzeits" slide'], f_slMem:['שקופית "לוח הזיכרון"','"Memorial wall" slide'], f_slSp:['שקופית "השבוע בחסות"','"This week\'s sponsors" slide'], f_slHal:['שקופית "הלכה יומית"','"Halacha Yomit" slide'], f_slHol:['מסכי חגים, צומות וספירת העומר','Holiday, fast and Omer screens'], f_themes:['עיצוב חגים שמתחלף לבד (באתר ובמסך, גרסה 3)','Holiday themes that switch on by themselves (website and screen, version 3)'],
   st_perm:['קבוע','Permanent']
 });
 var DOW={he:['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
+var DOW_LONG={he:['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']};
 var HMONTHS=[['7','תשרי','Tishrei'],['8','חשוון','Cheshvan'],['9','כסלו','Kislev'],['10','טבת','Tevet'],['11','שבט','Shevat'],['12','אדר','Adar'],['12L','אדר א׳','Adar I'],['13','אדר ב׳','Adar II'],['1','ניסן','Nisan'],['2','אייר','Iyar'],['3','סיוון','Sivan'],['4','תמוז','Tamuz'],['5','אב','Av'],['6','אלול','Elul']];
 var ZKEYS=['alot','misheyakir','netz','shmaMGA','shma','tfillaMGA','tfilla','chatzot','minchaGedola','minchaKetana','plag','shkia','tzeit'];
 var ZDEADLINE={shmaMGA:1,shma:1,tfillaMGA:1,tfilla:1,chatzot:1,shkia:1};
@@ -627,18 +637,63 @@ function overview(){
   if(FB.pending.length)attn.push(['hot',t('ov_pending')+': '+FB.pending.length,'pending']);
   if(D.urgent.on&&!(D.urgent.until&&iso>D.urgent.until))attn.push(['warn',t('ov_urgent_on'),'urgent']);
   if(exp)attn.push(['',t('ov_expiring')+': '+exp,'notices']);
+  var scrOff=(FB.screens||[]).filter(function(x){var a=x.at&&x.at.getTime();return a&&Date.now()-a>30*60e3&&Date.now()-a<7*864e5;}).length;if(scrOff)attn.push(['warn',t('ov_scr_off')+(scrOff>1?': '+scrOff:''),'#scr']);
   var wkErr=(FB.errors||[]).filter(function(x){return x.at&&x.at.getTime()>=Date.now()-7*864e5;}).length;if(wkErr)attn.push(['warn',t('ov_errs')+': '+wkErr,'']);
-  var attnHtml='<div class="panel attn"><h3>'+esc(t('ov_attn'))+'</h3>'+(attn.length?'<ul class="attn-l">'+attn.map(function(a){return '<li class="'+a[0]+'"><span>'+esc(a[1])+'</span>'+(a[2]?'<button class="btn sm" data-act="tab" data-tab="'+a[2]+'">'+esc(t('ov_go'))+'</button>':'<a class="btn sm" href="#errs">'+esc(t('ov_go'))+'</a>')+'</li>';}).join('')+'</ul>':'<p class="muted">'+esc(t('ov_attn_none'))+'</p>')+'</div>';
+  var attnHtml='<div class="panel attn"><h3>'+esc(t('ov_attn'))+'</h3>'+(attn.length?'<ul class="attn-l">'+attn.map(function(a){return '<li class="'+a[0]+'"><span>'+esc(a[1])+'</span>'+(a[2]&&a[2].charAt(0)!=='#'?'<button class="btn sm" data-act="tab" data-tab="'+a[2]+'">'+esc(t('ov_go'))+'</button>':'<a class="btn sm" href="'+(a[2]&&a[2].charAt(0)==='#'?a[2]:'#errs')+'">'+esc(t('ov_go'))+'</a>')+'</li>';}).join('')+'</ul>':'<p class="muted">'+esc(t('ov_attn_none'))+'</p>')+'</div>';
   return mgTitle('overview',t('m_lead'))+attnHtml+
     '<div class="stat"><div><b class="tn">'+slides+'</b><span>'+esc(t('ov_slides_now'))+'</span></div><div><b class="tn">'+act+'</b><span>'+esc(t('ov_notices'))+'</span></div><div><b class="tn">'+exp+'</b><span>'+esc(t('ov_expiring'))+'</span></div></div>'+
-    '<div class="panel"><h3>'+esc(t('ov_quick'))+'</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="quick" data-col="notices">+ '+esc(t('add_notice'))+'</button><button class="btn" data-act="quick" data-col="sponsors">+ '+esc(t('add_sponsor'))+'</button><button class="btn" data-act="quick" data-col="mazal">+ '+esc(t('add_mazal'))+'</button><button class="btn" data-act="quick" data-col="simchas">+ '+esc(t('add_simcha'))+'</button><button class="btn" data-act="quick" data-col="times" data-group="shiur">+ '+esc(t('add_shiur'))+'</button><button class="btn" data-act="tab" data-tab="urgent">'+esc(t('tab_urgent'))+'</button><button class="btn" data-act="clean">'+esc(t('ov_clean'))+'</button><button class="btn" data-act="print">'+esc(t('pr_btn'))+'</button></div></div>'+
+    '<div class="panel"><h3>'+esc(t('ov_quick'))+'</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="quick" data-col="notices">+ '+esc(t('add_notice'))+'</button><button class="btn" data-act="quick" data-col="sponsors">+ '+esc(t('add_sponsor'))+'</button><button class="btn" data-act="quick" data-col="mazal">+ '+esc(t('add_mazal'))+'</button><button class="btn" data-act="quick" data-col="simchas">+ '+esc(t('add_simcha'))+'</button><button class="btn" data-act="quick" data-col="times" data-group="shiur">+ '+esc(t('add_shiur'))+'</button><button class="btn" data-act="tab" data-tab="urgent">'+esc(t('tab_urgent'))+'</button><button class="btn" data-act="clean">'+esc(t('ov_clean'))+'</button><button class="btn" data-act="print">'+esc(t('pr_btn'))+'</button><button class="btn" data-act="wa" aria-expanded="'+(!!ui.waOpen)+'">'+esc(t('wa_btn'))+'</button></div></div>'+(ui.waOpen?waPanel(D):'')+scrPanel()+
     '<div class="panel"><h3>'+esc(t('ov_setup'))+'</h3><p style="margin-bottom:10px">'+esc(t('screen_hint'))+'</p>'+(url?copyRow(screenUrl(D)):'<p class="muted small">'+esc(t('ov_link_missing'))+'</p>')+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn" href="'+esc(BASE+'#display')+'" target="_blank" rel="noopener">'+esc(t('open_screen'))+'</a><button class="btn" data-act="preview">'+esc(t('preview_edits'))+'</button></div></div>'+errPanel()+metaPanel();
 }
+/* v5 (owner, 1 Dec): this week's message for the shul's WhatsApp, built from what the website shows (nothing else), in Hebrew or English.
+   WhatsApp shows *words* in bold. Copy it, or open WhatsApp with it ready to send. */
+/* "שבת וישב, שבת חנוכה" / "Shabbat Vayeshev, Shabbat Chanukah": the Shabbat by its parsha, then its special days (Chanukah by name, not Saturday night's candle count). The mail script's Thursday summary uses the same rule. */
+function shabbatName(dS,lg){if(!dS)return '';var loc=locale(lg),name='';
+  if(dS.parsha)name=lg==='he'?'שבת '+dS.parsha.render(loc).replace(/^פרשת\s+/,''):'Shabbat '+dS.parsha.render(loc).replace(/^Parashat\s+/,'');
+  var hol=prHol(dS).map(function(e){return /^Chanukah/.test(e.getDesc())?(lg==='he'?'שבת חנוכה':'Shabbat Chanukah'):e.render(loc);}).filter(function(h,i,a2){return !/^(Shabbat|שבת)$/.test(h)&&a2.indexOf(h)===i;});
+  if(!name)name=hol.shift()||(lg==='he'?'שבת':'Shabbat');return [name].concat(hol).join(', ');}
+function waHd(hd,lg){if(!hd)return '';try{if(lg!=='he')return hd.getDate()+' '+hd.getMonthName();var p=hd.renderGematriya(true).split(' ');return p[0]+' ב'+p.slice(1,-1).join(' ');}catch(e){return '';}}
+function waText(S,lg){
+  lg=lg==='en'?'en':'he';var T2=function(k,v){return t(k,v,lg);},iso=jp().iso,wk=weekInfo(iso,S.shul),dS=dayInfo(wk.sat,S.shul),L=[],flat=function(x){return String(x||'').replace(/\s+/g,' ').trim();};
+  var dayName=function(i){var d=isoDow(i);return lg==='en'&&d===6?'Shabbat':DOW_LONG[lg][d];};   /* "Shabbat", as in the Thursday summary */
+  L.push('*'+flat(pick(S.shul,'name',lg))+' · '+shabbatName(dS,lg)+'*');
+  if(wk.candles)L.push(T2('candles')+': '+dayName(wk.fri)+' '+hm(wk.candles));
+  if(wk.havdalah)L.push(T2('havdalah')+': '+hm(wk.havdalah));
+  var pr=shabbatList(S,wk).filter(function(x){return x.time;}).sort(function(a,b){return a.dw-b.dw||minsOf(a.time)-minsOf(b.time);});
+  if(pr.length){L.push('');L.push('*'+T2('wa_prayers')+'*');pr.forEach(function(x){L.push(flat(pick(x.e,'name',lg))+': '+x.time);});}
+  var comm=[];
+  mazalFor(S,iso).forEach(function(m){comm.push(flat(pick(m,'text',lg)));});
+  simchasFor(S,iso,7).forEach(function(x){comm.push(flat(pick(x,'title',lg))+' ('+dayName(x.date)+' '+fmtShort(x.date)+')');});
+  yahrzeitsFor(S,iso).forEach(function(x){var rel=flat(pick(x.y,'rel',lg));comm.push(T2('wa_yz')+': '+flat(pick(x.y,'name',lg))+(rel?', '+rel:'')+' ('+waHd(x.hd,lg)+', '+dayName(x.iso)+')');});
+  birthdaysFor(S,iso,7).forEach(function(x){comm.push(T2('wa_bd')+': '+flat(x.b.name)+' ('+waHd(x.hd,lg)+')');});
+  var rf=refuahFor(S,iso).map(function(r){return flat(r.name);}).filter(Boolean);if(rf.length)comm.push(T2('wa_refuah')+': '+rf.join(', '));
+  if(comm.length){L.push('');L.push('*'+T2('wa_comm')+'*');comm.forEach(function(x){L.push(x);});}
+  var no=S.notices.filter(function(n){return noticeOn(n,iso,isoDow(iso),'web')&&pick(n,'title',lg);}).map(function(n){return flat(pick(n,'title',lg));});
+  var sp=sponsorsFor(S,iso).map(function(x){return flat(t('sp_'+(x.type||'general'),null,lg)+(pick(x,'by',lg)?': '+pick(x,'by',lg):'')+(pick(x,'for',lg)?', '+pick(x,'for',lg):''));});
+  if(no.length||sp.length){L.push('');L.push('*'+T2('wa_notices')+'*');sp.concat(no).forEach(function(x){L.push(x);});}
+  var url=siteUrl(S);if(url){L.push('');L.push(T2('wa_more')+': '+url);}
+  return L.join('\n');
+}
+function waPanel(S){var lg=ui.waLang||(lang==='en'?'en':'he'),txt=waText(S,lg);
+  return '<div class="panel wl" id="wa"><div class="wl-h"><h3>'+esc(t('wa_title'))+'</h3><div class="lang" role="group" aria-label="'+esc(t('f_dlang'))+'"><button type="button" data-act="walang" data-lg="he" aria-pressed="'+(lg==='he')+'">עברית</button><button type="button" data-act="walang" data-lg="en" aria-pressed="'+(lg==='en')+'">English</button></div></div>'+
+    '<p class="muted small">'+esc(t('wa_lead'))+'</p><pre class="wl-msg" dir="'+(lg==='he'?'rtl':'ltr')+'" lang="'+lg+'">'+esc(txt)+'</pre>'+
+    '<div class="wl-a"><button class="btn primary" data-act="copy" data-text="'+esc(txt)+'">'+esc(t('copy'))+'</button><a class="btn" href="https://wa.me/?text='+esc(encodeURIComponent(txt))+'" target="_blank" rel="noopener">'+esc(t('wl_wa'))+'</a></div></div>';}
+/* v5 (owner, 1 Dec): each screen reports in every 15 minutes (a random id kept on the device, and the version it runs); the overview shows when each was last seen */
+var SCR_KEY='shul-screen-id';
+function screenId(){var id='';try{id=localStorage.getItem(SCR_KEY)||'';if(!/^[A-Za-z0-9]{20}$/.test(id)){id=FB.db.collection('screens').doc().id;localStorage.setItem(SCR_KEY,id);if(localStorage.getItem(SCR_KEY)!==id)id='';}}catch(e){id='';}return id;}
+function screenPing(){var id=screenId();if(!id)return;var ts=firebase.firestore.FieldValue.serverTimestamp(),b=FB.db.batch();
+  b.set(FB.db.collection('screens').doc(id),{ver:VERSION,at:ts},{merge:true});b.set(FB.db.collection('meta').doc('scrthrottle'),{last:ts});
+  b.commit().catch(function(){ui.scrAt=Date.now()-14*60e3;});}   /* busy or too soon: try again in a minute */
+function scrPanel(){var now=Date.now(),list=(FB.screens||[]).filter(function(x){return x.at&&now-x.at.getTime()<30*864e5;});
+  return '<div class="panel" id="scr"><h3>'+esc(t('scr_title'))+'</h3><p class="muted small" style="margin-bottom:10px">'+esc(t('scr_lead'))+'</p>'+
+    (list.length?'<ul class="scr-l">'+list.map(function(x){var m=Math.max(0,Math.round((now-x.at.getTime())/60e3)),on=m<=30;
+      return '<li class="'+(on?'on':'off')+'"><span class="dot" aria-hidden="true"></span><input type="text" data-scrname="'+esc(x.id)+'" value="'+esc(x.name||'')+'" maxlength="40" placeholder="'+esc(t('scr_name_ph'))+'" aria-label="'+esc(t('scr_name'))+'">'+
+        '<span class="small">'+esc(on?t('scr_on',{m:m}):t('scr_off',{w:fmtWhen(x.at)}))+' · '+esc(t('scr_ver',{v:x.ver||'?'}))+(x.ver&&x.ver!==VERSION?' ('+esc(t('scr_old'))+')':'')+'</span></li>';}).join('')+'</ul>':'<p class="muted">'+esc(t('scr_none'))+'</p>')+'</div>';}
 /* v4.5 (owner, 30 Nov): the problems the website, the screen and the admin page noted in the last 30 days (see logError) */
 function errPanel(){
   var since=Date.now()-30*864e5,list=(FB.errors||[]).filter(function(x){return !x.at||x.at.getTime()>=since;});
   return '<div class="panel" id="errs"><h3>'+esc(t('er_title'))+'</h3><p class="muted small" style="margin-bottom:10px">'+esc(t('er_lead'))+'</p>'+
-    (list.length?'<ul class="list">'+list.map(function(x){return '<li><span class="k">'+esc([fmtWhen(x.at),t('er_w_'+x.where),x.where==='tv'?'':t('er_d_'+x.dev),x.ver].filter(Boolean).join(' · '))+'</span>'+esc(t('er_'+x.what))+(x.code?' <span class="muted">('+esc(x.code)+')</span>':'')+'</li>';}).join('')+'</ul>'+
+    (list.length?'<ul class="list">'+list.map(function(x){return '<li><span class="k">'+esc([fmtWhen(x.at),t('er_w_'+x.where),x.where==='tv'||x.where==='mail'?'':t('er_d_'+x.dev),x.ver].filter(Boolean).join(' · '))+'</span>'+esc(t('er_'+x.what))+(x.code?' <span class="muted">('+esc(x.code)+')</span>':'')+'</li>';}).join('')+'</ul>'+
       '<div class="ed-actions" style="justify-content:flex-start;margin-top:12px"><button class="btn sm" data-errclear="1">'+esc(t('er_clear'))+'</button></div>':'<p class="muted">'+esc(t('er_none'))+'</p>')+'</div>';
 }
 
@@ -709,7 +764,7 @@ function card(col,it,F,sum,iso){
   var s=sum(it,iso);
   return '<details class="ed" data-col="'+col+'" data-id="'+esc(it.id)+'"'+(ui.open[it.id]?' open':'')+'><summary id="sum-'+esc(it.id)+'">'+summaryHtml(s)+'</summary><div class="ed-body" id="body-'+esc(it.id)+'">'+cardBody(col,it,F)+'</div></details>';
 }
-function cardBody(col,it,F){return fields(col,it.id,it,F)+'<div class="ed-actions"><button class="btn sm" data-act="dup" data-col="'+col+'" data-id="'+esc(it.id)+'">'+esc(t('duplicate'))+'</button><button class="btn sm danger" data-act="del" data-col="'+col+'" data-id="'+esc(it.id)+'">'+esc(t('del'))+'</button></div>';}
+function cardBody(col,it,F){return (col==='yahrzeit'?contactLine(it.id):'')+fields(col,it.id,it,F)+'<div class="ed-actions"><button class="btn sm" data-act="dup" data-col="'+col+'" data-id="'+esc(it.id)+'">'+esc(t('duplicate'))+'</button><button class="btn sm danger" data-act="del" data-col="'+col+'" data-id="'+esc(it.id)+'">'+esc(t('del'))+'</button></div>';}
 function summaryHtml(s){var st=s.st;return '<span class="s-main"><b>'+esc(s.title||'—')+'</b><span>'+esc(s.sub||'')+'</span></span><span class="s-side">'+(st?'<span class="pill '+st[0]+'">'+esc(t(st[1],st[2]))+'</span>':'')+'</span>';}
 function sumTime(x){var iso=jp().iso;return {title:pick(x,'name'),sub:t('g_'+(x.group||'weekday'))+' · '+daysLabel(x.days)+' · '+(x.mode==='relative'?ruleText(x):(x.time||'')),st:x.hidden?['off','st_hidden']:null};}
 function sumNotice(x,iso){return {title:pick(x,'title')||(x.image?t('f_image'):''),sub:t('k_'+(x.kind||'standard'))+(x.end?' · '+t('until',{d:fmtShort(x.end)}):''),st:status(x,iso,x.kind)};}
@@ -782,7 +837,10 @@ function addUser(email,role){
 }
 
 function onField(e){
-  var el=e.target;if(!el||!el.dataset||!el.dataset.k)return;
+  var el=e.target;if(el&&el.dataset&&el.dataset.rej){ui.rejText=ui.rejText||{};ui.rejText[el.dataset.rej]=el.value;if(ui.rejErr&&ui.rejErr[el.dataset.rej]&&el.value.trim()){delete ui.rejErr[el.dataset.rej];var er=el.closest('.pend-rej').querySelector('.err');if(er)er.remove();}return;}
+  if(el&&el.dataset&&el.dataset.scrname){if(e.type==='change')FB.db.collection('screens').doc(el.dataset.scrname).update({name:String(el.value||'').trim().slice(0,40)}).catch(function(err){toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;}
+  if(el&&el.dataset&&el.dataset.remind&&e.type==='change'){var cid=el.dataset.remind;if(FB.contacts[cid])FB.db.collection('contacts').doc(cid).update({remind:!!el.checked}).catch(function(err){el.checked=!el.checked;toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;}
+  if(!el||!el.dataset||!el.dataset.k)return;
   var col=el.dataset.col,id=el.dataset.id,k=el.dataset.k,obj=target(col,id);if(!obj)return;
   var v;
   if(el.type==='file'){if(e.type==='change')handleImage(el,obj,col,id,k);return;}
@@ -837,6 +895,7 @@ function dropImages(list){list.forEach(function(fid){FB.db.collection('images').
 function publish(){
   if(!FB.role||ui.publishing)return;
   var S=normalize(clone(draft)),ref=FB.db.collection('site').doc('state'),baseRev=ui.baseRev||0,ch=changes(base,S),prevFids=fids(base);
+  var prevYz=(base.yahrzeit||[]).map(function(y){return y.id;});
   ui.publishing=true;updateBar();
   FB.db.runTransaction(function(tx){
     return tx.get(ref).then(function(snap){
@@ -847,6 +906,8 @@ function publish(){
     });
   }).then(function(){
     var now=fids(S);dropImages(prevFids.filter(function(f){return now.indexOf(f)<0;}));ui.uploaded={};
+    /* v5: a yahrzeit taken off the list takes its sender's details with it */
+    prevYz.filter(function(id){return !(S.yahrzeit||[]).some(function(y){return y.id===id;});}).forEach(function(id){if(FB.contacts[id])FB.db.collection('contacts').doc(id).delete().catch(function(){});});
     FB.db.collection('log').add({by:FB.email,uid:FB.user.uid,at:firebase.firestore.FieldValue.serverTimestamp(),count:ch.reduce(function(a,c){return a+c[1];},0),sections:ch.map(function(c){return c[0];})}).catch(function(){});
     toast(t('published'));clearMovedSubs(S);try{sessionStorage.removeItem(PV_KEY);}catch(e){}
   }).catch(function(err){
@@ -862,22 +923,26 @@ function discardDraft(){
 }
 
 /* ---------- member submissions (v3) ---------- */
-var SUB_TYPES={mazal:'mazal',simcha:'simchas',yahrzeit:'yahrzeit',refuah:'refuah',birthday:'birthdays'};
-var SUB_TAB={mazal:'community',simchas:'community',yahrzeit:'community',refuah:'community',birthdays:'community'};
+var SUB_TYPES={mazal:'mazal',simcha:'simchas',yahrzeit:'yahrzeit',refuah:'refuah',birthday:'birthdays',shiur:'times'};   /* a one-time shiur becomes a notice instead (subToItem) */
+var SUB_TAB={mazal:'community',simchas:'community',yahrzeit:'community',refuah:'community',birthdays:'community',times:'shiurim',notices:'notices'};
 function heb(s){return /[֐-׿]/.test(String(s||''));}
 function subToItem(x){
-  var d=x.data||{},col=SUB_TYPES[x.type],it={id:uid(col.charAt(0)),hidden:false},side=function(k,v){if(!v)return;it[k+(heb(v)?'He':'En')]=v;};
+  var d=x.data||{},col=x.type==='shiur'&&d.date?'notices':SUB_TYPES[x.type],it={id:uid(col.charAt(0)),hidden:false},side=function(k,v){if(!v)return;it[k+(heb(v)?'He':'En')]=v;};
   if(x.type==='mazal'){var st=d.start||jp().iso;side('text',d.text);it.start=st;it.end=d.end||isoAdd(st,MAZAL_DAYS);}
   else if(x.type==='simcha'){it.date=d.date||'';side('title',d.title);side('details',d.details);}
   else if(x.type==='yahrzeit'){side('name',d.who);it.hday=+d.hday||'';it.hmonth=String(d.hmonth||'');it.hyear=+d.hyear||'';side('rel',d.rel);}
   else if(x.type==='refuah'){it.name=d.who||'';it.until=d.until||'';}
   else if(x.type==='birthday'){it.name=d.who||'';it.hday=+d.hday||'';it.hmonth=String(d.hmonth||'');}
-  ['textHe','textEn','titleHe','titleEn','detailsHe','detailsEn','nameHe','nameEn','relHe','relEn'].forEach(function(k){if(!(k in it)&&DEFAULTS[col]&&k in DEFAULTS[col]())it[k]='';});
+  /* v5: a weekly shiur joins the shiurim list; a one-time shiur becomes a notice that shows from today until its date */
+  else if(x.type==='shiur'&&col==='times'){it.group='shiur';side('name',d.title);side('teacher',d.who);it.days=String(d.days||'').split(',').filter(function(v){return /^[0-6]$/.test(v);}).map(Number);it.mode='fixed';it.time=d.time||'';side('note',d.details);}
+  else if(x.type==='shiur'){var he=heb(d.title||d.who||''),body=[d.who,(d.date?fmtDate(d.date):'')+(d.time?', '+d.time:''),d.details].filter(Boolean).join(' · ');it.kind='timed';it[he?'titleHe':'titleEn']=d.title||'';it[he?'bodyHe':'bodyEn']=body;it.start=jp().iso;it.end=d.date||'';}
+  ['textHe','textEn','titleHe','titleEn','detailsHe','detailsEn','nameHe','nameEn','relHe','relEn','teacherHe','teacherEn','noteHe','noteEn','bodyHe','bodyEn'].forEach(function(k){if(!(k in it)&&DEFAULTS[col]&&k in DEFAULTS[col]())it[k]='';});
   return {col:col,item:Object.assign(DEFAULTS[col](),it)};
 }
 function subLines(x){
   var d=x.data||{},rows=[];
   var add=function(k,v){if(v!==''&&v!=null)rows.push('<li><small>'+esc(t('pk_'+k))+'</small><span>'+esc(v)+'</span></li>');};
+  if(x.type==='shiur'){add('topic',d.title);add('gives',d.who);add('days',d.days?String(d.days).split(',').map(function(i){return DOW_LONG[lang][+i]||'';}).join(', '):'');add('date',d.date?fmtDate(d.date):'');add('time',d.time);add('place',d.details);return '<ul class="list psub">'+rows.join('')+'</ul>';}
   add('who',d.who);add('text',d.text);add('title',d.title);add('details',d.details);add('date',d.date?fmtDate(d.date):'');
   if(d.hday||d.hmonth)add('hdate',[d.hday,hmName(d.hmonth),d.hyear].filter(Boolean).join(' '));
   add('rel',d.rel);add('start',d.start?fmtDate(d.start):'');add('end',d.end?fmtDate(d.end):'');add('until',d.until?fmtDate(d.until):'');
@@ -887,14 +952,15 @@ function subLines(x){
    them (the mazal tov text; the simcha's title and date; the name, with the Hebrew date for yahrzeits and birthdays), ignoring case,
    niqqud, punctuation and emoji. A mazal tov also counts when almost all of its words are the same. */
 function normKey(s){return String(s||'').toLowerCase().replace(/[\u0591-\u05C7]/g,'').replace(/[^0-9a-z\u05D0-\u05EA]+/g,' ').trim();}
-function subKey(type,d){d=d||{};var k=type==='mazal'?[d.text]:type==='simcha'?[d.title,d.date]:type==='refuah'?[d.who]:[d.who,d.hday,d.hmonth];return type+'|'+k.map(normKey).join('|');}
+function subKey(type,d){d=d||{};var k=type==='mazal'?[d.text]:type==='simcha'?[d.title,d.date]:type==='refuah'?[d.who]:type==='shiur'?[d.title,d.time]:[d.who,d.hday,d.hmonth];return type+'|'+k.map(normKey).join('|');}
 function liveKeys(S,type){
   var col=SUB_TYPES[type],today=jp().iso,out=[];if(!col)return out;
   (S&&Array.isArray(S[col])?S[col]:[]).forEach(function(it){
     if(!it||it.hidden)return;
     if(type==='mazal'&&it.end&&it.end<today)return;if(type==='simcha'&&it.date&&it.date<today)return;if(type==='refuah'&&it.until&&it.until<today)return;
+    if(type==='shiur'&&it.group!=='shiur')return;
     var names=type==='mazal'?[it.textHe,it.textEn]:type==='simcha'?[it.titleHe,it.titleEn]:(type==='refuah'||type==='birthday')?[it.name]:[it.nameHe,it.nameEn];
-    names.filter(Boolean).forEach(function(n){out.push(subKey(type,type==='mazal'?{text:n}:type==='simcha'?{title:n,date:it.date}:type==='refuah'?{who:n}:{who:n,hday:it.hday,hmonth:it.hmonth}));});
+    names.filter(Boolean).forEach(function(n){out.push(subKey(type,type==='mazal'?{text:n}:type==='simcha'?{title:n,date:it.date}:type==='refuah'?{who:n}:type==='shiur'?{title:n,time:it.time}:{who:n,hday:it.hday,hmonth:it.hmonth}));});
   });
   return out;
 }
@@ -914,12 +980,22 @@ function pendingTab(){
   var list=FB.pending;
   return mgTitle('pending',t('pending_lead'))+(list.length>1?'<div class="ed-actions" style="justify-content:flex-start;margin-bottom:12px"><button class="btn sm danger" data-pdelall="1">'+esc(t('pend_delall',{n:list.length}))+'</button></div>':'')+(list.length?list.map(function(x){
     var dup=dupNote(x);
-    return '<div class="panel pend'+(dup?' is-dup':'')+'" id="pend-'+esc(x.id)+'"><div class="pend-h"><span class="pill">'+esc(t('typ_'+x.type))+'</span><span class="muted small">'+esc(fmtWhen(x.at))+'</span></div>'+subLines(x)+
+    var nx=pendNext(x),rj=ui.rejOpen&&ui.rejOpen[x.id];
+    return '<div class="panel pend'+(dup?' is-dup':'')+'" id="pend-'+esc(x.id)+'"><div class="pend-h"><span class="pill">'+esc(t('typ_'+x.type))+'</span><span class="muted small">'+esc(fmtWhen(x.at))+'</span></div>'+subLines(x)+(nx?'<p class="pend-next">'+esc(t('pend_next',{d:nx}))+'</p>':'')+
       '<p class="muted small">'+esc(t('pend_from'))+': <b>'+esc(x.name)+'</b>'+(x.phone?' · <a href="tel:'+esc(x.phone.replace(/[^\d+]/g,''))+'" dir="ltr">'+esc(x.phone)+'</a>':' · '+esc(t('pend_nophone')))+(x.email?' · <span dir="ltr">'+esc(x.email)+'</span>':'')+'</p>'+
       (x.email?'<p class="muted small pend-mail">'+esc(t('pend_mail_note'))+'</p>':'')+(dup?'<p class="pend-dup" role="note">'+esc(dup)+'</p>':'')+
-      '<div class="ed-actions" style="justify-content:flex-start"><button class="btn primary sm" data-pact="approve" data-id="'+esc(x.id)+'">'+esc(t('pend_approve'))+'</button><button class="btn sm" data-pact="edit" data-id="'+esc(x.id)+'">'+esc(t('pend_edit'))+'</button><button class="btn sm" data-pact="dup" data-id="'+esc(x.id)+'">'+esc(t('pend_dup'))+'</button><button class="btn sm danger" data-pact="reject" data-id="'+esc(x.id)+'">'+esc(t('pend_reject'))+'</button></div></div>';
+      '<div class="ed-actions" style="justify-content:flex-start"><button class="btn primary sm" data-pact="approve" data-id="'+esc(x.id)+'">'+esc(t('pend_approve'))+'</button><button class="btn sm" data-pact="edit" data-id="'+esc(x.id)+'">'+esc(t('pend_edit'))+'</button><button class="btn sm" data-pact="dup" data-id="'+esc(x.id)+'">'+esc(t('pend_dup'))+'</button><button class="btn sm danger" data-pact="reject" data-id="'+esc(x.id)+'"'+(rj?' aria-expanded="true"':'')+'>'+esc(t('pend_reject'))+'</button></div>'+(rj?rejBox(x):'')+'</div>';
   }).join(''):'<p class="empty">'+esc(t('pending_none'))+'</p>');
 }
+/* v5 (owner, 1 Dec): a yahrzeit or birthday waiting for approval says when it will show, and Reject asks for a reason that goes to the sender */
+function pendNext(x){if(x.type!=='yahrzeit'&&x.type!=='birthday')return '';var d=x.data||{},iso=boardIso(),r=x.type==='yahrzeit'?yahrzeitIso({hday:d.hday,hmonth:d.hmonth,hyear:d.hyear},iso,400):null,w=showWin(x.type==='yahrzeit'?(r&&r.iso):bdayNext({hday:d.hday,hmonth:d.hmonth},iso),iso);return w?w.txt:'';}
+function rejBox(x){var v=(ui.rejText||{})[x.id]||'';
+  return '<div class="pend-rej">'+(x.email?'<label class="f" for="rej-'+esc(x.id)+'"><span>'+esc(t('pend_rej_label'))+'</span><textarea id="rej-'+esc(x.id)+'" data-rej="'+esc(x.id)+'" rows="2" maxlength="300" placeholder="'+esc(t('pend_rej_ph'))+'">'+esc(v)+'</textarea></label>':'<p class="muted small">'+esc(t('pend_rej_nomail'))+'</p>')+
+    ((ui.rejErr||{})[x.id]?'<p class="err" role="alert">'+esc(t('pend_rej_need'))+'</p>':'')+
+    '<div class="ed-actions" style="justify-content:flex-start"><button class="btn sm danger" data-pact="reject-go" data-id="'+esc(x.id)+'">'+esc(t('pend_reject'))+'</button><button class="btn sm" data-pact="reject-cancel" data-id="'+esc(x.id)+'">'+esc(t('pend_rej_cancel'))+'</button></div></div>';}
+function contactLine(id){var c=FB.contacts[id];if(!c)return '';
+  return '<div class="contact"><p class="muted small">'+esc(t('ct_from'))+': <b>'+esc(c.name||'')+'</b>'+(c.phone?' · <a href="tel:'+esc(String(c.phone).replace(/[^\d+]/g,''))+'" dir="ltr">'+esc(c.phone)+'</a>':'')+(c.email?' · <span dir="ltr">'+esc(c.email)+'</span>':'')+'</p>'+
+    (c.email?'<label class="f toggle"><input type="checkbox" data-remind="'+esc(id)+'"'+(c.remind?' checked':'')+'><span style="color:var(--ink);font-weight:500;font-size:.92rem">'+esc(t('ct_remind'))+'</span></label>':'')+'</div>';}
 function rcNote(lg){var T2=function(k){return t(k,null,lg);};return esc(T2('rc_a'))+' <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">'+esc(T2('rc_priv'))+'</a> '+esc(T2('rc_and'))+(T2('rc_and')==='ו'?'':' ')+'<a href="https://policies.google.com/terms" target="_blank" rel="noopener">'+esc(T2('rc_terms'))+'</a>'+esc(T2('rc_end'));}
 function whoIs(by){if(!by)return '';if(by.indexOf('@')>0)return by;if(FB.user&&by===FB.user.uid)return FB.email;var l=FB.log.filter(function(x){return x.uid===by;})[0];return l?l.by:t('another_admin');}
 function pendById(id){return FB.pending.filter(function(x){return x.id===id;})[0];}
@@ -931,21 +1007,29 @@ function approveSub(x){
     if(snap.exists)tx.update(ref,upd);else{var full=normalize(clone(draft));full[cv.col]=list;full.rev=upd.rev;full.updatedBy=FB.user.uid;full.updatedAt=upd.updatedAt;tx.set(ref,full);}
   });}).then(function(){
     FB.db.collection('log').add({by:FB.email,uid:FB.user.uid,at:firebase.firestore.FieldValue.serverTimestamp(),count:1,sections:[cv.col]}).catch(function(){});
-    return closeSub(x,'published');
+    return closeSub(x,'published',cv.item.id);
   });
 }
 /* A submission is closed by deleting it. When the sender left an email, the same write leaves a short notice (address, language, type and
    what happened) for the shul's mail script, which sends the email within minutes and deletes the notice; so the address is kept only until then.
    If the notice can't be written, the submission is still deleted and the caller hears 'nomail'. */
-function closeSub(x,kind){
-  var del=function(){return FB.db.collection('submissions').doc(x.id).delete();};
-  if(!x.email||!kind)return del();
-  var b=FB.db.batch();
-  b.set(FB.db.collection('notify').doc(x.id),{email:x.email,lang:x.lang==='en'?'en':'he',type:x.type,kind:kind,at:firebase.firestore.FieldValue.serverTimestamp()});
-  b.delete(FB.db.collection('submissions').doc(x.id));
-  return b.commit().then(function(){return 'mail';},function(){return del().then(function(){return 'nomail';});});
+/* v5 (owner, 1 Dec): a published yahrzeit keeps its sender (name, phone, email, reminder wish) in contacts/<item id>, which only admins can read,
+   written in the same batch that deletes the submission; a rejection carries the admin's reason for the email. */
+function closeSub(x,kind,itemId,reason){
+  var del=function(){return FB.db.collection('submissions').doc(x.id).delete();},ts=firebase.firestore.FieldValue.serverTimestamp();
+  var contact=null;if(kind==='published'&&itemId&&x.type==='yahrzeit'){contact={name:x.name,lang:x.lang==='en'?'en':'he',sub:x.id,at:ts};if(x.phone)contact.phone=x.phone;if(x.email)contact.email=x.email;if(x.remind)contact.remind=true;}
+  var batch=function(withMail){var b=FB.db.batch();
+    if(withMail){var n={email:x.email,lang:x.lang==='en'?'en':'he',type:x.type,kind:kind,at:ts};if(kind==='rejected')n.reason=reason;if(contact&&contact.remind&&contact.email)n.remind=true;b.set(FB.db.collection('notify').doc(x.id),n);}
+    if(contact)b.set(FB.db.collection('contacts').doc(itemId),contact);
+    b.delete(FB.db.collection('submissions').doc(x.id));return b.commit();};
+  var mail=!!(x.email&&kind&&(kind!=='rejected'||reason));
+  if(!mail&&!contact)return del();
+  return batch(mail).then(function(){return mail?'mail':'';},function(){
+    if(!contact)return del().then(function(){return mail?'nomail':'';});
+    return batch(false).then(function(){return mail?'nomail':'';},function(){return del().then(function(){return 'noct';});});   /* the sender couldn't be kept: say so */
+  });
 }
-function clearMovedSubs(S){var m=ui.fromSub||{};Object.keys(m).forEach(function(itemId){var e=m[itemId];if(!pendById(e.sub)){delete m[itemId];return;}if((S[e.col]||[]).some(function(it){return it.id===itemId;})){closeSub(pendById(e.sub),'published').then(function(r){if(r==='nomail')setTimeout(function(){toast(t('pend_mail_fail'));},1800);},function(){});delete m[itemId];}});}
+function clearMovedSubs(S){var m=ui.fromSub||{};Object.keys(m).forEach(function(itemId){var e=m[itemId];if(!pendById(e.sub)){delete m[itemId];return;}if((S[e.col]||[]).some(function(it){return it.id===itemId;})){closeSub(pendById(e.sub),'published',itemId).then(function(r){if(r==='nomail'||r==='noct')setTimeout(function(){toast(t(r==='noct'?'ct_fail':'pend_mail_fail'));},1800);},function(){});delete m[itemId];}});}
 /* v4.5 (owner, 30 Nov): an error log. When something fails, a short note goes to errors/: what failed, where (website, screen, admin page),
    an error code, the version and the kind of device. Never names, phones or anything typed. Each kind is noted once per page load,
    and the database lets in one note a minute, site-wide, so it can't be flooded. Only admins can read the notes (the overview lists them). */
@@ -962,10 +1046,10 @@ function logError(what,code){
     b.commit().catch(function(){});
   }catch(e){}
 }
-function submitItem(type,data,name,phone,email){
+function submitItem(type,data,name,phone,email,remind){
   if(!FB.db)return Promise.reject({code:'unavailable'});
   var once=function(){var ts=firebase.firestore.FieldValue.serverTimestamp(),b=FB.db.batch();
-    var doc={type:type,data:data,name:name,lang:lang,status:'pending',at:ts};if(phone)doc.phone=phone;if(email)doc.email=email;  /* the phone and email are optional: left out when not given */
+    var doc={type:type,data:data,name:name,lang:lang,status:'pending',at:ts};if(phone)doc.phone=phone;if(email)doc.email=email;if(remind&&email&&type==='yahrzeit')doc.remind=true;  /* the phone and email are optional: left out when not given; v5: a yahrzeit's sender can ask for a yearly reminder */
     b.set(FB.db.collection('submissions').doc(),doc);
     b.set(FB.db.collection('meta').doc('throttle'),{last:ts});return b.commit();};
   return once().catch(function(e){if(!e||e.code!=='permission-denied')throw e;return new Promise(function(r){setTimeout(r,21000);}).then(once);});
@@ -997,17 +1081,18 @@ $app.addEventListener('click',function(e){
   }
   var b=e.target.closest('[data-pact]');if(!b||!FB.role)return;var act=b.dataset.pact,x=pendById(b.dataset.id);if(!x)return;
   if(act!=='edit'&&!settled(e))return;
-  if(act==='approve'){b.disabled=true;approveSub(x).then(function(r){toast(t(r==='mail'?'pend_approved_mail':r==='nomail'?'pend_mail_fail':'pend_approved'));},function(err){b.disabled=false;toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;}
+  if(act==='approve'){b.disabled=true;approveSub(x).then(function(r){toast(t(r==='mail'?'pend_approved_mail':r==='nomail'?'pend_mail_fail':r==='noct'?'ct_fail':'pend_approved'));},function(err){b.disabled=false;toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;}
   if(act==='dup'){
     if(ui.armed!==b){if(ui.armed)disarm();ui.armed=b;armNow(b);b.dataset.label=b.textContent;b.textContent=t('pend_dup2');b.classList.add('armed');b._t=setTimeout(disarm,3500);return;}
     if(!armedLong(b))return;
     clearTimeout(b._t);ui.armed=null;b.disabled=true;closeSub(x,'duplicate').then(function(r){toast(t(r==='mail'?'pend_duped_mail':r==='nomail'?'pend_duped_nomail':'pend_duped'));},function(err){b.disabled=false;toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;
   }
   if(act==='edit'){var cv=subToItem(x);draft[cv.col].unshift(cv.item);ui.open[cv.item.id]=1;ui.fromSub=ui.fromSub||{};ui.fromSub[cv.item.id]={col:cv.col,sub:x.id};ui.tab=SUB_TAB[cv.col]||'community';render();window.scrollTo(0,0);toast(t('pend_moved'));return;}
-  if(act==='reject'){
-    if(ui.armed!==b){if(ui.armed)disarm();ui.armed=b;armNow(b);b.dataset.label=b.textContent;b.textContent=t('pend_reject2');b.classList.add('armed');b._t=setTimeout(disarm,3500);return;}
-    if(!armedLong(b))return;
-    clearTimeout(b._t);ui.armed=null;FB.db.collection('submissions').doc(x.id).delete().then(function(){toast(t('pend_rejected'));},function(err){toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;
+  if(act==='reject'){ui.rejOpen=ui.rejOpen||{};ui.rejOpen[x.id]=!ui.rejOpen[x.id];refreshPanel();var ta=document.getElementById('rej-'+x.id);if(ta)try{ta.focus();}catch(e2){}return;}
+  if(act==='reject-cancel'){if(ui.rejOpen)delete ui.rejOpen[x.id];if(ui.rejErr)delete ui.rejErr[x.id];refreshPanel();return;}
+  if(act==='reject-go'){var why=String((ui.rejText||{})[x.id]||'').trim().slice(0,300);ui.rejErr=ui.rejErr||{};
+    if(x.email&&!why){ui.rejErr[x.id]=1;refreshPanel();var t2=document.getElementById('rej-'+x.id);if(t2)try{t2.focus();}catch(e3){}return;}
+    b.disabled=true;closeSub(x,x.email?'rejected':null,null,why).then(function(r){if(ui.rejOpen)delete ui.rejOpen[x.id];if(ui.rejText)delete ui.rejText[x.id];delete ui.rejErr[x.id];toast(t(r==='mail'?'pend_rejected_mail':r==='nomail'?'pend_mail_fail':'pend_rejected'));},function(err){b.disabled=false;toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;
   }
 });
 /* Hebrew-date helpers for the memorial wall and birthdays */
@@ -1029,6 +1114,8 @@ $app.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;var act=b.dataset.act;
   if(act==='doclang'){var id=b.dataset.id,lg=b.dataset.lang,box=document.getElementById('doc-'+id);ui.docLang[id]=lg;if(box){[].forEach.call(box.querySelectorAll('[data-doclang]'),function(el){el.hidden=el.dataset.doclang!==lg;});[].forEach.call(box.querySelectorAll('[data-act=doclang]'),function(x){x.setAttribute('aria-pressed',String(x.dataset.lang===lg));});}return;}
   if(act==='print'){printSchedule(state);return;}
+  if(act==='wa'){ui.waOpen=!ui.waOpen;refreshPanel();if(ui.waOpen){var w=document.getElementById('wa');if(w)w.scrollIntoView({block:'nearest'});}return;}
+  if(act==='walang'){ui.waLang=b.dataset.lg==='en'?'en':'he';refreshPanel();return;}
   if(act==='go'){var s=document.getElementById(b.dataset.to);if(s)s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return;}
   if(act==='nav'){ui.previewDraft=false;if(b.dataset.to){location.hash=b.dataset.to;}else{history.replaceState(null,'',location.pathname+location.search);render();window.scrollTo(0,0);}return;}
   if(act==='lang'){lang=okLang(b.dataset.lang);try{localStorage.setItem('shul-lang',lang);}catch(err){}render();return;}
@@ -1110,6 +1197,7 @@ setInterval(function(){
     var S=screenState();
     if(P.hh===3&&P.mm===30&&P.ss<2&&!ui.previewDraft&&navigator.onLine!==false&&!isShabbatNow(S.shul)){location.reload();return;}
     if(P.mm===7&&ui.relHour!==P.hh){ui.relHour=P.hh;checkRelease(S);}
+    if(FB.db&&!ui.previewDraft&&(!ui.scrAt||Date.now()-ui.scrAt>=15*60e3)){ui.scrAt=Date.now();screenPing();}
     if(!clockOk()!==!!document.querySelector('.tv-clockbad,.tv3.bad')){render();return;}
     var still=S.display.shabbatMode==='still'&&isShabbatNow(S.shul);
     if(still!==ui.stillFlag){render();return;}
@@ -1181,10 +1269,14 @@ function watchAdminData(){
     if(route()==='manage'&&ui.tab==='users')refreshPanel();},function(e){if(e&&e.code==='permission-denied'&&OWNERS.indexOf(FB.email)<0){FB.role='';rerenderAuth();}}));
   FB.subs.push(FB.db.collection('log').orderBy('at','desc').limit(8).onSnapshot(function(q){FB.log=q.docs.map(function(d){var x=d.data();return {by:x.by,uid:x.uid||'',at:x.at&&x.at.toDate?x.at.toDate():null,count:x.count,sections:x.sections};});
     if(route()==='manage'&&ui.tab==='overview')refreshPanel();},function(){}));
+  FB.subs.push(FB.db.collection('screens').onSnapshot(function(q){FB.screens=q.docs.map(function(d){var x=d.data();return {id:d.id,name:x.name||'',ver:x.ver||'',at:x.at&&x.at.toDate?x.at.toDate():null};}).sort(function(a,b){return (a.name||'~')<(b.name||'~')?-1:1;});
+    if(route()==='manage'&&ui.tab==='overview'&&!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.scrname))refreshPanel();},function(){}));
+  FB.db.collection('screens').where('at','<',new Date(Date.now()-30*864e5)).limit(50).get().then(function(q){if(q.empty)return;var bt=FB.db.batch();q.docs.forEach(function(d){bt.delete(d.ref);});return bt.commit();}).catch(function(){});
+  FB.subs.push(FB.db.collection('contacts').onSnapshot(function(q){var m={};q.docs.forEach(function(d){m[d.id]=d.data();});FB.contacts=m;if(route()==='manage'&&ui.tab==='community')refreshPanel();},function(){}));
   FB.subs.push(FB.db.collection('errors').orderBy('at','desc').limit(30).onSnapshot(function(q){FB.errors=q.docs.map(function(d){var x=d.data();return {id:d.id,what:x.what||'',where:x.where||'',code:x.code||'',ver:x.ver||'',dev:x.dev||'',at:x.at&&x.at.toDate?x.at.toDate():null};});
     if(route()==='manage'&&ui.tab==='overview')refreshPanel();},function(){}));
   FB.db.collection('errors').where('at','<',new Date(Date.now()-30*864e5)).limit(100).get().then(function(q){if(q.empty)return;var bt=FB.db.batch();q.docs.forEach(function(d){bt.delete(d.ref);});return bt.commit();}).catch(function(){});
-  FB.subs.push(FB.db.collection('submissions').orderBy('at','desc').limit(100).onSnapshot(function(q){FB.pending=q.docs.map(function(d){var x=d.data();return {id:d.id,type:x.type,data:x.data||{},name:x.name||'',phone:x.phone||'',email:x.email||'',lang:x.lang||'he',at:x.at&&x.at.toDate?x.at.toDate():null};});
+  FB.subs.push(FB.db.collection('submissions').orderBy('at','desc').limit(100).onSnapshot(function(q){FB.pending=q.docs.map(function(d){var x=d.data();return {id:d.id,type:x.type,data:x.data||{},name:x.name||'',phone:x.phone||'',email:x.email||'',remind:x.remind===true,lang:x.lang||'he',at:x.at&&x.at.toDate?x.at.toDate():null};});
     if(route()==='manage'){var c=document.querySelector('[data-tab="pending"] .count');if(c){c.textContent=FB.pending.length;c.classList.toggle('hot',FB.pending.length>0);}if(ui.tab==='pending'||ui.tab==='overview')refreshPanel();}},function(){}));
 }
 function rerenderAuth(){if(!ui.ready)return;if(route()!=='display')render();}
@@ -1218,7 +1310,7 @@ if('serviceWorker' in navigator&&window.isSecureContext&&!window.SHUL_EMULATOR){
 var API={rcNote:rcNote,
   get state(){return state;},screenState:screenState,get lang(){return lang;},get ready(){return ui.ready;},get role(){return FB.role;},base:BASE,ui:ui,render:render,
   addStrings:function(o){for(var k in o)L[k]=o[k];},t:t,pick:pick,esc:esc,jp:jp,isoAdd:isoAdd,isoDow:isoDow,hm:hm,minsOf:minsOf,fmtShort:fmtShort,kiddushPlanned:kiddushPlanned,fmtDate:fmtDate,gregLong:gregLong,locale:locale,DOW:DOW,
-  dayInfo:dayInfo,weekInfo:weekInfo,chanukahTonight:chanukahTonight,hebDate:hebDate,parshaText:parshaText,seasonal:seasonal,isShabbatNow:isShabbatNow,clockOk:clockOk,ZKEYS:ZKEYS,zText:zText,
+  dayInfo:dayInfo,weekInfo:weekInfo,shabbatName:shabbatName,chanukahTonight:chanukahTonight,hebDate:hebDate,parshaText:parshaText,seasonal:seasonal,isShabbatNow:isShabbatNow,clockOk:clockOk,ZKEYS:ZKEYS,zText:zText,
   dayTimes:dayTimes,entryTime:entryTime,ruleText:ruleText,daysLabel:daysLabel,nextTefillah:nextTefillah,inText:inText,weekdayList:weekdayList,shabbatList:shabbatList,shiurList:shiurList,shiurimOn:shiurimOn,
   noticeOn:noticeOn,sponsorsFor:sponsorsFor,mazalFor:mazalFor,simchasFor:simchasFor,refuahFor:refuahFor,yahrzeitsFor:yahrzeitsFor,urgentText:urgentText,docsFor:docsFor,docHtml:docHtml,docLink:docLink,
   imgAttr:imgAttr,imgUrl:imgUrl,preload:preload,qrSvg:qrSvg,safeUrl:safeUrl,siteUrl:siteUrl,TSCALE:TSCALE,keepAwake:keepAwake,
