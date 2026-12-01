@@ -21,7 +21,7 @@ The owner should never have to find a problem first. Before saying something is 
 5. Tests: rules tests, the emulator end-to-end and admin tests, the website/TV suite.
 6. Independent security review, then one push.
 7. Check it live on every address (siachhasadeh.org, then the shul's github.io copy after the hourly run): website, TV and admin page, console clean.
-8. If an admin feature or label changed, update the admins' guide in the same release.
+8. The admins' guide must match the admin page on every push (owner, 1 Dec): update it in the same release when an admin feature or label changes, run the guide check (docs/guidecheck.js: every label, button and section the guide names must exist on the admin page, in both languages) and republish the guide with the push.
 9. Write any new feedback or decision into LEARNINGS.md (standing rules go in this file).
 Keep going until it works live; don't stop at "pushed".
 
