@@ -378,6 +378,13 @@ html.tv-mode,html.tv-mode body{background:#000;overflow:hidden}
 .spc .k{flex:none;width:210px;font-size:calc(26px*var(--f));font-weight:800;color:var(--link2)}
 .spc>div{display:flex;flex-direction:column;gap:4px;border-inline-start:3px solid var(--bar);padding-inline-start:26px}
 .spc b{font-size:calc(46px*var(--f));font-weight:800;line-height:1.05}.spc span{font-size:calc(28px*var(--f));font-weight:600;color:var(--ink2)}
+/* one sponsor alone: a centred plaque that uses the whole card (type, then the name, a short gold rule, the message) */
+.sp-l.one .spc{flex-direction:column;justify-content:center;text-align:center;gap:calc(22px*var(--f));padding:40px 70px}
+.sp-l.one .spc .k{width:auto;font-size:calc(34px*var(--f))}
+.sp-l.one .spc>div{border-inline-start:0;padding-inline-start:0;align-items:center;gap:calc(24px*var(--f))}
+.sp-l.one .spc>div::before{content:"";order:1;width:120px;height:4px;border-radius:2px;background:var(--bar)}
+.sp-l.one .spc b{font-size:calc(78px*var(--f))}
+.sp-l.one .spc>div>span{order:2;font-size:calc(44px*var(--f));line-height:1.35;max-width:22em}
 .cta{margin:0;padding:16px 24px;border-radius:10px;background:var(--tint);font-size:calc(26px*var(--f));font-weight:700}
 /* Halacha Yomit */
 .hal-b{flex:1;min-height:0;display:flex;gap:40px}
