@@ -116,7 +116,9 @@ Object.assign(L,{
   pv_restored:['השינויים שלא פורסמו חזרו מהתצוגה המקדימה. אפשר לפרסם או לבטל אותם.','Your unpublished edits are back from the preview. Publish or discard them.'],
   mg_brand:['ניהול האתר והמסך','Site & screen manager'], mg_sections:['מדורים','Sections'], mg_close:['סגירה','Close'],
   grp_times:['תפילות ושיעורים','Prayers & shiurim'], grp_board:['לוח המודעות','Notice board'], grp_comm:['קהילה','Community'], grp_shul:['בית הכנסת','The shul'], grp_team:['צוות','Team'],
-  pub_none:['הכל מפורסם','Everything is published'], preview_short:['תצוגה מקדימה','Preview'], pub_dirty1:['שינוי אחד עוד לא פורסם','1 change not published yet'], pub_dirty:['{n} שינויים עוד לא פורסמו','{n} changes not published yet'],
+  pub_none:['הכל מפורסם','Everything is published'], preview_short:['תצוגה מקדימה','Preview'],
+  pv_shab:['תצוגת שבת','Preview Shabbat'], pv_shab_hint:['איך המסך ייראה בשבת הקרובה, עם השינויים שעוד לא פורסמו','How the screen will look this coming Shabbat, with your unpublished edits'],
+  pv_shab_on:['תצוגת שבת: {p} — לא פורסם','Shabbat preview: {p} — not published'], pv_when:['מתי','When'], pv_m_now:['עכשיו','Now'], pv_m_fri:['ליל שבת','Friday night'], pv_m_sat:['שבת בבוקר','Shabbat morning'], pv_m_end:['לפני צאת השבת','Before Shabbat ends'], pub_dirty1:['שינוי אחד עוד לא פורסם','1 change not published yet'], pub_dirty:['{n} שינויים עוד לא פורסמו','{n} changes not published yet'],
   er_title:['תקלות שנרשמו','Problems recorded'], er_lead:['כשמשהו באתר, במסך, בדף הניהול או בסקריפט האימייל לא עובד, נרשמת כאן שורה קצרה: מה, איפה ומתי. בלי שמות ובלי שום דבר שהוקלד.','When something on the website, the screen, this admin page or the email script fails, a short line is noted here: what, where and when. No names and nothing anyone typed.'],
   er_none:['לא נרשמו תקלות ב-30 הימים האחרונים.','No problems recorded in the last 30 days.'], er_clear:['ניקוי הרשימה','Clear the list'], er_clear2:['לחצו שוב לניקוי','Click again to clear'], er_cleared:['הרשימה נוקתה','The list was cleared'],
   er_w_site:['אתר','Website'], er_w_tv:['מסך','Screen'], er_w_admin:['דף הניהול','Admin page'], er_w_mail:['סקריפט האימייל','Email script'], er_d_phone:['טלפון','phone'], er_d_tablet:['טאבלט','tablet'], er_d_computer:['מחשב','computer'], er_d_tv:['טלוויזיה','TV'],
@@ -198,7 +200,9 @@ function normalize(S){
 
 /* ---------- dates (always Jerusalem civil time) ---------- */
 var JPF=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',weekday:'short'});
-function jp(d){var o={};JPF.formatToParts(d||new Date()).forEach(function(p){o[p.type]=p.value;});return {iso:o.year+'-'+o.month+'-'+o.day,hh:+o.hour,mm:+o.minute,ss:+o.second,dow:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday)};}
+/* v6: the display's clock. 0 except in the admins' Shabbat preview, which shows the coming Shabbat at a chosen moment. */
+var PV_OFF=0;function clockNow(){return new Date(Date.now()+(ui.previewDraft?PV_OFF:0));}
+function jp(d){var o={};JPF.formatToParts(d||clockNow()).forEach(function(p){o[p.type]=p.value;});return {iso:o.year+'-'+o.month+'-'+o.day,hh:+o.hour,mm:+o.minute,ss:+o.second,dow:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday)};}
 function isoAdd(iso,n){var a=iso.split('-').map(Number);return new Date(Date.UTC(a[0],a[1]-1,a[2]+n)).toISOString().slice(0,10);}
 function isoDow(iso){var a=iso.split('-').map(Number);return new Date(Date.UTC(a[0],a[1]-1,a[2])).getUTCDay();}
 function civil(iso){var a=iso.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12);}
@@ -269,7 +273,7 @@ function parshaText(wk,lg){if(!wk)return '';if(wk.parsha)return wk.parsha.render
 /* Shabbat or Yom Tov now: from candle lighting (the rav's ruling for the Shabbat board) until it ends. */
 /* v6: is melacha forbidden at this moment (Shabbat or Yom Tov, until nightfall)? The TV holds the day until then (skin.js ctx). */
 function restAt(shul,d){if(!H)return false;try{return !!H.isAssurBemlacha(d,new H.Location(+shul.lat||31.7795,+shul.lng||35.3015,true,TZ),false);}catch(e){return false;}}
-function isShabbatNow(shul){if(!H)return false;try{var loc=new H.Location(+shul.lat||31.7795,+shul.lng||35.3015,true,TZ),now=new Date();if(H.isAssurBemlacha(now,loc,false))return true;var di=dayInfo(jp(now).iso,shul);return !!(di&&di.candles&&now.getTime()>=di.candles.getTime());}catch(e){return false;}}
+function isShabbatNow(shul){if(!H)return false;try{var loc=new H.Location(+shul.lat||31.7795,+shul.lng||35.3015,true,TZ),now=clockNow();if(H.isAssurBemlacha(now,loc,false))return true;var di=dayInfo(jp(now).iso,shul);return !!(di&&di.candles&&now.getTime()>=di.candles.getTime());}catch(e){return false;}}
 /* Chanukah lighting on the evening that starts on civil date iso: {n (candles), time (Date), when} or null.
    Weekday nights: sunset plus the shul's chosen minutes (shul.chanukahMins, 0 = at sunset; the rav's choice).
    Friday: before the Shabbat candles (time = candle lighting). Motzei Shabbat: after Havdalah (time = Shabbat ends). */
@@ -450,15 +454,23 @@ function render(){
     root.classList.toggle('tv-mode',r==='display');
     if(r==='display'){var S2=screenState(),dl2=S2.display.lang;ui.stillFlag=S2.display.shabbatMode==='still'&&isShabbatNow(S2.shul);root.lang=dl2==='en'?'en':'he';root.dir=dl2==='en'?'ltr':'rtl';}
     else{root.lang=lang;root.dir=lang==='he'?'rtl':'ltr';}
-    clearInterval(ui.scT);$app.innerHTML=(r==='display'&&ui.previewDraft?'<div class="pv-bar" role="status"><span>'+esc(t('preview_on'))+'</span><button type="button" data-act="endpreview">'+esc(t('back_edit'))+'</button></div>':'')+SKIN[r](API);if(SKIN.after)SKIN.after(r,API);if(r==='display'){keepAwake();armFs();}return;
+    clearInterval(ui.scT);$app.innerHTML=(r==='display'&&ui.previewDraft?'<div class="pv-bar'+(ui.pvShab?' shab':'')+'" role="status" lang="'+lang+'" dir="'+(lang==='he'?'rtl':'ltr')+'"><span>'+esc(ui.pvShab?t('pv_shab_on',{p:pvParsha()}):t('preview_on'))+'</span><span class="pv-m" role="group" aria-label="'+esc(t('pv_when'))+'">'+['now','fri','sat','end'].map(function(m){return '<button type="button" data-act="pvmoment" data-m="'+m+'" aria-pressed="'+((ui.pvShab||'now')===m)+'">'+esc(t('pv_m_'+m))+'</button>';}).join('')+'</span><button type="button" data-act="endpreview">'+esc(t('back_edit'))+'</button></div>':'')+SKIN[r](API);if(SKIN.after)SKIN.after(r,API);if(r==='display'){keepAwake();armFs();}return;
   }
   root.classList.toggle('tv-mode',r==='display');
   root.lang=lang;root.dir=lang==='he'?'rtl':'ltr';root.classList.toggle('mg-mode',r==='manage');
   $app.innerHTML=renderManage();
   if(r==='manage'){var mh=document.querySelector('.mgh');if(mh)root.style.setProperty('--mgh-h',mh.offsetHeight+'px');if(FB.role)syncTabHash();}
 }
+function pvParsha(){try{var S=screenState(),wk=weekInfo(jp().iso,S.shul);return parshaText(wk,lang==='en'?'en':'he')||t('shabbat');}catch(e){return t('shabbat');}}
 function screenState(){return ui.previewDraft?normalize(clone(ui.previewData||draft)):state;}
-function loadPreview(){try{var pv=JSON.parse(sessionStorage.getItem(PV_KEY)||'null');if(pv&&typeof pv.at==='number'&&Date.now()-pv.at<30*60e3&&pv.d&&typeof pv.d==='object'){ui.previewData=pv.d;ui.previewDraft=true;ui.previewTab=typeof pv.t==='string'&&/^[a-z]{1,12}$/.test(pv.t)?pv.t:'';}else sessionStorage.removeItem(PV_KEY);}catch(e){}}
+function loadPreview(){try{var pv=JSON.parse(sessionStorage.getItem(PV_KEY)||'null');if(pv&&typeof pv.at==='number'&&Date.now()-pv.at<30*60e3&&pv.at<=Date.now()+60e3&&pv.d&&typeof pv.d==='object'){ui.previewData=pv.d;ui.previewDraft=true;ui.pvAt=pv.at;ui.previewTab=typeof pv.t==='string'&&/^[a-z]{1,12}$/.test(pv.t)?pv.t:'';setPvShab(pv.sh);}else sessionStorage.removeItem(PV_KEY);}catch(e){}}
+/* v6 (owner, 2 Dec): the Shabbat preview. The display's clock moves to a moment of the coming Shabbat: Friday night (1.5 hours after candle lighting),
+   Shabbat morning (10:30) or before Shabbat ends (20 minutes before). Only in the preview; the real screen's clock is untouched. */
+function pvTarget(m){var S=screenState(),t=jp(new Date()).iso,wk=weekInfo(t,S.shul),end=function(w){var z=w.havdalah||((dayInfo(w.sat,S.shul)||{}).zm||{}).tzeit;return z&&z.getTime();};
+  if(end(wk)&&Date.now()>end(wk))wk=weekInfo(isoAdd(t,1),S.shul);
+  if(!wk.candles)return null;if(m==='fri')return wk.candles.getTime()+90*60e3;if(m==='end'){var e=end(wk);return e?e-20*60e3:null;}
+  var c=jp(wk.candles);return wk.candles.getTime()+(24*60-(c.hh*60+c.mm)+630)*60e3;}   /* Shabbat morning, 10:30 (no clock change falls between) */
+function setPvShab(m){ui.pvShab=m==='fri'||m==='sat'||m==='end'?m:'';PV_OFF=0;if(ui.pvShab){var x=pvTarget(ui.pvShab);if(x)PV_OFF=x-Date.now();else ui.pvShab='';}}
 /* Back on the admin page after a preview: take the unpublished edits back, merged onto anything published meanwhile. */
 var PV_MAX=30*60e3,ID_RE=/^[\w-]{1,40}$/;
 /* Only when the admin came straight back from this site's board preview (its "Back to editing" button), not from any other page. */
@@ -470,7 +482,7 @@ function takeBackPreview(S,meta){var pv=null;try{pv=JSON.parse(sessionStorage.ge
   ui.fromSub={};var fs=pv.s&&typeof pv.s==='object'?pv.s:{};Object.keys(fs).forEach(function(k){var e=fs[k];if(ID_RE.test(k)&&e&&typeof e.sub==='string'&&ID_RE.test(e.sub)&&LISTS.indexOf(e.col)>=0)ui.fromSub[k]={col:e.col,sub:e.sub};});
   (Array.isArray(pv.u)?pv.u:[]).forEach(function(f){if(typeof f==='string'&&ID_RE.test(f))ui.uploaded[f]=1;});
   ui.restored=true;}
-function endPreview(){try{sessionStorage.removeItem(PV_KEY);}catch(e){}ui.previewDraft=false;ui.previewData=null;}
+function endPreview(){try{sessionStorage.removeItem(PV_KEY);}catch(e){}ui.previewDraft=false;ui.previewData=null;setPvShab('');}
 
 function weekdayList(S,P){return S.times.filter(function(e){return !e.hidden&&e.group==='weekday';}).map(function(e){var dd=(e.days||[]).indexOf(P.dow)>=0?P.iso:isoAdd(P.iso,1);return {e:e,time:entryTime(e,dd,S.shul)};}).sort(function(a,b){return minsOf(a.time)-minsOf(b.time);});}
 function shabbatList(S,wk){return S.times.filter(function(e){return !e.hidden&&e.group==='shabbat';}).map(function(e){var d=(e.days||[]).indexOf(5)>=0&&(e.days||[]).indexOf(6)<0?wk.fri:wk.sat;var dw=(e.days||[]).indexOf(5)>=0&&(e.days||[]).indexOf(6)<0?5:6;return {e:e,dw:dw,time:entryTime(e,d,S.shul)};}).sort(function(a,b){return a.dw-b.dw||minsOf(a.time)-minsOf(b.time);});}
@@ -633,7 +645,7 @@ function tabBody(){
     case 'shul':return mgTitle('shul',t('shul_hint'))+'<div class="panel"><div class="ed-body" style="padding:0">'+fields('shul','',D.shul,SHUL_F)+'</div></div>';
     case 'docs':return mgTitle('docs',t('docs_hint'))+listEditor('docs',D.docs,DOC_F,sumDoc,'add_doc');
     case 'users':return usersTab();
-    case 'screen':return mgTitle('screen',t('screen_hint'))+(siteUrl(D)?'<div class="panel"><h3>'+esc(t('screen_addr'))+'</h3>'+copyRow(screenUrl(D))+'<p class="muted small" style="margin-top:8px">'+esc(t('screen_addr_d'))+'</p></div>':'')+'<div class="panel"><div class="ed-body" style="padding:0">'+fields('display','',D.display,SCREEN_F)+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="'+esc(BASE+'#display')+'" target="_blank" rel="noopener">'+esc(t('open_screen'))+'</a><button class="btn" data-act="preview">'+esc(t('preview_edits'))+'</button></div>';
+    case 'screen':return mgTitle('screen',t('screen_hint'))+(siteUrl(D)?'<div class="panel"><h3>'+esc(t('screen_addr'))+'</h3>'+copyRow(screenUrl(D))+'<p class="muted small" style="margin-top:8px">'+esc(t('screen_addr_d'))+'</p></div>':'')+'<div class="panel"><div class="ed-body" style="padding:0">'+fields('display','',D.display,SCREEN_F)+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="'+esc(BASE+'#display')+'" target="_blank" rel="noopener">'+esc(t('open_screen'))+'</a><button class="btn" data-act="preview">'+esc(t('preview_edits'))+'</button><button class="btn" data-act="preview" data-sh="sat" title="'+esc(t('pv_shab_hint'))+'">'+esc(t('pv_shab'))+'</button></div>';
   }
   return '';
 }
@@ -652,7 +664,7 @@ function overview(){
   return mgTitle('overview',t('m_lead'))+attnHtml+
     '<div class="stat"><div><b class="tn">'+slides+'</b><span>'+esc(t('ov_slides_now'))+'</span></div><div><b class="tn">'+act+'</b><span>'+esc(t('ov_notices'))+'</span></div><div><b class="tn">'+exp+'</b><span>'+esc(t('ov_expiring'))+'</span></div></div>'+
     '<div class="panel"><h3>'+esc(t('ov_quick'))+'</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="quick" data-col="notices">+ '+esc(t('add_notice'))+'</button><button class="btn" data-act="quick" data-col="sponsors">+ '+esc(t('add_sponsor'))+'</button><button class="btn" data-act="quick" data-col="mazal">+ '+esc(t('add_mazal'))+'</button><button class="btn" data-act="quick" data-col="simchas">+ '+esc(t('add_simcha'))+'</button><button class="btn" data-act="quick" data-col="times" data-group="shiur">+ '+esc(t('add_shiur'))+'</button><button class="btn" data-act="tab" data-tab="urgent">'+esc(t('tab_urgent'))+'</button><button class="btn" data-act="clean">'+esc(t('ov_clean'))+'</button><button class="btn" data-act="print">'+esc(t('pr_btn'))+'</button><button class="btn" data-act="wa" aria-expanded="'+(!!ui.waOpen)+'">'+esc(t('wa_btn'))+'</button></div></div>'+(ui.waOpen?waPanel(state):'')+scrPanel()+
-    '<div class="panel"><h3>'+esc(t('ov_setup'))+'</h3><p style="margin-bottom:10px">'+esc(t('screen_hint'))+'</p>'+(url?copyRow(screenUrl(D)):'<p class="muted small">'+esc(t('ov_link_missing'))+'</p>')+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn" href="'+esc(BASE+'#display')+'" target="_blank" rel="noopener">'+esc(t('open_screen'))+'</a><button class="btn" data-act="preview">'+esc(t('preview_edits'))+'</button></div></div>'+errPanel()+metaPanel();
+    '<div class="panel"><h3>'+esc(t('ov_setup'))+'</h3><p style="margin-bottom:10px">'+esc(t('screen_hint'))+'</p>'+(url?copyRow(screenUrl(D)):'<p class="muted small">'+esc(t('ov_link_missing'))+'</p>')+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn" href="'+esc(BASE+'#display')+'" target="_blank" rel="noopener">'+esc(t('open_screen'))+'</a><button class="btn" data-act="preview">'+esc(t('preview_edits'))+'</button><button class="btn" data-act="preview" data-sh="sat" title="'+esc(t('pv_shab_hint'))+'">'+esc(t('pv_shab'))+'</button></div></div>'+errPanel()+metaPanel();
 }
 /* v5 (owner, 1 Dec): this week's message for the shul's WhatsApp, built from what the website shows (nothing else), in Hebrew or English.
    WhatsApp shows *words* in bold. Copy it, or open WhatsApp with it ready to send. */
@@ -1141,11 +1153,11 @@ $app.addEventListener('click',function(e){
   if(act==='scrdel'){var sid=b.dataset.id;if(/^[A-Za-z0-9]{20}$/.test(sid||''))FB.db.collection('screens').doc(sid).delete().then(function(){toast(t('scr_deleted'));},function(err){toast(t('pend_fail',{c:(err&&err.code)||'error'}));});return;}
   if(act==='walang'){ui.waLang=b.dataset.lg==='en'?'en':'he';refreshPanel();return;}
   if(act==='go'){var s=document.getElementById(b.dataset.to);if(s)s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return;}
-  if(act==='nav'){ui.previewDraft=false;if(b.dataset.to){location.hash=b.dataset.to;}else{history.replaceState(null,'',location.pathname+location.search);render();window.scrollTo(0,0);}return;}
+  if(act==='nav'){ui.previewDraft=false;setPvShab('');if(b.dataset.to){location.hash=b.dataset.to;}else{history.replaceState(null,'',location.pathname+location.search);render();window.scrollTo(0,0);}return;}
   if(act==='lang'){lang=okLang(b.dataset.lang);try{localStorage.setItem('shul-lang',lang);}catch(err){}render();return;}
   if(act==='copy'){e.preventDefault();var txt=b.dataset.text;var done=function(){var o=b.textContent;b.textContent=t('copied');setTimeout(function(){b.textContent=o;},1500);};try{navigator.clipboard.writeText(txt).then(done,function(){selectNear(b);});}catch(err){selectNear(b);}return;}
   if(act==='fs'){var de=document.documentElement;if(de.requestFullscreen)de.requestFullscreen().catch(function(){});b.hidden=true;keepAwake();return;}
-  if(act==='endpreview'){ui.previewDraft=false;location.href=BASE+'admin/#manage'+(ui.previewTab?'/'+ui.previewTab:'');return;}  /* straight to the admin page (a hash change here would drop the preview copy before the admin page could take it back) */
+  if(act==='endpreview'){ui.previewDraft=false;setPvShab('');location.href=BASE+'admin/#manage'+(ui.previewTab?'/'+ui.previewTab:'');return;}  /* straight to the admin page (a hash change here would drop the preview copy before the admin page could take it back) */
   if(act==='tab'){ui.tab=b.dataset.tab;ui.navOpen=false;render();window.scrollTo(0,0);return;}
   if(act==='mgnav'){ui.navOpen=!ui.navOpen;render();if(ui.navOpen){var f=document.querySelector('.mg-tabs [aria-current="true"]');if(f)f.focus();}return;}
   if(act==='spadd'||act==='spedit'){   /* v5.1: from a Shabbat in "Upcoming Shabbatot" to its sponsor, opened, with the cursor in "Sponsored by" */
@@ -1163,7 +1175,8 @@ $app.addEventListener('click',function(e){
   }
   if(act==='rmimg'){var o4=target(b.dataset.col,b.dataset.id);if(o4){o4[b.dataset.k]=null;refreshCard(b.dataset.col,b.dataset.id,true);updateBar();}return;}
   if(act==='publish'){if(settled(e))publish();return;}
-  if(act==='preview'){try{sessionStorage.setItem(PV_KEY,JSON.stringify({at:Date.now(),d:draft,b:base,rev:ui.baseRev,s:ui.fromSub||{},u:Object.keys(ui.uploaded||{}),t:ui.tab}));location.href=BASE+'#display';}catch(e){ui.previewDraft=true;ui.previewTab=ui.tab;location.hash='display';}return;}
+  if(act==='preview'){var shm=b.dataset.sh==='fri'||b.dataset.sh==='sat'||b.dataset.sh==='end'?b.dataset.sh:'';try{sessionStorage.setItem(PV_KEY,JSON.stringify({at:Date.now(),d:draft,b:base,rev:ui.baseRev,s:ui.fromSub||{},u:Object.keys(ui.uploaded||{}),t:ui.tab,sh:shm}));location.href=BASE+'#display';}catch(e){ui.previewDraft=true;ui.previewTab=ui.tab;setPvShab(shm);location.hash='display';}return;}
+  if(act==='pvmoment'){if(ui.previewDraft){setPvShab(b.dataset.m);render();}return;}
   if(act==='signin'){signIn(false);return;}
   if(act==='switch'){signIn(true);return;}
   if(act==='signout'){if(FB.auth)FB.auth.signOut().then(function(){stopAdminData();return FB.db.terminate();}).then(function(){return FB.db.clearPersistence();}).catch(function(){}).then(function(){location.reload();});return;}
@@ -1222,6 +1235,7 @@ function checkRelease(S){
 setInterval(function(){
   var r=route(),P=jp();
   if(r==='display'){
+    if(ui.previewDraft&&ui.pvAt&&Date.now()-ui.pvAt>PV_MAX){endPreview();render();return;}   /* the edits can't come back after that either (takeBackPreview) */
     var S=screenState();
     if(P.hh===3&&P.mm===30&&P.ss<2&&!ui.previewDraft&&navigator.onLine!==false&&!isShabbatNow(S.shul)){location.reload();return;}
     if(P.mm===7&&ui.relHour!==P.hh){ui.relHour=P.hh;checkRelease(S);}
@@ -1339,7 +1353,7 @@ if('serviceWorker' in navigator&&window.isSecureContext&&!window.SHUL_EMULATOR){
 var API={rcNote:rcNote,
   get state(){return state;},screenState:screenState,get lang(){return lang;},get ready(){return ui.ready;},get role(){return FB.role;},base:BASE,ui:ui,render:render,
   addStrings:function(o){for(var k in o)L[k]=o[k];},t:t,pick:pick,esc:esc,jp:jp,isoAdd:isoAdd,isoDow:isoDow,hm:hm,minsOf:minsOf,fmtShort:fmtShort,kiddushPlanned:kiddushPlanned,fmtDate:fmtDate,gregLong:gregLong,locale:locale,DOW:DOW,
-  dayInfo:dayInfo,weekInfo:weekInfo,shabbatName:shabbatName,chanukahTonight:chanukahTonight,hebDate:hebDate,parshaText:parshaText,seasonal:seasonal,isShabbatNow:isShabbatNow,restAt:restAt,clockOk:clockOk,ZKEYS:ZKEYS,zText:zText,
+  dayInfo:dayInfo,weekInfo:weekInfo,shabbatName:shabbatName,chanukahTonight:chanukahTonight,hebDate:hebDate,parshaText:parshaText,seasonal:seasonal,isShabbatNow:isShabbatNow,restAt:restAt,clockNow:clockNow,clockOk:clockOk,ZKEYS:ZKEYS,zText:zText,
   dayTimes:dayTimes,entryTime:entryTime,ruleText:ruleText,daysLabel:daysLabel,nextTefillah:nextTefillah,inText:inText,weekdayList:weekdayList,shabbatList:shabbatList,shiurList:shiurList,shiurimOn:shiurimOn,
   noticeOn:noticeOn,sponsorsFor:sponsorsFor,mazalFor:mazalFor,simchasFor:simchasFor,refuahFor:refuahFor,yahrzeitsFor:yahrzeitsFor,urgentText:urgentText,docsFor:docsFor,docHtml:docHtml,docLink:docLink,
   imgAttr:imgAttr,imgUrl:imgUrl,preload:preload,qrSvg:qrSvg,safeUrl:safeUrl,siteUrl:siteUrl,TSCALE:TSCALE,keepAwake:keepAwake,

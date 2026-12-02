@@ -131,7 +131,7 @@ var IC={
 /* ---------- calendar layer: sunset rollover, themes, readings ---------- */
 /* After sunset the Hebrew date and day move on ("ליל שישי"), except at the end of Shabbat or Yom Tov, which holds until nightfall. */
 function ctx(S,now){
-  now=now||new Date();var P=A.jp(now),di=A.dayInfo(P.iso,S.shul),sh=di&&di.zm&&di.zm.shkia;
+  now=now||(A.clockNow?A.clockNow():new Date());var P=A.jp(now),di=A.dayInfo(P.iso,S.shul),sh=di&&di.zm&&di.zm.shkia;
   var eve=!!(sh&&now.getTime()>=sh.getTime());
   /* v6 (found 2 Dec): from sunset until Shabbat or Yom Tov ends, it is still that day: the header, the parasha and the times don't move
      to the next week until nightfall. Only when the next day is not Shabbat or Yom Tov too (then the evening is its eve, as before). */
@@ -236,7 +236,7 @@ function halFetch(cb){
     }).catch(function(){return rec;});
   }).then(function(rec){if(rec&&(rec.ref||rec.daf)){try{localStorage.setItem(HAL_KEY,JSON.stringify(rec));}catch(e){}if(cb)cb();}}).catch(function(){}).then(function(){HAL_BUSY=false;});
 }
-function dafLabel(d,lg){var i=String(d).lastIndexOf(' ');if(i<1)return d;var m=d.slice(0,i),p=d.slice(i+1);return rtl(lg)?'מסכת '+m+', דף '+p:m+', daf '+p;}
+function dafLabel(d,lg){d=String(d);var i=d.lastIndexOf(' ');if(i<1)return d;var m=d.slice(0,i),p=d.slice(i+1);return rtl(lg)?'מסכת '+m+', דף '+p:m+', daf '+p;}
 function dafToday(lg){var h=halToday();return h&&h.daf?(rtl(lg)?h.daf.he:h.daf.en):'';}
 function isDaf(e){return /דף|daf/i.test((e.nameHe||'')+' '+(e.nameEn||''));}
 
@@ -694,7 +694,10 @@ function stillBoard(S,c){
   return '<div class="fc s-still">'+(emb?'<div class="art sm">'+emb+'</div>':'')+'<p class="kick">'+TLs(S,chag?'v3_chag_sameach':'v3_shabbat_shalom')+'</p><h2>'+E(title)+'</h2>'+(sub.length?'<p class="ss-sub">'+E(sub.join(', '))+'</p>':'')+'</div>';
 }
 /* ---- fitting and scaling ---- */
-function scaleTv(){var c=document.getElementById('tv3-c');if(!c)return;var k=Math.min(window.innerWidth/1920,window.innerHeight/1080);c.style.transform='translate(-50%,-50%) scale('+k.toFixed(4)+')';}
+/* In an admin's preview the screen sits under the preview bar, so the header (the day, the parasha) stays in view. */
+function scaleTv(){var c=document.getElementById('tv3-c');if(!c)return;var o=document.getElementById('tv3'),pb=document.querySelector('.pv-bar'),top=pb?pb.offsetHeight:0;
+  if(pb&&!pb._ro&&window.ResizeObserver){pb._ro=new ResizeObserver(function(){scaleTv();});pb._ro.observe(pb);}   /* the bar's height settles once its font loads */
+  if(o)o.style.top=top?top+'px':'';var k=Math.min(window.innerWidth/1920,(window.innerHeight-top)/1080);c.style.transform='translate(-50%,-50%) scale('+k.toFixed(4)+')';}
 function fitBox(el,prop,min){
   if(!el)return;var boxes=[el].concat([].slice.call(el.querySelectorAll('.fc,.cards>div,.spc')));   /* v5.1: each sponsor card too, so a long message shrinks the slide instead of spilling */
   var over=function(){for(var i=0;i<boxes.length;i++){if(boxes[i].scrollHeight>boxes[i].clientHeight+2||boxes[i].scrollWidth>boxes[i].clientWidth+2)return true;}return false;};

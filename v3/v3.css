@@ -476,6 +476,13 @@ background:linear-gradient(to left,#1B2257 0%,#463C7C 12%,#D48C78 17%,#5A8BD3 25
 /* Preview of an admin's unpublished edits on the board (opened from the admin page) */
 .pv-bar{position:fixed;top:0;inset-inline:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 16px;background:#F2B94B;color:#2A1C00;font-family:'Assistant',system-ui,sans-serif;font-weight:800;font-size:16px}
 .pv-bar button{border:0;border-radius:999px;background:#131C4C;color:#fff;font:inherit;font-size:15px;padding:6px 16px;cursor:pointer}
+/* v6: when to preview: now, or a moment of the coming Shabbat (Friday night, Shabbat morning, before Shabbat ends) */
+.pv-bar{flex-wrap:wrap;gap:8px 16px}
+.pv-m{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:3px;border-radius:999px;background:rgba(42,28,0,.12);max-width:100%}
+.pv-bar .pv-m button{background:transparent;color:#2A1C00;padding:5px 14px}
+@media (max-width:640px){.pv-bar{padding:6px 10px;gap:6px 10px;font-size:14px;line-height:1.3}.pv-bar>span:first-child{text-align:center}.pv-m{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;width:100%;max-width:360px}.pv-bar .pv-m button{padding:5px 8px;font-size:14px;border-radius:11px}.pv-bar>button{padding:5px 14px;font-size:14px}}
+.pv-bar .pv-m button[aria-pressed=true]{background:#131C4C;color:#fff}
+.pv-bar button:focus-visible{outline:3px solid #131C4C;outline-offset:2px}
 
 /* board sign-in: at the foot of the page, out of members' way (v4) */
 .sbf{margin:10px 16px 28px;text-align:center;font-size:14px}
