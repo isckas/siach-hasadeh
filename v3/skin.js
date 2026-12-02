@@ -129,10 +129,14 @@ var IC={
 };
 
 /* ---------- calendar layer: sunset rollover, themes, readings ---------- */
-/* After sunset the Hebrew date and day move on ("ליל שישי"). */
+/* After sunset the Hebrew date and day move on ("ליל שישי"), except at the end of Shabbat or Yom Tov, which holds until nightfall. */
 function ctx(S,now){
   now=now||new Date();var P=A.jp(now),di=A.dayInfo(P.iso,S.shul),sh=di&&di.zm&&di.zm.shkia;
-  var eve=!!(sh&&now.getTime()>=sh.getTime()),eIso=eve?A.isoAdd(P.iso,1):P.iso,edi=eve?A.dayInfo(eIso,S.shul):di;
+  var eve=!!(sh&&now.getTime()>=sh.getTime());
+  /* v6 (found 2 Dec): from sunset until Shabbat or Yom Tov ends, it is still that day: the header, the parasha and the times don't move
+     to the next week until nightfall. Only when the next day is not Shabbat or Yom Tov too (then the evening is its eve, as before). */
+  if(eve&&A.restAt&&A.restAt(S.shul,now)&&!A.restAt(S.shul,new Date(now.getTime()+3*3600e3)))eve=false;
+  var eIso=eve?A.isoAdd(P.iso,1):P.iso,edi=eve?A.dayInfo(eIso,S.shul):di;
   return {now:now,P:P,di:di,eve:eve,eIso:eIso,edi:edi};
 }
 function hebLong(hd,lg){
