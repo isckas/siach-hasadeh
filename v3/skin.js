@@ -232,6 +232,7 @@ function halFetch(cb){
     }).catch(function(){return rec;});
   }).then(function(rec){if(rec&&(rec.ref||rec.daf)){try{localStorage.setItem(HAL_KEY,JSON.stringify(rec));}catch(e){}if(cb)cb();}}).catch(function(){}).then(function(){HAL_BUSY=false;});
 }
+function dafLabel(d,lg){var i=String(d).lastIndexOf(' ');if(i<1)return d;var m=d.slice(0,i),p=d.slice(i+1);return rtl(lg)?'מסכת '+m+', דף '+p:m+', daf '+p;}
 function dafToday(lg){var h=halToday();return h&&h.daf?(rtl(lg)?h.daf.he:h.daf.en):'';}
 function isDaf(e){return /דף|daf/i.test((e.nameHe||'')+' '+(e.nameEn||''));}
 
@@ -568,8 +569,8 @@ function tColA(S,c,still){
   var cr=shab?null:chanRow(S,c.P.iso,lg);
   if(cr){list=list.concat([{cdl:1,name:E(cr.name),sub:E(cr.sub),time:cr.time,past:A.minsOf(cr.time)<now}]).sort(function(a,b){return A.minsOf(a.time)-A.minsOf(b.time);});}
   var row=function(x){if(x.cdl)return '<li class="cdl'+(x.past?' past':'')+'"><span>'+x.name+(x.sub?'<small>'+x.sub+'</small>':'')+'</span><b>'+E(x.time)+'</b></li>';
-    var past=!still&&A.minsOf(x.time)<now,isN=nx&&nx.e===x.e&&nx.time===x.time,tch=x.e.group==='shiur'?TPs(S,x.e,'teacher'):'',dd=x.e.group==='shiur'&&isDaf(x.e)&&daf&&!shab?E(T('v3_daf_today',{d:daf},lg)):'';
-    var sub=[dd,tch].filter(Boolean).join(', ');return '<li class="'+(past?'past ':'')+(isN?'next':'')+'"><span>'+TPs(S,x.e,'name')+(sub?'<small>'+sub+'</small>':'')+'</span><b>'+E(x.time||'—')+'</b></li>';};
+    var past=!still&&A.minsOf(x.time)<now,isN=nx&&nx.e===x.e&&nx.time===x.time,tch=x.e.group==='shiur'?TPs(S,x.e,'teacher'):'',dd=x.e.group==='shiur'&&isDaf(x.e)&&daf?'<em class="daf">'+E(dafLabel(daf,lg))+'</em>':'';   /* v6 (owner, 2 Dec): the masechta and daf, clearly, Shabbat too */
+    var sub=tch;return '<li class="'+(past?'past ':'')+(isN?'next':'')+'"><span>'+TPs(S,x.e,'name')+dd+(sub?'<small>'+sub+'</small>':'')+'</span><b>'+E(x.time||'—')+'</b></li>';};
   var chips=chipsFor(c),give=still?'':giveCard(S);
   return '<div class="ta-in" id="ta-in"><div class="clock" id="t3-clock">'+pad(c.P.hh)+':'+pad(c.P.mm)+'</div>'+
     (nx?'<div class="nxc"><small>'+TLs(S,'v3_next')+'</small><div class="nxc-r"><span>'+TPs(S,nx.e,'name')+'</span><b>'+E(nx.time)+'</b></div><em>'+E(nx.tomorrow?T('tomorrow',null,lg):inLong(nx.mins,lg))+'</em></div>':'')+
