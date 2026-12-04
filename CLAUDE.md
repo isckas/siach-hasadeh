@@ -38,8 +38,8 @@ Keep going until it works live; don't stop at "pushed".
 
 ## Releases and version numbers (owner, 4 Dec)
 - One plain number per release: v6 is live (6.0.0), the next is v7. The live number is VERSION in app.js, version.json and the foot of the admin menu; the top line of V4.md always says what is live and what is next.
-- Every request, idea or bug goes onto the next version's list in V4.md. Nothing is built, mocked up or pushed for it until the owner says so. When he says, the whole plan is reviewed with him, then built, checked and pushed in one release.
-- Never push to main without the owner's go for that release, and never start a side release (a 6.0.1) to get one item out early. A security hole is prepared at once and the owner is told straight away; it goes live when he says.
+- The process (owner, 4 Dec, 10:25): (1) he gives features, requests and bugs, and each goes onto the next version's list in V4.md, nothing built yet; (2) he reviews the plan with Claude and they settle every open question; (3) when he says go, Claude does everything to completion without asking again: builds it, runs every check, does the independent security review itself (the owner does not review security), pushes, checks it live on every address, republishes the guide, and reports when it works live.
+- Never push to main without his go for that plan, and never start a side release to get one item out early. A security hole is prepared at once and the owner is told straight away; it goes live with his go. A go on a plan that names a Firestore rules change is the OK to publish those rules.
 
 ## Deploying
 - No small deploys. Work and test locally, then do one push of all the changes together.
