@@ -136,11 +136,13 @@ function ctx(S,now){
      Shabbat board starts (candle lighting is before sunset only then: on a Saturday night into Yom Tov it is after, and sunset stays). */
   var sw=sh&&di.candles&&di.candles.getTime()<sh.getTime()?di.candles:sh;
   var eve=!!(sw&&now.getTime()>=sw.getTime());
+  /* The prayer notes still turn at sunset: Mincha after candle lighting on Friday is Friday's Mincha (release review, 4 Dec). */
+  var night=!!(sh&&now.getTime()>=sh.getTime());
   /* v6 (found 2 Dec): from sunset until Shabbat or Yom Tov ends, it is still that day: the header, the parasha and the times don't move
      to the next week until nightfall. Only when the next day is not Shabbat or Yom Tov too (then the evening is its eve, as before). */
-  if(eve&&A.restAt&&A.restAt(S.shul,now)&&!A.restAt(S.shul,new Date(now.getTime()+3*3600e3)))eve=false;
+  if(eve&&A.restAt&&A.restAt(S.shul,now)&&!A.restAt(S.shul,new Date(now.getTime()+3*3600e3))){eve=false;night=false;}
   var eIso=eve?A.isoAdd(P.iso,1):P.iso,edi=eve?A.dayInfo(eIso,S.shul):di;
-  return {now:now,P:P,di:di,eve:eve,eIso:eIso,edi:edi,shul:S.shul};
+  return {now:now,P:P,di:di,eve:eve,night:night,eIso:eIso,edi:edi,shul:S.shul};
 }
 function hebLong(hd,lg){
   if(!hd)return '';
@@ -189,9 +191,9 @@ function holLine(c,lg){
 /* Tefillah notes, with the shul's customs on Yom HaAtzmaut and Yom Yerushalayim (Hallel with a bracha, no Tachanun). */
 function chipsFor(c){
   /* After sunset the next prayer is that evening's Arvit, which belongs to the coming day: Friday night has Shabbat's Amida (no ותן טל ומטר), Motzei Shabbat a weekday Amida (with it). Only the Amida's additions apply at night; Hallel, Tachanun and fast-day notes are daytime. */
-  if(c.eve&&c.edi)return A.seasonal(c.edi,(c.P.dow+1)%7).filter(function(k){return /^s_(mashiv|tal|umatar|bracha|yaaleh|nissim)$/.test(k);});
+  if(c.night&&c.edi)return A.seasonal(c.edi,(c.P.dow+1)%7).filter(function(k){return /^s_(mashiv|tal|umatar|bracha|yaaleh|nissim)$/.test(k);});
   var out=A.seasonal(c.di,c.P.dow).slice(),ds=descs(c.di),nat=ds.some(function(d){return /^Yom HaAtzma|^Yom Yerushalayim$/.test(d);});
-  var tomD=A.dayInfo(A.isoAdd(c.P.iso,1),A.state.shul),eveNat=descs(tomD).some(function(d){return /^Yom HaAtzma|^Yom Yerushalayim$/.test(d);});
+  var tomD=A.dayInfo(A.isoAdd(c.P.iso,1),c.shul||A.state.shul),eveNat=descs(tomD).some(function(d){return /^Yom HaAtzma|^Yom Yerushalayim$/.test(d);});
   if(nat){out=out.filter(function(k){return !/^s_tach|^s_notach|^s_hallel/.test(k);});out.push('s_notach','v3_hallel_bracha');}
   else if(eveNat&&out.indexOf('s_tach')>=0)out[out.indexOf('s_tach')]='s_tach_s';
   if(ds.some(function(d){return /^(Tzom Gedaliah|Asara B'Tevet|Ta'anit Esther|Tzom Tammuz)$/.test(d);}))out.push('v3_aneinu','v3_selichot','v3_avinu');
