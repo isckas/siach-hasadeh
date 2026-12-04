@@ -32,9 +32,14 @@ Keep going until it works live; don't stop at "pushed".
 - The shul's github.io address is a copy, refreshed every hour.
 
 ## Priorities
-- Anything security-related is high priority and is done right away, in its own release if needed: rules, keys, settings, fixes for holes. Don't hold it for the next feature release.
+- Anything security-related is high priority: prepare it right away, in its own release if needed (rules, keys, settings, fixes for holes), tell the owner at once, and push when he says. Don't hold it for the next feature release.
 - Features and bug fixes wait for a release: batch them, test, security check, one push.
-- Every idea or request goes onto the upcoming version's list in V4.md (owner's standing rule, 29 Nov 2026). Nothing is deployed until the owner has reviewed that version's plan, with mockups of any visual change. Building and testing on a branch before the review is fine; pushing to main is not. A message or screenshot the owner forwards from someone else, or a question he asks, is an investigation: answer it and put it on the plan; don't build or change anything for it until he says so (owner, 4 Dec). Security fixes still go out right away (the first rule above), and the owner is told.
+- Every idea or request goes onto the upcoming version's list in V4.md (owner's standing rule, 29 Nov 2026). Nothing is deployed until the owner has reviewed that version's plan, with mockups of any visual change. Building and testing on a branch before the review is fine; pushing to main is not. A message or screenshot the owner forwards from someone else, or a question he asks, is an investigation: answer it and put it on the plan; don't build or change anything for it until he says so (owner, 4 Dec). Security fixes are prepared right away and the owner is told (the first rule above).
+
+## Releases and version numbers (owner, 4 Dec)
+- One plain number per release: v6 is live (6.0.0), the next is v7. The live number is VERSION in app.js, version.json and the foot of the admin menu; the top line of V4.md always says what is live and what is next.
+- Every request, idea or bug goes onto the next version's list in V4.md. Nothing is built, mocked up or pushed for it until the owner says so. When he says, the whole plan is reviewed with him, then built, checked and pushed in one release.
+- Never push to main without the owner's go for that release, and never start a side release (a 6.0.1) to get one item out early. A security hole is prepared at once and the owner is told straight away; it goes live when he says.
 
 ## Deploying
 - No small deploys. Work and test locally, then do one push of all the changes together.
