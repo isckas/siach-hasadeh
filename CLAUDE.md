@@ -34,7 +34,7 @@ Keep going until it works live; don't stop at "pushed".
 ## Priorities
 - Anything security-related is high priority and is done right away, in its own release if needed: rules, keys, settings, fixes for holes. Don't hold it for the next feature release.
 - Features and bug fixes wait for a release: batch them, test, security check, one push.
-- Every idea or request goes onto the upcoming version's list in V4.md (owner's standing rule, 29 Nov 2026). Nothing is deployed until the owner has reviewed that version's plan, with mockups of any visual change. Building and testing on a branch before the review is fine; pushing to main is not. Security fixes still go out right away (the first rule above), and the owner is told.
+- Every idea or request goes onto the upcoming version's list in V4.md (owner's standing rule, 29 Nov 2026). Nothing is deployed until the owner has reviewed that version's plan, with mockups of any visual change. Building and testing on a branch before the review is fine; pushing to main is not. A message or screenshot the owner forwards from someone else, or a question he asks, is an investigation: answer it and put it on the plan; don't build or change anything for it until he says so (owner, 4 Dec). Security fixes still go out right away (the first rule above), and the owner is told.
 
 ## Deploying
 - No small deploys. Work and test locally, then do one push of all the changes together.
@@ -57,6 +57,7 @@ Keep going until it works live; don't stop at "pushed".
 - Israel (il) calendar, Dati Leumi customs: Hallel with a bracha and no Tachanun on Yom HaAtzmaut and Yom Yerushalayim.
 - Hebcal 6.14 gets the edges of Chanukah wrong (Hallel on the eve, half Hallel on Rosh Chodesh Tevet, no Tachanun the day after). app.js seasonal() corrects them.
 - Holiday themes switch on at sunset the evening before. Chanukah's starts with the first candle.
+- The Jewish day starts in the evening (owner, 4 Dec): everything date-based (holiday line, Chanukah candle number and menorah, themes, notes, "today"/"tonight" slides) follows the local zmanim, never the civil date. In the daytime of Shabbat Chanukah it is the candle lit the night before.
 
 ## Admins' how-to guide
 - The admins have a separate step-by-step guide page that opens admin sections by address (#manage/<section>). When an admin feature, label or section changes, update the guide in the same release, and keep the section ids stable.
