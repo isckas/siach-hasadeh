@@ -37,7 +37,7 @@ var STR={
   f3_hdate_yahrzeit:['תאריך הפטירה העברי','Hebrew date of passing'], f3_hdate_birthday:['יום ההולדת העברי','Hebrew birthday'],
   f3_hday:['יום','Day'], f3_hmonth:['חודש','Month'], f3_hyear:['שנה (לא חובה)','Year (optional)'], f3_hyear_ph:['למשל: תשמ״ח','e.g. 5748'],
   f3_greg_q:['יודעים רק את התאריך הלועזי?','Only know the regular date?'], f3_greg:['התאריך הלועזי','Regular date'], f3_after:['אחרי השקיעה','After sunset'], f3_greg_res:['התאריך העברי: {d}','Hebrew date: {d}'],
-  f3_rel:['קרבה (לא חובה)','Relationship (optional)'], f3_rel_ph:['למשל: אביו של ראובן לוי','e.g. father of Reuven Levi'],
+  f3_rel:['קרבה, בגוף שלישי (לא חובה)','Relationship, in the third person (optional)'], f3_rel_ph:['למשל: אביו של ראובן לוי','e.g. father of Reuven Levi'],
   f3_who_refuah:['שם לרפואה','Name for a refuah'], f3_who_refuah_ph:['למשל: יעקב בן שרה','e.g. Yaakov ben Sarah'], f3_until_opt:['עד תאריך (לא חובה)','Until (optional)'],
   f3_who_birthday:['של מי יום ההולדת','Whose birthday'], f3_who_birthday_ph:['למשל: שירה כהן','e.g. Shira Cohen'],
   f3_name:['השם שלך','Your name'], f3_phone:['הטלפון שלך (לא חובה)','Your phone (optional)'],
@@ -62,11 +62,11 @@ var STR={
   /* dates and TV */
   v3_leil:['ליל {d}','{d} night'], v3_leil_shabbat:['ליל שבת','Friday night'], v3_motzash:['מוצאי שבת','Motzaei Shabbat'],
   v3_kind:['בית כנסת בצמח השדה, מעלה אדומים','Tzemach HaSadeh, Ma\'ale Adumim'],
-  v3_chan_nr:['חנוכה, נר {o}','Chanukah, {o} candle'], v3_zot:['זאת חנוכה','Zot Chanukah'],
+  v3_chan_nr:['חנוכה, נר {o}','Chanukah, {o} candle'], v3_zot:['זאת חנוכה','Zot Chanukah'], v3_erev_chan:['ערב חנוכה','Erev Chanukah'],
   v3_yz_title:['יארצייט השבוע','This week\'s yahrzeits'], v3_nishmat:['תהא נשמתם צרורה בצרור החיים','May their souls be bound up in the bond of life'],
   v3_d_today:['היום','Today'], v3_d_tom:['מחר','Tomorrow'], v3_d_tom_fri:['מחר, ערב שבת','Tomorrow, Friday'], v3_d_shabbat:['בשבת קודש','On Shabbat'], v3_d_on:['ביום {d}','On {d}'],
   v3_mem_title:['לוח הזיכרון','Memorial wall'], v3_mem_today:['יום הפטירה היום','Yahrzeit today'], v3_mem_month:['חודש הפטירה','Month of passing'], v3_mem_first:['השנה הראשונה','First year'], v3_mem_by:['הונצח על ידי {b}','Dedicated by {b}'],
-  v3_sp_title:['השבוע בחסות','This week\'s sponsors'], v3_sp_thanks:['תודה למשפחות שהקדישו השבוע','Thank you to this week\'s sponsors'], v3_sp_cta:['רוצים להקדיש קידוש, סעודה שלישית או שיעור? פנו לגבאים.','Want to sponsor a Kiddush, Seudah Shlishit or a shiur? Speak to the gabbaim.'],
+  v3_sp_title:['השבת תרומת','This Shabbat, donated by'], v3_sp_thanks:['תודה למשפחות שהקדישו השבוע','Thank you to this week\'s sponsors'], v3_sp_cta:['רוצים להקדיש קידוש, סעודה שלישית או שיעור? פנו לגבאים.','Want to sponsor a Kiddush, Seudah Shlishit or a shiur? Speak to the gabbaim.'],
   v3_hal_title:['הלכה יומית','Halacha Yomit'], v3_hal_seif:['סעיף {s}','Se\'if {s}'], v3_hal_full:['ההלכה המלאה עם המפרשים','The full halacha with commentaries'], v3_hal_scan:['סרקו לקריאה בספריא','Scan to read it on Sefaria'], v3_hal_src:['הטקסט מספריא','Text from Sefaria'],
   v3_next_up:['בהמשך','Coming up'],
   v3_tonight_n:['הלילה מדליקים {n} נרות','Tonight we light {n} candles'], v3_tonight_1:['הלילה מדליקים נר אחד','Tonight we light one candle'],
@@ -132,12 +132,15 @@ var IC={
 /* After sunset the Hebrew date and day move on ("ליל שישי"), except at the end of Shabbat or Yom Tov, which holds until nightfall. */
 function ctx(S,now){
   now=now||(A.clockNow?A.clockNow():new Date());var P=A.jp(now),di=A.dayInfo(P.iso,S.shul),sh=di&&di.zm&&di.zm.shkia;
-  var eve=!!(sh&&now.getTime()>=sh.getTime());
+  /* v7 (owner, 4 Dec): the Jewish day starts in the evening. It turns at sunset, and on Friday and holiday eves at candle lighting, when the
+     Shabbat board starts (candle lighting is before sunset only then: on a Saturday night into Yom Tov it is after, and sunset stays). */
+  var sw=sh&&di.candles&&di.candles.getTime()<sh.getTime()?di.candles:sh;
+  var eve=!!(sw&&now.getTime()>=sw.getTime());
   /* v6 (found 2 Dec): from sunset until Shabbat or Yom Tov ends, it is still that day: the header, the parasha and the times don't move
      to the next week until nightfall. Only when the next day is not Shabbat or Yom Tov too (then the evening is its eve, as before). */
   if(eve&&A.restAt&&A.restAt(S.shul,now)&&!A.restAt(S.shul,new Date(now.getTime()+3*3600e3)))eve=false;
   var eIso=eve?A.isoAdd(P.iso,1):P.iso,edi=eve?A.dayInfo(eIso,S.shul):di;
-  return {now:now,P:P,di:di,eve:eve,eIso:eIso,edi:edi};
+  return {now:now,P:P,di:di,eve:eve,eIso:eIso,edi:edi,shul:S.shul};
 }
 function hebLong(hd,lg){
   if(!hd)return '';
@@ -165,12 +168,21 @@ var THEME_RULES=[
 function themeOfDi(di){var ds=descs(di);for(var i=0;i<THEME_RULES.length;i++){for(var j=0;j<ds.length;j++)if(THEME_RULES[i][0].test(ds[j]))return THEME_RULES[i][1];}return '';}
 function themeNow(S,c){if(S.display.themes===false)return '';var th=themeOfDi(c.edi);return th;}
 function evOf(di,re){var out=null;holsOf(di).forEach(function(e){if(!out&&re.test(e.getDesc()))out=e;});return out;}
-function candlesTonight(c){var e=evOf(c.di,/^Chanukah: \d Candles?$/);if(!e)return 0;var m=e.getDesc().match(/^Chanukah: (\d) Candles?$/);return m?+m[1]:0;}
+function candlesOn(di){var e=evOf(di,/^Chanukah: \d Candles?$/);if(!e)return 0;var m=e.getDesc().match(/^Chanukah: (\d) Candles?$/);return m?+m[1]:0;}
+/* The candle lit this civil evening (the calendar puts each candle on the civil date of its evening): for "tonight we light" and the lighting time. */
+function candlesTonight(c){return candlesOn(c.di);}
+/* v7 (owner, 4 Dec): the candle of the Jewish day. From the evening switch it is tonight's; in the daytime it is the one lit the night before
+   (Shabbat morning of the first day: the first candle). */
+function candleOfDay(c){if(c.eve)return candlesOn(c.di);return candlesOn(A.dayInfo(A.isoAdd(c.P.iso,-1),c.shul||A.state.shul));}
 /* Header line: holidays of the (rolled-over) day, with Chanukah as "נר שלישי" and the Omer. */
 function holLine(c,lg){
   var out=[],loc=A.locale(lg),chan=false;
-  holsOf(c.edi).forEach(function(e){var d=e.getDesc();if(/^Chanukah/.test(d)){if(/^Chanukah: ([2-8] Candles|8th Day)/.test(d))chan=true;return;}out.push(e.render(loc));});
-  if(chan||candlesTonight(c)){var n=candlesTonight(c);out.unshift(n?T('v3_chan_nr',{o:ORD[rtl(lg)?'he':'en'][n-1]},lg):T('v3_zot',null,lg));}
+  holsOf(c.edi).forEach(function(e){var d=e.getDesc();if(/^Chanukah/.test(d)){if(/^Chanukah: 8th Day$/.test(d))chan=true;return;}out.push(e.render(loc));});
+  /* v7: the Jewish day's candle; the eighth day is "זאת חנוכה"; erev Chanukah in the daytime is "ערב חנוכה" */
+  var n=candleOfDay(c);
+  if(chan&&!c.eve)out.unshift(T('v3_zot',null,lg));
+  else if(n)out.unshift(T('v3_chan_nr',{o:ORD[rtl(lg)?'he':'en'][n-1]},lg));
+  else if(!c.eve&&candlesOn(c.di)===1)out.unshift(T('v3_erev_chan',null,lg));
   if(c.edi&&c.edi.omer)try{out.push(c.edi.omer.render(loc));}catch(e){}
   return out.filter(function(x,i){return x&&out.indexOf(x)===i;});
 }
@@ -274,7 +286,7 @@ function home(){
     '<p class="rc-note rc-m">'+A.rcNote()+'</p>'+dock(S)+'</div>'+(D.dr?drawer(S,D.dr):'');
 }
 function emblemFor(th,c,small){
-  if(!th)return '';if(th==='chanukah'){var n=candlesTonight(c)||8;return ART.chanukiah(n,T('g_chanukah'));}return ART.emblem(th);
+  if(!th)return '';if(th==='chanukah'){var n=candleOfDay(c)||8;return ART.chanukiah(n,T('g_chanukah'));}return ART.emblem(th);
 }
 function hdInner(S,c,th){
   var lg=A.lang;
